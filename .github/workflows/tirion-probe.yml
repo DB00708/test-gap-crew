@@ -1,0 +1,23 @@
+name: Tirion config probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-night
+      - name: Read Tirion's MCP settings help
+        run: |
+          tirion --version
+          tirion mcp --help || true
+          for sub in add list secret; do echo "== tirion mcp $sub --help"; tirion mcp $sub --help || true; done
+          tirion config --help || true
+          tirion config explain mcp.servers || true
+          tirion config explain mcp || true
+          tirion config schema 2>/dev/null | grep -n -i -A40 '"mcp' | head -200 || true
