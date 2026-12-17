@@ -31,8 +31,9 @@ jobs:
 
       - name: Build and test crew package
         run: |
-          npm run build:crew
-          npm run test:crew
+          cd crew && npm ci
+          npm run build
+          npm test
 
       - name: Upload coverage artifacts
         uses: actions/upload-artifact@v4
