@@ -1,0 +1,26 @@
+# NPM
+npm-debug.log*
+node_modules/
+.npm
+/yarn.lock
+
+# tests
+/coverage
+/bench
+
+# IDEs
+.vscode/
+*.code-workspace
+.idea/
+
+# bundler
+.cache
+dist/
+
+# OSX
+.DS_Store
+.LSOverride
+
+# mutation testing
+reports/
+.stryker-tmp/

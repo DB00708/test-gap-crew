@@ -1,0 +1,4 @@
+This repository includes colord (https://github.com/omgovich/colord),
+copied at upstream commit 4bc9dfb4add1f3848d36b5f2d96dd32bd7072c36 (v2.14.1).
+colord is MIT licensed; its license is kept in LICENSE.md.
+The Test-Gap Crew adds tests to it during WeMakeDevs Night Shift (17-23 Dec 2026).
