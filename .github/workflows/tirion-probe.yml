@@ -12,6 +12,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-night
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
       - name: Read Tirion's MCP settings help
         run: |
           tirion --version
