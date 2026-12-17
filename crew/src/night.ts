@@ -14,6 +14,25 @@ import { runGatekeeper, GatekeeperOptions, GitHubClient, PrRecord } from "./gate
 import { runReporter, ReporterOptions } from "./reporter.js";
 import * as fs from "fs";
 
+function redactTokens(text: string): string {
+  let safe = text;
+  const secrets = [
+    process.env.SONAR_TOKEN,
+    process.env.GITHUB_TOKEN,
+    process.env.CREW_GITHUB_TOKEN,
+    process.env.GEMINI_API_KEY,
+    process.env.MODEL_API_KEY,
+    process.env.GH_TOKEN,
+  ];
+  for (const secret of secrets) {
+    if (secret && secret.trim().length > 0) {
+      safe = safe.replaceAll(secret.trim(), "[redacted]");
+    }
+  }
+  safe = safe.replace(/Bearer\s+[A-Za-z0-9_\-\.~+\/]+=*/gi, "Bearer [redacted]");
+  return safe;
+}
+
 /** Omega journals step results as JSON; drop undefined fields and class types. */
 function toJson(value: unknown): JsonValue {
   return JSON.parse(JSON.stringify(value ?? null)) as JsonValue;
@@ -145,10 +164,84 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     ...options.scoutOptions,
   };
 
+  // Determine Scout epoch and check retries (Bug 3)
+  const allScoutRecords = await journalStore.list({
+    taskId: `night-${nightId}`,
+    stepId: "scout",
+  });
+
+  const scoutRecordByEpoch = new Map<string, any>();
+  for (const rec of allScoutRecords) {
+    scoutRecordByEpoch.set(rec.epochId, rec);
+  }
+
+  const maxScoutRetries = config.crewScoutMaxRetries ?? 1;
+  let chosenScoutEpochId = "epoch-scout";
+  let failedScoutCount = 0;
+  let lastCompletedScoutEpochId: string | undefined;
+
+  const initialScoutRec = scoutRecordByEpoch.get("epoch-scout");
+  if (initialScoutRec) {
+    if (initialScoutRec.status === "succeeded") {
+      lastCompletedScoutEpochId = "epoch-scout";
+    } else if (initialScoutRec.status === "failed") {
+      failedScoutCount = 1;
+      for (let r = 1; r <= maxScoutRetries + 1; r++) {
+        const retryId = `epoch-scout-retry-${r}`;
+        const retryRec = scoutRecordByEpoch.get(retryId);
+        if (retryRec) {
+          if (retryRec.status === "succeeded") {
+            lastCompletedScoutEpochId = retryId;
+            failedScoutCount = 0;
+            break;
+          } else if (retryRec.status === "failed") {
+            failedScoutCount = r + 1;
+          }
+        } else {
+          chosenScoutEpochId = retryId;
+          break;
+        }
+      }
+    }
+  }
+
+  if (lastCompletedScoutEpochId) {
+    chosenScoutEpochId = lastCompletedScoutEpochId;
+  }
+
+  if (!lastCompletedScoutEpochId && failedScoutCount > maxScoutRetries) {
+    const lastFailedEpochId =
+      failedScoutCount > 1
+        ? `epoch-scout-retry-${failedScoutCount - 1}`
+        : "epoch-scout";
+    const lastRec = scoutRecordByEpoch.get(lastFailedEpochId);
+    const errText = lastRec?.error || "Scout step failed after retries";
+    const lines = String(errText).split("\n");
+    const last20Lines = redactTokens(lines.slice(-20).join("\n"));
+
+    runLog.append({
+      agent: "runner",
+      event: "blocked",
+      detail: { reason: "scout_failed", error: last20Lines },
+    });
+
+    await runReporter({
+      nightId,
+      cwd,
+      runLog,
+      store,
+      prRecords: [],
+      ...options.reporterOptions,
+    });
+
+    process.exitCode = 1;
+    throw new Error(`Scout failed: ${last20Lines}`);
+  }
+
   // Omega durable step 1: Scout
   const scoutEpoch = await runOmegaDurableTaskEpoch({
     taskId: `night-${nightId}`,
-    epochId: "epoch-scout",
+    epochId: chosenScoutEpochId,
     journal: journalStore,
     takeOverStepIds: ["scout"],
     steps: [
@@ -165,12 +258,27 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
 
   const scoutStep = scoutEpoch.steps.find((s) => s.stepId === "scout");
   if (!scoutStep || scoutStep.status === "failed" || !scoutStep.result) {
+    const errText = scoutStep?.error || "Scout step failed";
+    const lines = String(errText).split("\n");
+    const last20Lines = redactTokens(lines.slice(-20).join("\n"));
+
     runLog.append({
       agent: "runner",
       event: "blocked",
-      detail: { error: scoutStep?.error || "Scout step failed" },
+      detail: { reason: "scout_failed", error: last20Lines },
     });
-    return;
+
+    await runReporter({
+      nightId,
+      cwd,
+      runLog,
+      store,
+      prRecords: [],
+      ...options.reporterOptions,
+    });
+
+    process.exitCode = 1;
+    throw new Error(`Scout step failed: ${last20Lines}`);
   }
   const rawScout = scoutStep.result as any;
   const items = ((rawScout?.result ?? rawScout) ?? []) as unknown as QueueItem[];

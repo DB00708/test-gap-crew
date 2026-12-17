@@ -54,6 +54,84 @@ const FINAL_STATES = new Set<StepState>([
   "accepted",
 ]);
 
+export function getMutatePatterns(cwd?: string): string[] | undefined {
+  const currentCwd = cwd || process.cwd();
+  const rootConfigFile = path.resolve(currentCwd, "stryker.config.json");
+  const parentConfigFile = path.resolve(currentCwd, "..", "stryker.config.json");
+  let configFile: string | undefined;
+
+  if (fs.existsSync(rootConfigFile)) {
+    configFile = rootConfigFile;
+  } else if (fs.existsSync(parentConfigFile)) {
+    configFile = parentConfigFile;
+  }
+
+  if (configFile) {
+    try {
+      const raw = fs.readFileSync(configFile, "utf-8");
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.mutate) && parsed.mutate.length > 0) {
+        return parsed.mutate.filter((p: unknown) => typeof p === "string");
+      }
+    } catch {
+      // Ignore parse errors
+    }
+  }
+
+  return undefined;
+}
+
+function globToRegExp(pattern: string): RegExp {
+  let res = pattern;
+  res = res.replace(/\*\*\//g, "__GLOBSTAR_SLASH__");
+  res = res.replace(/\*\*/g, "__GLOBSTAR__");
+  res = res.replace(/\*/g, "__STAR__");
+  res = res.replace(/\?/g, "__QUESTION__");
+  res = res.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+  res = res.replace(/__GLOBSTAR_SLASH__/g, "(?:.*/)?");
+  res = res.replace(/__GLOBSTAR__/g, ".*");
+  res = res.replace(/__STAR__/g, "[^/]*");
+  res = res.replace(/__QUESTION__/g, "[^/]");
+  return new RegExp(`^${res}$`);
+}
+
+export function isMutateTarget(
+  filePath: string,
+  mutatePatterns?: string[]
+): boolean {
+  const normPath = filePath.replace(/\\/g, "/").replace(/^\.\//, "");
+
+  if (
+    normPath.startsWith("crew/") ||
+    normPath.startsWith("tests/") ||
+    normPath.startsWith("node_modules/") ||
+    normPath === "crew" ||
+    normPath === "tests" ||
+    normPath === "node_modules"
+  ) {
+    return false;
+  }
+
+  if (mutatePatterns && mutatePatterns.length > 0) {
+    const positive = mutatePatterns.filter((p) => !p.startsWith("!"));
+    const negative = mutatePatterns
+      .filter((p) => p.startsWith("!"))
+      .map((p) => p.slice(1));
+
+    const matchesPositive = positive.some((p) => globToRegExp(p).test(normPath));
+    const matchesNegative = negative.some((p) => globToRegExp(p).test(normPath));
+
+    return matchesPositive && !matchesNegative;
+  }
+
+  return (
+    normPath.startsWith("src/") &&
+    normPath.endsWith(".ts") &&
+    normPath !== "src/index.ts" &&
+    normPath !== "src/types.ts"
+  );
+}
+
 /**
  * Reads uncovered source files from SonarQube Cloud web API.
  */
@@ -61,45 +139,83 @@ export async function getSonarUncoveredFiles(
   hostUrl: string,
   projectKey: string,
   token: string,
-  fetchFn?: FetchFn
+  fetchFn?: FetchFn,
+  cwd?: string,
+  maxFiles: number = 5,
+  mutatePatterns?: string[]
 ): Promise<string[]> {
   const cleanHost = hostUrl.replace(/\/$/, "");
-  const url = `${cleanHost}/api/measures/component_tree?component=${encodeURIComponent(
-    projectKey
-  )}&metricKeys=uncovered_lines,coverage&qualifiers=FIL&strategy=leaves`;
-
   const realFetch = fetchFn || (globalThis as any).fetch;
   if (!realFetch) {
     throw new Error("fetch function is not available");
   }
 
-  const response = await realFetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+  const patterns = mutatePatterns || getMutatePatterns(cwd);
+  const pageSize = 500;
+  let page = 1;
+  let total = Number.POSITIVE_INFINITY;
+  const uncoveredList: Array<{ path: string; uncoveredLines: number }> = [];
+
+  while ((page - 1) * pageSize < total) {
+    const url = `${cleanHost}/api/measures/component_tree?component=${encodeURIComponent(
+      projectKey
+    )}&metricKeys=uncovered_lines,coverage&qualifiers=FIL&strategy=leaves&ps=${pageSize}&p=${page}`;
+
+    const response = await realFetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`SonarQube API returned status ${response.status}`);
+    }
+
+    const data = (await response.json()) as any;
+    if (data.paging && typeof data.paging.total === "number") {
+      total = data.paging.total;
+    } else {
+      total = 0;
+    }
+
+    const components = data.components || [];
+    if (components.length === 0) {
+      break;
+    }
+
+    for (const comp of components) {
+      const measures = comp.measures || [];
+      const uncMeasure = measures.find(
+        (m: any) => m.metric === "uncovered_lines"
+      );
+      const uncVal = uncMeasure ? Number.parseInt(uncMeasure.value, 10) : 0;
+      if (uncVal > 0) {
+        const filePath =
+          comp.path || (comp.key.includes(":") ? comp.key.split(":")[1] : comp.key);
+        if (isMutateTarget(filePath, patterns)) {
+          uncoveredList.push({ path: filePath, uncoveredLines: uncVal });
+        }
+      }
+    }
+
+    if (data.paging && typeof data.paging.total === "number") {
+      if (page * pageSize >= total) {
+        break;
+      }
+    } else {
+      break;
+    }
+    page++;
+  }
+
+  uncoveredList.sort((a, b) => {
+    if (b.uncoveredLines !== a.uncoveredLines) {
+      return b.uncoveredLines - a.uncoveredLines;
+    }
+    return a.path.localeCompare(b.path);
   });
 
-  if (!response.ok) {
-    throw new Error(`SonarQube API returned status ${response.status}`);
-  }
-
-  const data = (await response.json()) as any;
-  const components = data.components || [];
-  const uncoveredFiles: string[] = [];
-
-  for (const comp of components) {
-    const measures = comp.measures || [];
-    const uncMeasure = measures.find(
-      (m: any) => m.metric === "uncovered_lines"
-    );
-    if (uncMeasure && Number.parseInt(uncMeasure.value, 10) > 0) {
-      const filePath =
-        comp.path || (comp.key.includes(":") ? comp.key.split(":")[1] : comp.key);
-      uncoveredFiles.push(filePath);
-    }
-  }
-
-  return uncoveredFiles;
+  return uncoveredList.slice(0, maxFiles).map((x) => x.path);
 }
 
 /**
@@ -123,13 +239,20 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
       .filter(Boolean);
   }
 
+  const mutatePatterns = getMutatePatterns(cwd);
+  let fetchedFromSonar = false;
+
   if (!filesToScout && sonarToken && sonarProjectKey) {
+    fetchedFromSonar = true;
     try {
       filesToScout = await getSonarUncoveredFiles(
         sonarHostUrl,
         sonarProjectKey,
         sonarToken,
-        options.fetchFn
+        options.fetchFn,
+        cwd,
+        config.crewScoutMaxFiles,
+        mutatePatterns
       );
     } catch (err) {
       if (runLog) {
@@ -140,7 +263,7 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
         });
       }
     }
-  } else {
+  } else if (!filesToScout) {
     if (runLog) {
       runLog.append({
         agent: "scout",
@@ -151,6 +274,21 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
         },
       });
     }
+  }
+
+  if (filesToScout && filesToScout.length > 0) {
+    filesToScout = filesToScout.filter((f) => isMutateTarget(f, mutatePatterns));
+  }
+
+  if (fetchedFromSonar && filesToScout && filesToScout.length === 0) {
+    if (runLog) {
+      runLog.append({
+        agent: "scout",
+        event: "blocked",
+        detail: { reason: "sonar_no_gaps" },
+      });
+    }
+    filesToScout = undefined;
   }
 
   // Run Stryker
@@ -166,16 +304,14 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
       configFile = parentConfigFile;
     }
 
-    const mutateArg =
-      filesToScout && filesToScout.length > 0
-        ? filesToScout.join(",")
-        : "src/**/*.ts";
-
     const strykerArgs = ["stryker", "run"];
     if (configFile) {
       strykerArgs.push(configFile);
     }
-    strykerArgs.push("--incremental", "--mutate", mutateArg);
+    strykerArgs.push("--incremental");
+    if (filesToScout && filesToScout.length > 0) {
+      strykerArgs.push("--mutate", filesToScout.join(","));
+    }
 
     execFileSync("npx", strykerArgs, {
       cwd,

@@ -16,6 +16,8 @@ export interface CrewConfig {
   crewSchedule: string;
   crewStopAfterMinutes?: number;
   requiredChecks: string[];
+  crewScoutMaxFiles: number;
+  crewScoutMaxRetries: number;
 }
 
 /**
@@ -113,6 +115,22 @@ export function loadCrewConfig(
     ? rawRequired.split(",").map((s) => s.trim()).filter(Boolean)
     : ["Build and Test", "SonarCloud Code Analysis"];
 
+  const rawScoutMaxFiles = env.CREW_SCOUT_MAX_FILES?.trim() || "5";
+  const crewScoutMaxFiles = Number.parseInt(rawScoutMaxFiles, 10);
+  if (Number.isNaN(crewScoutMaxFiles) || crewScoutMaxFiles <= 0) {
+    throw new Error(
+      `Invalid configuration: CREW_SCOUT_MAX_FILES must be a positive integer, got "${rawScoutMaxFiles}"`
+    );
+  }
+
+  const rawScoutMaxRetries = env.CREW_SCOUT_MAX_RETRIES?.trim() || "1";
+  const crewScoutMaxRetries = Number.parseInt(rawScoutMaxRetries, 10);
+  if (Number.isNaN(crewScoutMaxRetries) || crewScoutMaxRetries < 0) {
+    throw new Error(
+      `Invalid configuration: CREW_SCOUT_MAX_RETRIES must be a non-negative integer, got "${rawScoutMaxRetries}"`
+    );
+  }
+
   return {
     tirionSettingsPath,
     tirionTimeoutS,
@@ -129,6 +147,8 @@ export function loadCrewConfig(
     crewSchedule,
     crewStopAfterMinutes,
     requiredChecks,
+    crewScoutMaxFiles,
+    crewScoutMaxRetries,
   };
 }
 

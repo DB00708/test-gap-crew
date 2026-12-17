@@ -44,6 +44,8 @@ Note: Do not run `npm run night` or `npm run spike` in CI as they require the re
 | `GITHUB_REPOSITORY` | Target repository (`owner/repo`) for GitHub API | (optional) |
 | `CREW_DIGEST_WEBHOOK` | Webhook URL for posting morning report digest | (optional) |
 | `CREW_SCOUT_FILES` | Comma-separated source files for Scout mutation | (optional) |
+| `CREW_SCOUT_MAX_FILES` | Maximum number of uncovered source files kept by Scout | `5` |
+| `CREW_SCOUT_MAX_RETRIES` | Maximum number of Scout retries per night | `1` |
 | `CREW_TIRION_ARGS` | Extra Tirion CLI arguments split on spaces | (optional) |
 | `CREW_REQUIRED_CHECKS` | Comma-separated required check-run names for Gatekeeper | `Build and Test,SonarCloud Code Analysis` |
 
