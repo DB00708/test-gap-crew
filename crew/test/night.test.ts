@@ -494,4 +494,149 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     const reportJsonPath = path.join(tmpDir, "reports", nightId, "report.json");
     assert.ok(fs.existsSync(reportJsonPath), "Report should still be written");
   });
+
+  it("redacts secret GITHUB_TOKEN in log.jsonl", async () => {
+    const secretToken = "secret_token_1234";
+    const config = loadCrewConfig({ GITHUB_TOKEN: secretToken, GITHUB_REPOSITORY: "owner/repo" });
+    const nightId = "night-redact-test";
+    const runsDir = path.join(tmpDir, "runs");
+    const nightDir = path.join(runsDir, nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const store = new CheckpointStore(path.join(nightDir, "store.json"));
+    const runLog = new RunLog({ runsDir, nightId });
+
+    const reportPath = path.join(tmpDir, "reports/mutation/mutation.json");
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+    fs.writeFileSync(reportPath, JSON.stringify({ schemaVersion: "1", files: {} }), "utf-8");
+
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
+      githubClient: {
+        findOpenPullRequest: async () => null,
+        createPullRequest: async () => ({ number: 1, headSha: "sha1", state: "open" }),
+        getCheckStatus: async () => ({ completed: true, success: true, ci: "pass", sonarGate: "OK" }),
+        mergePullRequest: async () => true,
+      },
+      gatekeeperOptions: { gitRunner: async () => "" },
+    });
+
+    const logPath = path.join(nightDir, "log.jsonl");
+    assert.ok(fs.existsSync(logPath), "log.jsonl must exist");
+    const logContent = fs.readFileSync(logPath, "utf-8");
+    assert.ok(!logContent.includes(secretToken), "log.jsonl must not contain secret token");
+    assert.ok(logContent.includes("[redacted]"), "log.jsonl must contain [redacted]");
+  });
+
+  it("stores file and testFile on accepted record and passes correct test file and branch name to git runner", async () => {
+    const config = loadCrewConfig({ GITHUB_TOKEN: "token", GITHUB_REPOSITORY: "owner/repo" });
+    const nightId = "night-accepted-file-test";
+    const runsDir = path.join(tmpDir, "runs");
+    const nightDir = path.join(runsDir, nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const store = new CheckpointStore(path.join(nightDir, "store.json"));
+    const runLog = new RunLog({ runsDir, nightId });
+
+    const gitCalls: Array<{ args: string[]; env?: Record<string, string> }> = [];
+    const gitRunner = async (args: string[], env?: Record<string, string>) => {
+      gitCalls.push({ args, env });
+      return "";
+    };
+
+    const writerOptions = {
+      runner: {
+        run: async () => {
+          fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
+          fs.writeFileSync(
+            path.join(tmpDir, "tests/crew/file1.test.ts"),
+            "test('1', () => expect(1).toBe(1));",
+            "utf-8"
+          );
+          return {
+            exitCode: 0,
+            stdout: JSON.stringify({
+              outcome: { status: "completed" },
+              exit_code: 0,
+              session_id: "ses_accepted_test",
+              usage: { turn: { estimated_usd_micros: 50000 } },
+            }),
+            stderr: "",
+            timedOut: false,
+            status: "completed",
+          };
+        },
+      } as any,
+    };
+
+    const verifierOptions = {
+      gitRunner: async () => "M tests/crew/file1.test.ts",
+      jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
+      strykerRunner: async () => ({ status: "Killed" }),
+      coverageMeasurer: async () => 100,
+    };
+
+    const reportPath = path.join(tmpDir, "reports/mutation/mutation.json");
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify({
+        schemaVersion: "1",
+        files: {
+          "src/file1.ts": {
+            mutants: [
+              {
+                id: "1",
+                mutatorName: "EqualityOperator",
+                replacement: "===",
+                location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+                status: "Survived",
+              },
+            ],
+          },
+        },
+      }),
+      "utf-8"
+    );
+
+    const fakeGithub = {
+      findOpenPullRequest: async () => null,
+      createPullRequest: async (branch: string) => ({ number: 200, headSha: "sha200", state: "open" }),
+      getCheckStatus: async () => ({ completed: true, success: true, ci: "pass" as const, sonarGate: "OK" as const }),
+      mergePullRequest: async () => true,
+    };
+
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
+      writerOptions,
+      verifierOptions,
+      githubClient: fakeGithub,
+      gatekeeperOptions: { gitRunner },
+    });
+
+    const storeItems = Object.values(store.getAll());
+    assert.strictEqual(storeItems.length, 1);
+    const item = storeItems[0];
+    assert.strictEqual(item?.file, "src/file1.ts");
+    assert.strictEqual(item?.testFile, "tests/crew/file1.test.ts");
+
+    const addCall = gitCalls.find((c) => c.args[0] === "add");
+    assert.ok(addCall, "git add must be called");
+    assert.strictEqual(addCall.args[1], "tests/crew/file1.test.ts");
+
+    const checkoutCall = gitCalls.find((c) => c.args[0] === "checkout" && c.args[1] === "-B");
+    assert.ok(checkoutCall, "git checkout -B must be called");
+    assert.strictEqual(checkoutCall.args[2], "night/night-accepted-file-test/src-file1-ts");
+    assert.ok(!checkoutCall.args[2].includes("unknown"));
+  });
 });

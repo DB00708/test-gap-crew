@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import * as assert from "assert";
-import { loadCrewConfig } from "../src/config.js";
+import { loadCrewConfig, redactConfig } from "../src/config.js";
 
 describe("config", () => {
   it("loads default configuration when env is empty", () => {
@@ -91,5 +91,19 @@ describe("config", () => {
       const msg = (err as Error).message;
       assert.ok(!msg.includes(secretToken), "Error message should not contain secret token");
     }
+  });
+
+  it("redacts fields with token, key or secret in name when set", () => {
+    const config = loadCrewConfig({
+      GITHUB_TOKEN: "secret_gh_token",
+      SONAR_TOKEN: "secret_sonar_token",
+      SONAR_PROJECT_KEY: "my_project_key",
+    });
+    const safe = redactConfig(config);
+    assert.strictEqual(safe.githubToken, "[redacted]");
+    assert.strictEqual(safe.sonarToken, "[redacted]");
+    assert.strictEqual(safe.sonarProjectKey, "[redacted]");
+    assert.strictEqual(safe.tirionTimeoutS, 900);
+    assert.strictEqual(safe.crewMaxQueue, 80);
   });
 });

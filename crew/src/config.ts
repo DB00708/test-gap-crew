@@ -110,3 +110,25 @@ export function loadCrewConfig(
     crewSchedule,
   };
 }
+
+/**
+ * Returns a copy of the config safe for logging:
+ * every field whose name contains "token", "key" or "secret" (case-insensitive)
+ * becomes "[redacted]" when it is set.
+ */
+export function redactConfig<T extends Record<string, any>>(config: T): T {
+  const safe: Record<string, any> = { ...config };
+  for (const key of Object.keys(safe)) {
+    const lowerKey = key.toLowerCase();
+    if (
+      lowerKey.includes("token") ||
+      lowerKey.includes("key") ||
+      lowerKey.includes("secret")
+    ) {
+      if (safe[key] !== undefined && safe[key] !== null && safe[key] !== "") {
+        safe[key] = "[redacted]";
+      }
+    }
+  }
+  return safe as T;
+}

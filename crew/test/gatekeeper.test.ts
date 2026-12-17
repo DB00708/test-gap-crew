@@ -306,6 +306,152 @@ describe("Gatekeeper Agent", () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it("push call gets extra-header environment with base64 token and arguments hold no token", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gk-test-7-"));
+    try {
+      const store = new CheckpointStore(path.join(tmpDir, "store.json"));
+      const runLog = new RunLog({ runsDir: tmpDir, nightId });
+      const secretToken = "secret_gh_token_12345";
+      const config = loadCrewConfig({ GITHUB_TOKEN: secretToken, GITHUB_REPOSITORY: "owner/repo" });
+
+      store.set("key1", {
+        key: "key1",
+        mutantId: "m1",
+        file: "src/range.ts",
+        testFile: "test/range.test.ts",
+        state: "accepted",
+        updatedAt: new Date().toISOString(),
+      });
+
+      const gitCalls: Array<{ args: string[]; env?: Record<string, string> }> = [];
+      const gitRunner = async (args: string[], env?: Record<string, string>) => {
+        gitCalls.push({ args, env });
+        return "";
+      };
+
+      const fakeGithub = new FakeGitHubClient();
+
+      await runGatekeeper({
+        cwd: tmpDir,
+        nightId,
+        store,
+        runLog,
+        config,
+        githubClient: fakeGithub,
+        gitRunner,
+      });
+
+      const pushCall = gitCalls.find((c) => c.args[0] === "push");
+      assert.ok(pushCall, "git push must be called");
+      assert.ok(!pushCall.args.some((a) => a.includes(secretToken)), "push arguments must not contain token");
+
+      assert.ok(pushCall.env, "push call must have extra environment");
+      assert.strictEqual(pushCall.env.GIT_CONFIG_COUNT, "1");
+      assert.strictEqual(pushCall.env.GIT_CONFIG_KEY_0, "http.https://github.com/.extraheader");
+      const expectedB64 = Buffer.from(`x-access-token:${secretToken}`).toString("base64");
+      assert.strictEqual(pushCall.env.GIT_CONFIG_VALUE_0, `AUTHORIZATION: basic ${expectedB64}`);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("a failing push gives pr_blocked with no token in the log", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gk-test-8-"));
+    try {
+      const store = new CheckpointStore(path.join(tmpDir, "store.json"));
+      const runLog = new RunLog({ runsDir: tmpDir, nightId });
+      const secretToken = "secret_push_failure_token";
+      const config = loadCrewConfig({ GITHUB_TOKEN: secretToken, GITHUB_REPOSITORY: "owner/repo" });
+
+      store.set("key1", {
+        key: "key1",
+        mutantId: "m1",
+        file: "src/range.ts",
+        testFile: "test/range.test.ts",
+        state: "accepted",
+        updatedAt: new Date().toISOString(),
+      });
+
+      const gitRunner = async (args: string[]) => {
+        if (args[0] === "push") {
+          throw new Error(`fatal: could not read Username for token ${secretToken}`);
+        }
+        return "";
+      };
+
+      const fakeGithub = new FakeGitHubClient();
+
+      const records = await runGatekeeper({
+        cwd: tmpDir,
+        nightId,
+        store,
+        runLog,
+        config,
+        githubClient: fakeGithub,
+        gitRunner,
+      });
+
+      assert.strictEqual(records.length, 1);
+      assert.strictEqual(records[0]?.result, "blocked");
+      assert.strictEqual(store.get("key1")?.state, "pr_blocked");
+
+      const logPath = path.join(tmpDir, "log.jsonl");
+      if (fs.existsSync(logPath)) {
+        const content = fs.readFileSync(logPath, "utf-8");
+        assert.ok(!content.includes(secretToken), "log must not contain secret token");
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("logs pr_blocked with reason no_test_file when accepted record has no testFile", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gk-test-9-"));
+    try {
+      const store = new CheckpointStore(path.join(tmpDir, "store.json"));
+      const runLog = new RunLog({ runsDir: tmpDir, nightId });
+      const config = loadCrewConfig({ GITHUB_TOKEN: "token", GITHUB_REPOSITORY: "owner/repo" });
+
+      store.set("key1", {
+        key: "key1",
+        mutantId: "m1",
+        file: "src/range.ts",
+        // testFile missing
+        state: "accepted",
+        updatedAt: new Date().toISOString(),
+      });
+
+      const gitCalls: string[][] = [];
+      const gitRunner = async (args: string[]) => {
+        gitCalls.push(args);
+        return "";
+      };
+
+      const fakeGithub = new FakeGitHubClient();
+
+      const records = await runGatekeeper({
+        cwd: tmpDir,
+        nightId,
+        store,
+        runLog,
+        config,
+        githubClient: fakeGithub,
+        gitRunner,
+      });
+
+      assert.strictEqual(records.length, 0);
+      assert.strictEqual(store.get("key1")?.state, "pr_blocked");
+      assert.strictEqual(gitCalls.length, 0, "No git commands should be run");
+
+      const logRecords = runLog.readRecords();
+      const blockedRec = logRecords.find((r) => r.agent === "gatekeeper" && r.event === "blocked");
+      assert.ok(blockedRec, "Blocked record should be logged");
+      assert.strictEqual(blockedRec.detail?.reason, "no_test_file");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("DefaultGitHubClient", () => {

@@ -4,7 +4,7 @@ import {
   OmegaDurableTaskJournalStore,
   runOmegaDurableTaskEpoch,
 } from "@future-agi/omega-core";
-import { CrewConfig, loadCrewConfig } from "./config.js";
+import { CrewConfig, loadCrewConfig, redactConfig } from "./config.js";
 import { RunLog, StepState } from "./runlog.js";
 import { CheckpointStore } from "./store.js";
 import { QueueItem, runWriter, WriterOptions } from "./writer.js";
@@ -91,7 +91,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     runLog.append({
       agent: "runner",
       event: "night_started",
-      detail: { nightId, config },
+      detail: { nightId, config: redactConfig(config) },
     });
   } else {
     let skippedFinal = 0;
@@ -212,6 +212,9 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
       store.set(item.key, {
         key: item.key,
         mutantId: item.mutantId,
+        file: item.file,
+        testFile: item.testFile,
+        line: item.line,
         state,
         updatedAt: new Date().toISOString(),
       });
@@ -259,8 +262,12 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
                 });
 
                 store.set(item.key, {
+                  ...store.get(item.key),
                   key: item.key,
                   mutantId: item.mutantId,
+                  file: item.file,
+                  testFile: item.testFile,
+                  line: item.line,
                   state: "writing",
                   try: tryNum,
                   updatedAt: new Date().toISOString(),
@@ -305,8 +312,12 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
                 });
 
                 store.set(item.key, {
+                  ...store.get(item.key),
                   key: item.key,
                   mutantId: item.mutantId,
+                  file: item.file,
+                  testFile: item.testFile,
+                  line: item.line,
                   state: "writing",
                   try: tryNum,
                   lastCompletedTry: tryNum,
@@ -342,8 +353,12 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
 
         if (writerResult.status === "config_error") {
           store.set(item.key, {
+            ...store.get(item.key),
             key: item.key,
             mutantId: item.mutantId,
+            file: item.file,
+            testFile: item.testFile,
+            line: item.line,
             state: "needs_you",
             updatedAt: new Date().toISOString(),
           });
@@ -363,6 +378,9 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
           ...store.get(item.key),
           key: item.key,
           mutantId: item.mutantId,
+          file: item.file,
+          testFile: item.testFile,
+          line: item.line,
           state: "verifying",
           try: tryNum,
           updatedAt: new Date().toISOString(),
@@ -403,8 +421,12 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
             detail: { error: verifyStep?.error || "Verifier step failed" },
           });
           store.set(item.key, {
+            ...store.get(item.key),
             key: item.key,
             mutantId: item.mutantId,
+            file: item.file,
+            testFile: item.testFile,
+            line: item.line,
             state: "needs_you",
             updatedAt: new Date().toISOString(),
           });
@@ -427,8 +449,12 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
             detail: { verdict },
           });
           store.set(item.key, {
+            ...store.get(item.key),
             key: item.key,
             mutantId: item.mutantId,
+            file: item.file,
+            testFile: item.testFile,
+            line: item.line,
             state: "accepted",
             verdict,
             updatedAt: new Date().toISOString(),
@@ -446,8 +472,12 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
             detail: { verdict },
           });
           store.set(item.key, {
+            ...store.get(item.key),
             key: item.key,
             mutantId: item.mutantId,
+            file: item.file,
+            testFile: item.testFile,
+            line: item.line,
             state: "possible_bug",
             verdict,
             updatedAt: new Date().toISOString(),
@@ -468,8 +498,12 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
 
         if (tryNum === maxTries) {
           store.set(item.key, {
+            ...store.get(item.key),
             key: item.key,
             mutantId: item.mutantId,
+            file: item.file,
+            testFile: item.testFile,
+            line: item.line,
             state: "needs_you",
             verdict,
             updatedAt: new Date().toISOString(),
@@ -488,8 +522,12 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
           writerResult.error || `Writer failed with status ${writerResult.status}`;
         if (tryNum === maxTries) {
           store.set(item.key, {
+            ...store.get(item.key),
             key: item.key,
             mutantId: item.mutantId,
+            file: item.file,
+            testFile: item.testFile,
+            line: item.line,
             state: "needs_you",
             updatedAt: new Date().toISOString(),
           });
