@@ -66,6 +66,8 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
   const config = options.config || loadCrewConfig();
   const nightId =
     options.nightId ||
+    process.env.CREW_NIGHT_ID ||
+    process.env.NIGHT_ID ||
     new Date().toISOString().substring(0, 10);
 
   const runsDir = path.join(cwd, "runs");
@@ -111,6 +113,35 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     });
   }
 
+  let scoutFiles: string[] | undefined = options.scoutOptions?.files;
+  if (!scoutFiles) {
+    const filesArgIdx = process.argv.findIndex(
+      (arg) => arg === "--files" || arg.startsWith("--files=")
+    );
+    if (filesArgIdx !== -1) {
+      const val = process.argv[filesArgIdx].includes("=")
+        ? process.argv[filesArgIdx].split("=")[1]
+        : process.argv[filesArgIdx + 1];
+      if (val) {
+        scoutFiles = val.split(",").map((s) => s.trim()).filter(Boolean);
+      }
+    } else if (process.env.CREW_SCOUT_FILES?.trim()) {
+      scoutFiles = process.env.CREW_SCOUT_FILES.trim()
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+  }
+
+  const effectiveScoutOptions: ScoutOptions = {
+    store,
+    runLog,
+    config,
+    cwd,
+    ...(scoutFiles ? { files: scoutFiles } : {}),
+    ...options.scoutOptions,
+  };
+
   // Omega durable step 1: Scout
   const scoutEpoch = await runOmegaDurableTaskEpoch({
     taskId: `night-${nightId}`,
@@ -122,13 +153,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
         stepId: "scout",
         stepKind: "activity",
         handler: async () => {
-          const res = await runScout({
-            store,
-            runLog,
-            config,
-            cwd,
-            ...options.scoutOptions,
-          });
+          const res = await runScout(effectiveScoutOptions);
           return { result: toJson(res) };
         },
       },

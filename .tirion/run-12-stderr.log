@@ -1,0 +1,83 @@
+tirion: session sess_33e059c9afa5f95b
+tool: glob, crew/**/*
+tool: glob, *stryker*
+tool: read_slice
+tool: grep, Writer|Gatekeeper|Reliability|Morning report
+tool: read_slice
+tool: read_slice
+tool: shell, tirion --help || echo "tirion not installed"
+tool: read_slice
+tool: glob, *stryker*
+tool: shell, npx stryker --help
+tool: shell, npx stryker run --help
+tool: read_slice
+tool: read_slice
+tool: read_slice
+tool: read_slice
+tool: apply_patch, crew/test/fixtures/fake-tirion.mjs
+tool: read_slice
+tool: read_slice
+tool: apply_patch, crew/src/writer.ts
+tool: read_slice
+tool: apply_patch, crew/test/writer.test.ts
+tool: read_slice
+tool: read_slice
+tool: read_slice
+tool: apply_patch, crew/src/scout.ts
+tool: read_slice
+tool: apply_patch, crew/src/night.ts
+tool: read_slice
+tool: apply_patch, crew/test/scout.test.ts
+tool: write_file, .github/workflows/night.yml
+tool: read_slice
+tool: apply_patch, crew/README.md
+permission: shell, denied once: approval required but no permission prompt handler is available; network egress needs a posture stated up front — a bare `--allow-network` or `[permissions] unattended_network_consent` for any command, or, for a command that names its host, `--allow-network=<host>`, an `allow = ["Net(<host>)"]` rule or the shell sandbox `egress_allowed_host_patterns` setting; the permission was applied
+tool: shell, rm -rf node_modules dist && npm ci && npm run build && npm test
+tool: shell, rm -rf node_modules dist && npm ci && npm run build && npm test, denied: the up-front headless network posture did not permit this request; this command names no host, so only a bare `--allow-network` or `[permissions] unattended_network_consent = "allow"` stated before the run covers it, if this egress is intended; capability=network target=rm -rf node_modules dist && npm ci && npm run build && npm test risk=high
+permission: shell, denied once: approval required but no permission prompt handler is available; network egress needs a posture stated up front — a bare `--allow-network` or `[permissions] unattended_network_consent` for any command, or, for a command that names its host, `--allow-network=<host>`, an `allow = ["Net(<host>)"]` rule or the shell sandbox `egress_allowed_host_patterns` setting; the permission was applied
+tool: shell, rm -rf node_modules dist && npm ci && npm run build && npm test
+tool: shell, rm -rf node_modules dist && npm ci && npm run build && npm test, denied: the up-front headless network posture did not permit this request; this command names no host, so only a bare `--allow-network` or `[permissions] unattended_network_consent = "allow"` stated before the run covers it, if this egress is intended; capability=network target=rm -rf node_modules dist && npm ci && npm run build && npm test risk=high
+tool: shell, rm -rf dist && npm run build && npm test
+tool: shell, rm -rf dist && npm run build && npm test, failed: exit 1
+permission: shell, denied once: approval required but no permission prompt handler is available; network egress needs a posture stated up front — a bare `--allow-network` or `[permissions] unattended_network_consent` for any command, or, for a command that names its host, `--allow-network=<host>`, an `allow = ["Net(<host>)"]` rule or the shell sandbox `egress_allowed_host_patterns` setting; the permission was applied
+tool: shell, npm ci
+tool: shell, npm ci, denied: the up-front headless network posture did not permit this request; this command names no host, so only a bare `--allow-network` or `[permissions] unattended_network_consent = "allow"` stated before the run covers it, if this egress is intended; capability=network target=npm ci risk=high
+permission: shell, denied once: approval required but no permission prompt handler is available; network egress needs a posture stated up front — a bare `--allow-network` or `[permissions] unattended_network_consent` for any command, or, for a command that names its host, `--allow-network=<host>`, an `allow = ["Net(<host>)"]` rule or the shell sandbox `egress_allowed_host_patterns` setting; the permission was applied
+tool: shell, npm ci --offline
+tool: shell, npm ci --offline, denied: the up-front headless network posture did not permit this request; this command names no host, so only a bare `--allow-network` or `[permissions] unattended_network_consent = "allow"` stated before the run covers it, if this egress is intended; capability=network target=npm ci --offline risk=high
+tool: glob, *
+tool: read_slice
+tool: shell, git status
+tool: glob, *
+tool: glob, *, failed: path does not exist or is inaccessible: No such file or directory (os error 2); requested path: node_modules/@future-agi; correct or locate the path with glob or grep, then retry
+tool: glob, **/omega-core/**
+permission: glob, allowed once without asking
+tool: glob, **/*omega*
+tool: shell, git status --ignored
+permission: glob, allowed once without asking
+tool: glob, **/*
+permission: grep, allowed once without asking
+tool: grep, omega-core
+tool: list_dir, crew/node_modules
+tool: list_dir, crew/node_modules, failed: path does not exist or is inaccessible: No such file or directory (os error 2); requested path: crew/node_modules; correct or locate the path with glob or grep, then retry
+permission: glob, allowed once without asking
+tool: glob, **/@future-agi/omega-core/**
+tool: glob, **/@future-agi/omega-core/**
+permission: glob, allowed once without asking
+tool: glob, **/*omega-core*
+tool: glob, **/node_modules/**
+permission: glob, allowed once without asking
+tool: glob, *.tgz
+tool: glob, *
+tool: shell, npm --prefix crew run build
+tool: shell, npm --prefix crew run build, failed: exit 1
+permission: shell, allowed once by --allow-network
+tool: shell, npm --prefix crew ci --registry https://registry.npmjs.org
+tool: shell, rm -rf dist && npm run build && npm test
+permission: shell, allowed once by --allow-network
+tool: shell, rm -rf node_modules dist && npm ci --registry https://registry.npmjs.org && npm run build && npm test
+tool: shell, git status
+permission: shell, allowed once by --allow-network
+tool: shell, rm -rf node_modules dist && npm ci --registry https://registry.npmjs.org && npm run build && npm test
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+tirion: completed in 5m 18s, 59 tool calls, 6 incomplete, 16 files, gemini-3.5-flash, 5,672,383 input and 45,473 output tokens, $0.94, session sess_33e059c9afa5f95b

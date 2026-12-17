@@ -43,3 +43,26 @@ Note: Do not run `npm run night` or `npm run spike` in CI as they require the re
 | `GITHUB_TOKEN` | GitHub API access token for PR creation and merging | (optional) |
 | `GITHUB_REPOSITORY` | Target repository (`owner/repo`) for GitHub API | (optional) |
 | `CREW_DIGEST_WEBHOOK` | Webhook URL for posting morning report digest | (optional) |
+| `CREW_SCOUT_FILES` | Comma-separated source files for Scout mutation | (optional) |
+| `CREW_TIRION_ARGS` | Extra Tirion CLI arguments split on spaces | (optional) |
+
+## Starting a Night Shift in GitHub Actions
+
+To start a real night shift from the GitHub Actions tab:
+
+1. Go to the **Actions** tab in the repository.
+2. Select the **Night Shift** workflow (`.github/workflows/night.yml`).
+3. Click **Run workflow** and configure the optional inputs:
+   - **Night ID (`night_id`)**: Identifier for the run (defaults to today's date YYYY-MM-DD).
+   - **Files (`files`)**: Comma-separated source files for the Scout (e.g. `src/colorModels/hex.ts`).
+   - **Queue limit (`max_queue`)**: Maximum number of mutants to process (default: `5`).
+   - **Cost cap (`cost_cap_usd`)**: Maximum model cost in USD (default: `3`).
+   - **Timeout (`timeout_minutes`)**: Workflow run timeout in minutes (default: `120`, max `350`).
+4. Click **Run workflow** to start the job.
+
+### Reading Results
+
+After the night shift workflow completes:
+
+- **Step Summary**: View the morning report headline and run facts directly in `$GITHUB_STEP_SUMMARY` on the GitHub Actions run summary page.
+- **Log Branch**: The full run logs (`store.json`, `runlog.jsonl`, `omega-journal.json`, `report.json`, and `report.html`) are automatically committed and pushed to branch `night-logs/<night_id>-<run_number>` under `night-logs/<night_id>/`.

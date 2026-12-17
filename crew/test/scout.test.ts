@@ -201,4 +201,21 @@ describe("Scout Agent", () => {
 
     assert.deepStrictEqual(files, ["src/range.ts"]);
   });
+
+  it("reads files to scout from CREW_SCOUT_FILES environment variable when options.files is not set", async () => {
+    process.env.CREW_SCOUT_FILES = "src/range.ts,src/utils.ts";
+    let strykerFiles: string[] | undefined;
+
+    const items = await runScout({
+      cwd: tmpDir,
+      mutationReportPath: reportPath,
+      strykerRunner: async (files) => {
+        strykerFiles = files;
+      },
+    });
+
+    delete process.env.CREW_SCOUT_FILES;
+    assert.deepStrictEqual(strykerFiles, ["src/range.ts", "src/utils.ts"]);
+    assert.strictEqual(items.length, 2);
+  });
 });
