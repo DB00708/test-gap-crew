@@ -911,4 +911,162 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     const storeItems = Object.values(store.getAll());
     assert.strictEqual(storeItems[0]?.state, "pr_blocked");
   });
+
+  it("writes report and exits with error when fake Stryker throws", async () => {
+    const nightId = "scout-failure-test";
+    const config = loadCrewConfig();
+    const reportsDir = path.join(tmpDir, "reports/mutation");
+    fs.mkdirSync(reportsDir, { recursive: true });
+    const reportPath = path.join(reportsDir, "mutation.json");
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify({ schemaVersion: "1", files: {} }),
+      "utf-8"
+    );
+
+    const oldExitCode = process.exitCode;
+    try {
+      await assert.rejects(async () => {
+        await runNight({
+          nightId,
+          cwd: tmpDir,
+          config,
+          scoutOptions: {
+            mutationReportPath: reportPath,
+            strykerRunner: async () => {
+              throw new Error("Stryker runner crashed with error details");
+            },
+          },
+        });
+      }, /Scout step failed|Scout failed/);
+
+      assert.strictEqual(process.exitCode, 1);
+
+      const reportJsonPath = path.join(tmpDir, "reports", nightId, "report.json");
+      assert.ok(fs.existsSync(reportJsonPath), "report.json must be written on scout failure");
+      const reportData = JSON.parse(fs.readFileSync(reportJsonPath, "utf-8"));
+      assert.ok(reportData.honestFailures.scoutFailed, "report must indicate scout failure");
+      assert.ok(
+        reportData.honestFailures.scoutError.includes("Stryker runner crashed"),
+        "report must name the scout failure error"
+      );
+
+      const runLog = new RunLog({ runsDir: path.join(tmpDir, "runs"), nightId });
+      const records = runLog.readRecords();
+      const runnerRecord = records.find(
+        (r) => r.agent === "runner" && r.event === "blocked" && r.detail?.reason === "scout_failed"
+      );
+      assert.ok(runnerRecord, "runlog must contain a runner blocked record with reason scout_failed");
+    } finally {
+      process.exitCode = oldExitCode;
+    }
+  });
+
+  it("starts a new epoch epoch-scout-retry-1 when epoch-scout failed and does not throw conflict", async () => {
+    const nightId = "scout-retry-test";
+    const config = loadCrewConfig();
+    const nightDir = path.join(tmpDir, "runs", nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const journalPath = path.join(nightDir, "omega-journal.json");
+    const FileOmegaDurableTaskJournalStore = (
+      await import("@future-agi/omega-core")
+    ).FileOmegaDurableTaskJournalStore;
+    const journalStore = new FileOmegaDurableTaskJournalStore(journalPath);
+
+    await journalStore.save({
+      taskId: `night-${nightId}`,
+      epochId: "epoch-scout",
+      stepId: "scout",
+      idempotencyKey: `night-${nightId}:epoch-scout:scout`,
+      stepKind: "activity",
+      status: "failed",
+      error: "Stryker previous crash",
+    });
+
+    const reportsDir = path.join(tmpDir, "reports/mutation");
+    fs.mkdirSync(reportsDir, { recursive: true });
+    const reportPath = path.join(reportsDir, "mutation.json");
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify({ schemaVersion: "1", files: {} }),
+      "utf-8"
+    );
+
+    let strykerRan = false;
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      journalStore,
+      scoutOptions: {
+        mutationReportPath: reportPath,
+        strykerRunner: async () => {
+          strykerRan = true;
+        },
+      },
+      gatekeeperOptions: { gitRunner: async () => "" },
+    });
+
+    assert.ok(strykerRan, "Stryker runner must run in retry epoch");
+    const records = await journalStore.list({ taskId: `night-${nightId}`, stepId: "scout" });
+    const retryRecord = records.find((r) => r.epochId === "epoch-scout-retry-1");
+    assert.ok(retryRecord, "epoch-scout-retry-1 record must exist in journal");
+    assert.strictEqual(retryRecord.status, "succeeded");
+  });
+
+  it("does not run Stryker again after retry limit is exceeded", async () => {
+    const nightId = "scout-max-retries-test";
+    const config = loadCrewConfig();
+    const nightDir = path.join(tmpDir, "runs", nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const journalPath = path.join(nightDir, "omega-journal.json");
+    const FileOmegaDurableTaskJournalStore = (
+      await import("@future-agi/omega-core")
+    ).FileOmegaDurableTaskJournalStore;
+    const journalStore = new FileOmegaDurableTaskJournalStore(journalPath);
+
+    await journalStore.save({
+      taskId: `night-${nightId}`,
+      epochId: "epoch-scout",
+      stepId: "scout",
+      idempotencyKey: `night-${nightId}:epoch-scout:scout`,
+      stepKind: "activity",
+      status: "failed",
+      error: "Initial crash",
+    });
+    await journalStore.save({
+      taskId: `night-${nightId}`,
+      epochId: "epoch-scout-retry-1",
+      stepId: "scout",
+      idempotencyKey: `night-${nightId}:epoch-scout-retry-1:scout`,
+      stepKind: "activity",
+      status: "failed",
+      error: "Retry 1 crash",
+    });
+
+    let strykerRan = false;
+    const oldExitCode = process.exitCode;
+    try {
+      await assert.rejects(async () => {
+        await runNight({
+          nightId,
+          cwd: tmpDir,
+          config,
+          journalStore,
+          scoutOptions: {
+            strykerRunner: async () => {
+              strykerRan = true;
+            },
+          },
+        });
+      }, /Scout failed/);
+
+      assert.strictEqual(strykerRan, false, "Stryker must not run after retry limit is exceeded");
+      assert.strictEqual(process.exitCode, 1);
+    } finally {
+      process.exitCode = oldExitCode;
+    }
+  });
 });

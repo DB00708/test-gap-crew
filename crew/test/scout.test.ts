@@ -218,4 +218,130 @@ describe("Scout Agent", () => {
     assert.deepStrictEqual(strykerFiles, ["src/range.ts", "src/utils.ts"]);
     assert.strictEqual(items.length, 2);
   });
+
+  it("filters Sonar files to keep only colord files, most uncovered lines first", async () => {
+    const fakeFetch = async (url: string) => {
+      return {
+        ok: true,
+        json: async () => ({
+          components: [
+            { path: "crew/src/night.ts", measures: [{ metric: "uncovered_lines", value: "20" }] },
+            { path: "tests/foo.test.ts", measures: [{ metric: "uncovered_lines", value: "15" }] },
+            { path: "src/index.ts", measures: [{ metric: "uncovered_lines", value: "10" }] },
+            { path: "src/colorModels/hsl.ts", measures: [{ metric: "uncovered_lines", value: "3" }] },
+            { path: "src/plugins/lab.ts", measures: [{ metric: "uncovered_lines", value: "8" }] },
+          ],
+        }),
+      };
+    };
+
+    const files = await getSonarUncoveredFiles(
+      "https://sonarcloud.io",
+      "my-project",
+      "mock-token",
+      fakeFetch as any,
+      tmpDir
+    );
+
+    assert.deepStrictEqual(files, ["src/plugins/lab.ts", "src/colorModels/hsl.ts"]);
+  });
+
+  it("pages through Sonar API when total > ps", async () => {
+    let callCount = 0;
+    const fakeFetch = async (url: string) => {
+      callCount++;
+      if (url.includes("p=1")) {
+        return {
+          ok: true,
+          json: async () => ({
+            paging: { total: 501, pageIndex: 1, pageSize: 500 },
+            components: [
+              { path: "src/plugins/lab.ts", measures: [{ metric: "uncovered_lines", value: "8" }] },
+            ],
+          }),
+        };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          paging: { total: 501, pageIndex: 2, pageSize: 500 },
+          components: [
+            { path: "src/colorModels/hsl.ts", measures: [{ metric: "uncovered_lines", value: "3" }] },
+          ],
+        }),
+      };
+    };
+
+    const files = await getSonarUncoveredFiles(
+      "https://sonarcloud.io",
+      "my-project",
+      "mock-token",
+      fakeFetch as any,
+      tmpDir,
+      5
+    );
+
+    assert.strictEqual(callCount, 2);
+    assert.deepStrictEqual(files, ["src/plugins/lab.ts", "src/colorModels/hsl.ts"]);
+  });
+
+  it("logs sonar_no_gaps and passes no mutate files when Sonar returns only crew files", async () => {
+    const runsDir = path.join(tmpDir, "runs");
+    const runLog = new RunLog({ runsDir, nightId: "test-sonar-no-gaps" });
+
+    process.env.SONAR_TOKEN = "mock-token";
+    process.env.SONAR_PROJECT_KEY = "mock-key";
+
+    let strykerFilesArg: string[] | undefined;
+    const fakeFetch = async () => ({
+      ok: true,
+      json: async () => ({
+        components: [
+          { path: "crew/src/night.ts", measures: [{ metric: "uncovered_lines", value: "10" }] },
+        ],
+      }),
+    });
+
+    await runScout({
+      cwd: tmpDir,
+      runLog,
+      mutationReportPath: reportPath,
+      fetchFn: fakeFetch as any,
+      strykerRunner: async (files) => {
+        strykerFilesArg = files;
+      },
+    });
+
+    assert.deepStrictEqual(strykerFilesArg, []);
+
+    const records = runLog.readRecords();
+    const sonarRecord = records.find(
+      (r) => r.agent === "scout" && r.event === "blocked"
+    );
+    assert.ok(sonarRecord);
+    assert.strictEqual(sonarRecord.detail?.reason, "sonar_no_gaps");
+  });
+
+  it("respects CREW_SCOUT_MAX_FILES limit", async () => {
+    const fakeFetch = async () => ({
+      ok: true,
+      json: async () => ({
+        components: [
+          { path: "src/colorModels/hsl.ts", measures: [{ metric: "uncovered_lines", value: "3" }] },
+          { path: "src/plugins/lab.ts", measures: [{ metric: "uncovered_lines", value: "8" }] },
+        ],
+      }),
+    });
+
+    const files = await getSonarUncoveredFiles(
+      "https://sonarcloud.io",
+      "my-project",
+      "mock-token",
+      fakeFetch as any,
+      tmpDir,
+      1
+    );
+
+    assert.deepStrictEqual(files, ["src/plugins/lab.ts"]);
+  });
 });

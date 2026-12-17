@@ -4,6 +4,16 @@ import { RunLog } from "./runlog.js";
 import { CheckpointStore } from "./store.js";
 import { PrRecord } from "./gatekeeper.js";
 
+/** Scout errors carry raw command output; escape it before it goes into the HTML report. */
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
 export { PrRecord };
 
 export interface SectionHeadline {
@@ -60,6 +70,8 @@ export interface SectionHonestFailures {
   retries: number;
   timeouts: number;
   blockedPrs: Array<{ prNumber: number; branch: string; file: string; reason?: string }>;
+  scoutFailed?: boolean;
+  scoutError?: string;
 }
 
 export interface SectionRunFacts {
@@ -275,11 +287,20 @@ export function buildReportData(options: ReporterOptions): ReportData {
       reason: "PR checks incomplete or failed",
     }));
 
+  const scoutFailedRecord = logRecords.find(
+    (r) => r.agent === "runner" && r.detail?.reason === "scout_failed"
+  );
+  const scoutFailed = Boolean(scoutFailedRecord);
+  const scoutError = scoutFailedRecord?.detail?.error
+    ? String(scoutFailedRecord.detail.error)
+    : undefined;
+
   const honestFailures: SectionHonestFailures = {
     rejectedByReason,
     retries,
     timeouts,
     blockedPrs,
+    ...(scoutFailed ? { scoutFailed, scoutError } : {}),
   };
 
   // 6. Run Facts
@@ -505,6 +526,11 @@ export function generateReportHtml(data: ReportData): string {
   <!-- Section 5: Honest failures -->
   <section id="section-5">
     <h2>5. Honest Failures</h2>
+    ${
+      data.honestFailures.scoutFailed
+        ? `<p class="error"><strong>Scout Failed:</strong> ${escapeHtml(data.honestFailures.scoutError || "Scout step failed")}</p>`
+        : ""
+    }
     <p>Rejected tests by check: Diff: ${data.honestFailures.rejectedByReason.diff || 0}, Real Code: ${
     data.honestFailures.rejectedByReason.real_code || 0
   }, Mutant: ${data.honestFailures.rejectedByReason.mutant || 0}, Coverage: ${

@@ -1,0 +1,108 @@
+tirion: session sess_7ccfa931d902ef35
+tool: glob, *
+tool: glob, *
+tool: glob, **/*
+tool: read_slice, stryker.config.json
+tool: read_slice, .github/workflows/night.yml
+tool: read_slice, crew/src/config.ts
+tool: read_slice, crew/src/scout.ts
+tool: read_slice, crew/src/night.ts
+tool: read_slice, crew/src/reporter.ts
+tool: read_slice, crew/src/runlog.ts
+tool: read_slice, crew/test/scout.test.ts
+tool: read_slice, crew/test/night.test.ts
+tool: read_slice, crew/README.md
+tool: read_slice, crew/package.json
+tool: grep, journalStore
+tool: grep, interface OmegaDurableTaskJournalStore|class FileOmegaDurableTaskJournalStore|read\(|load\(|getJournal\(
+tool: grep, interface OmegaDurableTaskJournalStore|class FileOmegaDurableTaskJournalStore|read\(|load\(|getJournal\(, failed: path does not exist or is inaccessible: No such file or directory (os error 2); requested path: node_modules/@future-agi/omega-core; correct or locate the path with glob or grep, then retry
+tool: glob, **/omega-core/**
+tool: glob, node_modules/@future-agi/**
+tool: glob, **/@future-agi/**
+tool: glob, crew/**/node_modules/**
+tool: list_dir, node_modules
+permission: shell, denied once: approval required but no permission prompt handler is available; network egress needs a posture stated up front — a bare `--allow-network` or `[permissions] unattended_network_consent` for any command, or, for a command that names its host, `--allow-network=<host>`, an `allow = ["Net(<host>)"]` rule or the shell sandbox `egress_allowed_host_patterns` setting; the permission was applied
+tool: shell, npm ci
+tool: shell, npm ci, denied: the up-front headless network posture did not permit this request; this command names no host, so only a bare `--allow-network` or `[permissions] unattended_network_consent = "allow"` stated before the run covers it, if this egress is intended; capability=network target=npm ci risk=high
+permission: shell, denied once: approval required but no permission prompt handler is available; network egress needs a posture stated up front — a bare `--allow-network` or `[permissions] unattended_network_consent` for any command, or, for a command that names its host, `--allow-network=<host>`, an `allow = ["Net(<host>)"]` rule or the shell sandbox `egress_allowed_host_patterns` setting; the permission was applied
+tool: shell, npm ci
+tool: shell, npm ci, denied: the up-front headless network posture did not permit this request; this command names no host, so only a bare `--allow-network` or `[permissions] unattended_network_consent = "allow"` stated before the run covers it, if this egress is intended; capability=network target=npm ci risk=high
+tool: shell, npm test
+tool: shell, npm run build && npm test
+tool: shell, npm run build && npm test, failed: exit 1
+tool: glob, **/*
+permission: shell, denied once: approval required but no permission prompt handler is available; network egress needs a posture stated up front — a bare `--allow-network` or `[permissions] unattended_network_consent` for any command, or, for a command that names its host, `--allow-network=<host>`, an `allow = ["Net(<host>)"]` rule or the shell sandbox `egress_allowed_host_patterns` setting; the permission was applied
+tool: shell, npm ci --prefer-offline
+tool: shell, npm ci --prefer-offline, denied: the up-front headless network posture did not permit this request; this command names no host, so only a bare `--allow-network` or `[permissions] unattended_network_consent = "allow"` stated before the run covers it, if this egress is intended; capability=network target=npm ci --prefer-offline risk=high
+tool: read_slice, package.json
+tool: glob, **/@future-agi/**
+tool: glob, **/*omega*
+permission: shell, denied once: approval required but no permission prompt handler is available; network egress needs a posture stated up front — a bare `--allow-network` or `[permissions] unattended_network_consent` for any command, or, for a command that names its host, `--allow-network=<host>`, an `allow = ["Net(<host>)"]` rule or the shell sandbox `egress_allowed_host_patterns` setting; the permission was applied
+tool: shell, npm ci --offline
+tool: shell, npm ci --offline, denied: the up-front headless network posture did not permit this request; this command names no host, so only a bare `--allow-network` or `[permissions] unattended_network_consent = "allow"` stated before the run covers it, if this egress is intended; capability=network target=npm ci --offline risk=high
+tool: shell, npm test
+tool: shell, npx tsc -p crew/tsconfig.json
+tool: shell, npx tsc -p crew/tsconfig.json, failed: exit 1
+permission: shell, denied once: approval required but no permission prompt handler is available; network egress needs a posture stated up front — a bare `--allow-network` or `[permissions] unattended_network_consent` for any command, or, for a command that names its host, `--allow-network=<host>`, an `allow = ["Net(<host>)"]` rule or the shell sandbox `egress_allowed_host_patterns` setting; the permission was applied
+tool: shell, npm --prefix crew ci
+tool: shell, npm --prefix crew ci, denied: the up-front headless network posture did not permit this request; this command names no host, so only a bare `--allow-network` or `[permissions] unattended_network_consent = "allow"` stated before the run covers it, if this egress is intended; capability=network target=npm --prefix crew ci risk=high
+tool: glob, node_modules/*typescript*/**
+tool: shell, npm run test:crew
+tool: shell, npm run build:crew
+tool: shell, npm run build:crew, failed: exit 1
+tool: shell, node node_modules/typescript-5/bin/tsc -p crew/tsconfig.json
+tool: shell, node node_modules/typescript-5/bin/tsc -p crew/tsconfig.json, failed: exit 1
+tool: glob, **/*
+tool: glob, **/*, failed: path does not exist or is inaccessible: No such file or directory (os error 2); requested path: node_modules/@future-agi; correct or locate the path with glob or grep, then retry
+tool: glob, **/*.tgz
+tool: grep, future-agi
+tool: list_dir, crew/node_modules
+tool: list_dir, crew/node_modules, failed: path does not exist or is inaccessible: No such file or directory (os error 2); requested path: crew/node_modules; correct or locate the path with glob or grep, then retry
+permission: list_dir, allowed once without asking
+tool: list_dir, /home/runner/.npm
+permission: glob, allowed once without asking
+tool: glob, **/*omega*
+permission: shell, allowed once by --allow-network
+tool: shell, npm ci --registry=https://registry.npmjs.org
+tool: shell, npm run build
+tool: shell, npm test
+tool: glob, **/*.d.ts
+tool: glob, **/*.d.ts, failed: path does not exist or is inaccessible: No such file or directory (os error 2); requested path: node_modules/@future-agi/omega-core; correct or locate the path with glob or grep, then retry
+tool: glob, **/*
+tool: read_slice, crew/node_modules/@future-agi/omega-core/dist/durable-task.d.ts
+tool: read_slice, crew/node_modules/@future-agi/omega-core/dist/durable-task-journal-store.d.ts
+tool: apply_patch, crew/src/config.ts
+tool: read_slice, crew/src/scout.ts
+tool: apply_patch, crew/src/scout.ts
+tool: read_slice, crew/src/reporter.ts
+tool: read_slice, crew/src/reporter.ts
+tool: read_slice, crew/src/reporter.ts
+tool: apply_patch, crew/src/reporter.ts
+tool: read_slice, crew/src/night.ts
+tool: apply_patch, crew/src/night.ts
+tool: shell, npm run build && npm test
+tool: shell, npm run build && npm test, failed: exit 1
+tool: read_slice, crew/src/night.ts
+tool: apply_patch, crew/src/night.ts
+tool: shell, npm run build && npm test
+tool: shell, npm run build && npm test, failed: exit 1
+tool: apply_patch, crew/src/scout.ts
+tool: shell, npm run build && npm test
+tool: read_slice, crew/test/scout.test.ts
+tool: apply_patch, crew/test/scout.test.ts
+tool: read_slice, crew/test/night.test.ts
+tool: apply_patch, crew/test/night.test.ts
+tool: shell, npm run build && npm test
+tool: shell, npm run build && npm test, failed: exit 1
+tool: apply_patch, crew/src/scout.ts
+tool: shell, npm run build && npm test
+tool: shell, npm run build && npm test, failed: exit 1
+tool: read_slice, crew/src/scout.ts
+tool: apply_patch, crew/src/scout.ts
+tool: shell, npm run build && npm test
+tool: read_slice, crew/README.md
+tool: apply_patch, crew/README.md
+tool: shell, npm test
+tool: shell, git status --short
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+tirion: completed in 7m 14s, 80 tool calls, 11 incomplete, 14 files, gemini-3.5-flash, 6,910,736 input and 55,173 output tokens, $1.29, session sess_7ccfa931d902ef35
