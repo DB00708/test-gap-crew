@@ -125,6 +125,23 @@ jobs:
         run: |
           git config user.name "tirion-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # The Actions token cannot change workflow files. Move Tirion's workflow
+          # changes to tirion-staged/ so a person can review and move them into place.
+          changed=$(git status --porcelain -- .github/workflows | awk '{print $2}')
+          for f in $changed; do
+            if [ -f "$f" ]; then
+              mkdir -p "tirion-staged/$(dirname "$f")"
+              cp "$f" "tirion-staged/$f"
+            fi
+            if git cat-file -e "HEAD:$f" 2>/dev/null; then git checkout -- "$f"; else rm -f "$f"; fi
+          done
+          # Keep Tirion's result next to its changes, so it can be read without the artifact.
+          mkdir -p .tirion
+          if [ -s "$RUNNER_TEMP/tirion-result.json" ]; then
+            jq '{outcome, exit_code, exit_classification, session_id, usage, final_text}' \
+              "$RUNNER_TEMP/tirion-result.json" > ".tirion/run-${{ github.run_number }}.json" || cp "$RUNNER_TEMP/tirion-result.json" ".tirion/run-${{ github.run_number }}.json"
+          fi
+          tail -c 20000 "$RUNNER_TEMP/tirion-stderr.log" > ".tirion/run-${{ github.run_number }}-stderr.log" 2>/dev/null || true
           git add -A
           if git diff --cached --quiet; then
             echo "Tirion changed no files."
@@ -133,5 +150,5 @@ jobs:
           slug=$(basename "$PROMPT_FILE" .md)
           branch="tirion/${{ github.run_number }}-$slug"
           git commit -q -m "Tirion: $slug (run ${{ github.run_number }}, exit ${EXIT_CODE:-none})"
-          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$branch"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$branch"
           echo "- Branch: \`$branch\`" >> "$GITHUB_STEP_SUMMARY"
