@@ -48,10 +48,10 @@ jobs:
 
       - name: Store the model key
         env:
-          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          MODEL_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.MODEL_API_KEY }}
           PROVIDER: ${{ inputs.provider }}
         run: |
-          test -n "$MODEL_API_KEY" || { echo "::error::Add the MODEL_API_KEY repository secret"; exit 1; }
+          test -n "$MODEL_API_KEY" || { echo "::error::Add the GEMINI_API_KEY repository secret"; exit 1; }
           tirion config init --user || true
           printf '%s' "$MODEL_API_KEY" | tirion auth set "$PROVIDER"
           tirion auth status
