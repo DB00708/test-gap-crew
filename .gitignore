@@ -6,7 +6,9 @@ node_modules/
 
 # tests
 /coverage
+crew/coverage/
 /bench
+runs/
 
 # IDEs
 .vscode/
@@ -16,6 +18,7 @@ node_modules/
 # bundler
 .cache
 dist/
+crew/dist/
 
 # OSX
 .DS_Store

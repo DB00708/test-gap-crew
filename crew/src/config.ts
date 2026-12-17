@@ -1,0 +1,109 @@
+import { URL } from "url";
+
+export interface CrewConfig {
+  tirionSettingsPath: string;
+  tirionTimeoutS: number;
+  sonarHostUrl: string;
+  sonarToken?: string;
+  sonarProjectKey?: string;
+  githubToken?: string;
+  crewMaxQueue: number;
+  crewMaxTries: number;
+  crewReruns: number;
+  crewCostCapUsd: number;
+  crewTestGlob: string;
+  crewSchedule: string;
+}
+
+/**
+ * Loads and validates crew settings from environment variables or a provided dictionary.
+ * Throws a descriptive error if validation fails.
+ * Secrets are never printed in error messages or logs.
+ */
+export function loadCrewConfig(
+  env: Record<string, string | undefined> = process.env
+): CrewConfig {
+  const tirionSettingsPath =
+    env.TIRION_SETTINGS_PATH?.trim() || "./crew/tirion-settings.toml";
+  if (!tirionSettingsPath) {
+    throw new Error("Invalid configuration: TIRION_SETTINGS_PATH cannot be empty");
+  }
+
+  const rawTimeout = env.TIRION_TIMEOUT_S?.trim() || "900";
+  const tirionTimeoutS = Number.parseInt(rawTimeout, 10);
+  if (Number.isNaN(tirionTimeoutS) || tirionTimeoutS <= 0) {
+    throw new Error(
+      `Invalid configuration: TIRION_TIMEOUT_S must be a positive integer, got "${rawTimeout}"`
+    );
+  }
+
+  const sonarHostUrl = env.SONAR_HOST_URL?.trim() || "https://sonarcloud.io";
+  try {
+    new URL(sonarHostUrl);
+  } catch {
+    throw new Error(
+      `Invalid configuration: SONAR_HOST_URL must be a valid URL, got "${sonarHostUrl}"`
+    );
+  }
+
+  const rawMaxQueue = env.CREW_MAX_QUEUE?.trim() || "80";
+  const crewMaxQueue = Number.parseInt(rawMaxQueue, 10);
+  if (Number.isNaN(crewMaxQueue) || crewMaxQueue <= 0) {
+    throw new Error(
+      `Invalid configuration: CREW_MAX_QUEUE must be a positive integer, got "${rawMaxQueue}"`
+    );
+  }
+
+  const rawMaxTries = env.CREW_MAX_TRIES?.trim() || "2";
+  const crewMaxTries = Number.parseInt(rawMaxTries, 10);
+  if (Number.isNaN(crewMaxTries) || crewMaxTries <= 0) {
+    throw new Error(
+      `Invalid configuration: CREW_MAX_TRIES must be a positive integer, got "${rawMaxTries}"`
+    );
+  }
+
+  const rawReruns = env.CREW_RERUNS?.trim() || "5";
+  const crewReruns = Number.parseInt(rawReruns, 10);
+  if (Number.isNaN(crewReruns) || crewReruns <= 0) {
+    throw new Error(
+      `Invalid configuration: CREW_RERUNS must be a positive integer, got "${rawReruns}"`
+    );
+  }
+
+  const rawCostCap = env.CREW_COST_CAP_USD?.trim() || "30";
+  const crewCostCapUsd = Number.parseFloat(rawCostCap);
+  if (Number.isNaN(crewCostCapUsd) || crewCostCapUsd <= 0) {
+    throw new Error(
+      `Invalid configuration: CREW_COST_CAP_USD must be a positive number, got "${rawCostCap}"`
+    );
+  }
+
+  const crewTestGlob = env.CREW_TEST_GLOB?.trim() || "test/**/*.test.ts";
+  if (!crewTestGlob) {
+    throw new Error("Invalid configuration: CREW_TEST_GLOB cannot be empty");
+  }
+
+  const crewSchedule = env.CREW_SCHEDULE?.trim() || "0 23 * * *";
+  if (!crewSchedule) {
+    throw new Error("Invalid configuration: CREW_SCHEDULE cannot be empty");
+  }
+
+  const sonarToken = env.SONAR_TOKEN?.trim() || undefined;
+  const sonarProjectKey = env.SONAR_PROJECT_KEY?.trim() || undefined;
+  const githubToken = env.GITHUB_TOKEN?.trim() || undefined;
+
+  return {
+    tirionSettingsPath,
+    tirionTimeoutS,
+    sonarHostUrl,
+    sonarToken,
+    sonarProjectKey,
+    githubToken,
+    crewMaxQueue,
+    crewMaxTries,
+    crewReruns,
+    crewCostCapUsd,
+    crewTestGlob,
+    crewSchedule,
+  };
+}

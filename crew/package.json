@@ -1,0 +1,21 @@
+{
+  "name": "crew",
+  "version": "1.0.0",
+  "description": "Test-Gap Crew worker package",
+  "type": "module",
+  "scripts": {
+    "build": "node ../node_modules/typescript-5/bin/tsc || tsc",
+    "test": "mkdir -p coverage && node --test --experimental-test-coverage --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info dist/test/*.test.js"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.0.0",
+    "@future-agi/omega-memory": "^1.0.0",
+    "@future-agi/omega-sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "^2.1.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.1.0"
+  }
+}
