@@ -7,6 +7,7 @@ import {
 import { execFileSync } from "child_process";
 import { createHash } from "crypto";
 import * as fs from "fs";
+import * as os from "os";
 import * as path from "path";
 
 export interface QueueItem {
@@ -178,6 +179,15 @@ export async function runWriter(
   const runner = options.runner ?? new CommandSubagentRunner();
   const sandbox = options.sandbox ?? new LocalSandbox(cwd);
 
+  const extraTirionArgs = env.CREW_TIRION_ARGS?.trim()
+    ? env.CREW_TIRION_ARGS.trim().split(/\s+/).filter(Boolean)
+    : [];
+
+  const resultFilePath = path.join(
+    os.tmpdir(),
+    `tirion-result-${Date.now()}-${Math.random().toString(36).substring(2)}.json`
+  );
+
   const profile = createShellSubagentProfile({
     id: "writer",
     name: "Writer",
@@ -187,10 +197,13 @@ export async function runWriter(
       prompt,
       "--format",
       "result-json",
+      "--result-file",
+      resultFilePath,
       "--prompt-permission-mode",
       "fail-on-ask",
       "--timeout",
       String(timeoutS),
+      ...extraTirionArgs,
     ],
     cwd,
     env,
@@ -242,14 +255,43 @@ export async function runWriter(
     try {
       rawJson = JSON.parse(subagentResult.stdout.trim()) as TirionResultJson;
     } catch {
-      const match = subagentResult.stdout.match(/\{[\s\S]*\}/);
-      if (match) {
+      if (fs.existsSync(resultFilePath)) {
         try {
-          rawJson = JSON.parse(match[0]) as TirionResultJson;
+          const content = fs.readFileSync(resultFilePath, "utf-8").trim();
+          if (content) {
+            rawJson = JSON.parse(content) as TirionResultJson;
+          }
         } catch {
-          // ignore parse error
+          // ignore
         }
       }
+      if (!rawJson && subagentResult.stdout) {
+        const match = subagentResult.stdout.match(/\{[\s\S]*\}/);
+        if (match) {
+          try {
+            rawJson = JSON.parse(match[0]) as TirionResultJson;
+          } catch {
+            // ignore parse error
+          }
+        }
+      }
+    }
+  } else if (fs.existsSync(resultFilePath)) {
+    try {
+      const content = fs.readFileSync(resultFilePath, "utf-8").trim();
+      if (content) {
+        rawJson = JSON.parse(content) as TirionResultJson;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (fs.existsSync(resultFilePath)) {
+    try {
+      fs.unlinkSync(resultFilePath);
+    } catch {
+      // ignore
     }
   }
 

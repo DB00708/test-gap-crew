@@ -116,6 +116,12 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
   const sonarHostUrl = process.env.SONAR_HOST_URL || "https://sonarcloud.io";
 
   let filesToScout: string[] | undefined = options.files;
+  if (!filesToScout && process.env.CREW_SCOUT_FILES?.trim()) {
+    filesToScout = process.env.CREW_SCOUT_FILES.trim()
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
 
   if (!filesToScout && sonarToken && sonarProjectKey) {
     try {
@@ -151,18 +157,30 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
   if (options.strykerRunner) {
     await options.strykerRunner(filesToScout || []);
   } else {
+    let configFile: string | undefined;
+    const rootConfigFile = path.resolve(cwd, "stryker.config.json");
+    const parentConfigFile = path.resolve(cwd, "..", "stryker.config.json");
+    if (fs.existsSync(rootConfigFile)) {
+      configFile = rootConfigFile;
+    } else if (fs.existsSync(parentConfigFile)) {
+      configFile = parentConfigFile;
+    }
+
     const mutateArg =
       filesToScout && filesToScout.length > 0
         ? filesToScout.join(",")
         : "src/**/*.ts";
-    execFileSync(
-      "npx",
-      ["stryker", "run", "--incremental", "--mutate", mutateArg],
-      {
-        cwd,
-        stdio: "inherit",
-      }
-    );
+
+    const strykerArgs = ["stryker", "run"];
+    if (configFile) {
+      strykerArgs.push(configFile);
+    }
+    strykerArgs.push("--incremental", "--mutate", mutateArg);
+
+    execFileSync("npx", strykerArgs, {
+      cwd,
+      stdio: "inherit",
+    });
   }
 
   // Read mutation.json

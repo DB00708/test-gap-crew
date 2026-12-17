@@ -11,12 +11,27 @@ if (delayMs > 0) {
 }
 
 let prompt = "";
+let resultFilePath = "";
 const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--prompt" || args[i] === "-p") {
     prompt = args[i + 1] || "";
-    break;
+  } else if (args[i] === "--result-file") {
+    resultFilePath = args[i + 1] || "";
   }
+}
+
+function outputResult(obj, code) {
+  const jsonStr = JSON.stringify(obj);
+  if (resultFilePath) {
+    try {
+      fs.writeFileSync(resultFilePath, jsonStr, "utf-8");
+    } catch {
+      // ignore
+    }
+  }
+  console.log(jsonStr);
+  process.exit(code);
 }
 
 if (behavior === "timeout" || behavior === "hang") {
@@ -24,49 +39,49 @@ if (behavior === "timeout" || behavior === "hang") {
   setInterval(() => {}, 60000);
   await new Promise(() => {});
 } else if (behavior === "exit75") {
-  console.log(
-    JSON.stringify({
+  outputResult(
+    {
       outcome: { status: "failed" },
       exit_code: 75,
       exit_classification: "connection_lost",
       final_text: "Connection to model provider lost",
-    })
+    },
+    75
   );
-  process.exit(75);
 } else if (behavior === "config_error") {
-  console.log(
-    JSON.stringify({
+  outputResult(
+    {
       outcome: { status: "failed" },
       exit_code: 2,
       exit_classification: "config_error",
       final_text: "Invalid configuration or command line",
-    })
+    },
+    2
   );
-  process.exit(2);
 } else if (behavior === "failure" || behavior === "fail") {
-  console.log(
-    JSON.stringify({
+  outputResult(
+    {
       outcome: { status: "failed" },
       exit_code: 1,
       exit_classification: "failed",
       final_text: "Tirion failed or asked a question",
       session_id: "sess-fake-fail-123",
       usage: { turn: { estimated_usd_micros: 10000 } },
-    })
+    },
+    1
   );
-  process.exit(1);
 } else if (behavior === "no_change") {
-  console.log(
-    JSON.stringify({
+  outputResult(
+    {
       outcome: { status: "completed" },
       exit_code: 0,
       exit_classification: "success",
       final_text: "Finished run with no file changes",
       session_id: "sess-fake-nochange-123",
       usage: { turn: { estimated_usd_micros: 20000 } },
-    })
+    },
+    0
   );
-  process.exit(0);
 } else {
   // Default: success
   const match = prompt.match(/Test File Path:\s*([^\s\n]+)/);
@@ -82,15 +97,15 @@ if (behavior === "timeout" || behavior === "hang") {
     );
   }
 
-  console.log(
-    JSON.stringify({
+  outputResult(
+    {
       outcome: { status: "completed" },
       exit_code: 0,
       exit_classification: "success",
       final_text: "Generated test file successfully",
       session_id: "sess-fake-succ-123",
       usage: { turn: { estimated_usd_micros: 50000 } },
-    })
+    },
+    0
   );
-  process.exit(0);
 }

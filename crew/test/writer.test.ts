@@ -144,4 +144,42 @@ describe("Writer with fake-tirion", () => {
     assert.ok(prompt2.includes("Previous Attempt Rejection Reason:"));
     assert.ok(prompt2.includes("Test failed on real code"));
   });
+
+  it("passes extra Tirion flags from CREW_TIRION_ARGS split on spaces", async () => {
+    let capturedArgs: string[] = [];
+    const item = makeItem();
+    const customRunner = {
+      run: async (opts: any) => {
+        capturedArgs = opts.profile?.args || [];
+        return {
+          exitCode: 0,
+          stdout: JSON.stringify({
+            outcome: { status: "completed" },
+            exit_code: 0,
+            session_id: "sess-args-test",
+          }),
+          stderr: "",
+          timedOut: false,
+          status: "completed",
+        };
+      },
+    };
+
+    await runWriter(item, 1, undefined, {
+      runner: customRunner as any,
+      cwd: tmpDir,
+      env: {
+        ...process.env,
+        CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash",
+      },
+    });
+
+    assert.ok(capturedArgs.includes("--build-provider-profile"));
+    assert.ok(capturedArgs.includes("google"));
+    assert.ok(capturedArgs.includes("--build-base-model"));
+    assert.ok(capturedArgs.includes("gemini-3.5-flash"));
+    const profileIdx = capturedArgs.indexOf("--build-provider-profile");
+    const timeoutIdx = capturedArgs.indexOf("--timeout");
+    assert.ok(profileIdx > timeoutIdx, "CREW_TIRION_ARGS must come after fixed flags");
+  });
 });
