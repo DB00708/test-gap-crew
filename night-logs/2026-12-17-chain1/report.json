@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "nightId": "2026-12-17-chain1",
+  "generatedAt": "2026-12-17T14:54:16.320Z",
+  "headline": {
+    "text": "Killed 4 of 4 surviving mutants; 0 need you; 0 may be a real bug.",
+    "isPartial": false,
+    "killedCount": 4,
+    "totalCount": 4,
+    "needsYouCount": 0,
+    "possibleBugCount": 0
+  },
+  "fileScores": {
+    "files": [
+      {
+        "file": "src/colorModels/hsl.ts",
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      },
+      {
+        "file": "src/colorModels/rgb.ts",
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      }
+    ]
+  },
+  "testsAdded": {
+    "tests": [
+      {
+        "key": "0c6c9db1510b:f0e45dadafae:140bedbf9c3f",
+        "file": "src/colorModels/hsl.ts",
+        "testFile": "tests/crew/hsl.test.ts",
+        "line": 34,
+        "description": "Tests mutant 0c6c9db1510b",
+        "prNumber": 11
+      },
+      {
+        "key": "264281a9ffb3:f0e45dadafae:140bedbf9c3f",
+        "file": "src/colorModels/hsl.ts",
+        "testFile": "tests/crew/hsl.test.ts",
+        "line": 49,
+        "description": "Tests mutant 264281a9ffb3",
+        "prNumber": 11
+      },
+      {
+        "key": "fa83eb1bde1d:f95d60e2a93a:140bedbf9c3f",
+        "file": "src/colorModels/rgb.ts",
+        "testFile": "tests/crew/rgb.test.ts",
+        "line": 19,
+        "description": "Tests mutant fa83eb1bde1d",
+        "prNumber": 12
+      },
+      {
+        "key": "fd0251a54be1:f95d60e2a93a:140bedbf9c3f",
+        "file": "src/colorModels/rgb.ts",
+        "testFile": "tests/crew/rgb.test.ts",
+        "line": 35,
+        "description": "Tests mutant fd0251a54be1",
+        "prNumber": 12
+      }
+    ]
+  },
+  "needsYou": {
+    "possibleBugs": [],
+    "unkilledMutants": []
+  },
+  "honestFailures": {
+    "rejectedByReason": {
+      "diff": 0,
+      "real_code": 0,
+      "mutant": 0,
+      "coverage": 0
+    },
+    "retries": 0,
+    "timeouts": 0,
+    "blockedPrs": []
+  },
+  "runFacts": {
+    "startTime": "2026-12-17T14:31:40.308Z",
+    "endTime": "2026-12-17T14:54:16.318Z",
+    "unattendedHours": 0.38,
+    "restartCount": 0,
+    "resumes": [],
+    "skippedCapCount": 0,
+    "totalCostUsd": 0.4703
+  },
+  "selfCheck": {
+    "passed": true,
+    "rules": {
+      "rule1MergedHasAccepted": true,
+      "rule2NoKeyRepeatedOnRestart": true,
+      "rule3NoNonTestEdit": true,
+      "rule4NoRedMerge": true
+    },
+    "failures": []
+  },
+  "proofSet": {
+    "enabled": false,
+    "caughtCount": 0,
+    "totalCount": 0,
+    "details": []
+  }
+}

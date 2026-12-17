@@ -1,0 +1,32 @@
+[
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/hsl.ts",
+    "branch": "night/2026-12-17-chain1/src-colorModels-hsl-ts",
+    "prNumber": 11,
+    "keys": [
+      "0c6c9db1510b:f0e45dadafae:140bedbf9c3f",
+      "264281a9ffb3:f0e45dadafae:140bedbf9c3f"
+    ],
+    "checks": {
+      "ci": "pass",
+      "sonarGate": "OK"
+    },
+    "result": "merged"
+  },
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/rgb.ts",
+    "branch": "night/2026-12-17-chain1/src-colorModels-rgb-ts",
+    "prNumber": 12,
+    "keys": [
+      "fa83eb1bde1d:f95d60e2a93a:140bedbf9c3f",
+      "fd0251a54be1:f95d60e2a93a:140bedbf9c3f"
+    ],
+    "checks": {
+      "ci": "pass",
+      "sonarGate": "OK"
+    },
+    "result": "merged"
+  }
+]
