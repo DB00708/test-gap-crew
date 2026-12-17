@@ -9,13 +9,13 @@ on:
         description: Prompt file for Tirion, for example prompts/01-scaffold.md
         required: true
       provider:
-        description: Tirion provider id (anthropic, openai, google, openrouter, ...)
+        description: Tirion provider id (google, anthropic, openai, openrouter, ...)
         required: true
-        default: anthropic
+        default: google
       model:
         description: Base model for Tirion's Build role
         required: true
-        default: claude-sonnet-5-5
+        default: gemini-3.5-flash
       timeout_s:
         description: Wall-clock limit for the Tirion run, in seconds
         required: true
