@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "jest",
+  "jest": { "config": { "verbose": false, "transform": { "^.+\\.ts$": "ts-jest" }, "testMatch": ["<rootDir>/tests/**/*.test.ts"], "testPathIgnorePatterns": ["/node_modules/", "parse-complexity"] } },
+  "mutate": ["src/**/*.ts", "!src/index.ts", "!src/types.ts"],
+  "coverageAnalysis": "perTest",
+  "timeoutMS": 3000,
+  "reporters": ["json", "clear-text", "progress-append-only"],
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "incremental": true,
+  "incrementalFile": "reports/stryker-incremental.json",
+  "tempDirName": ".stryker-tmp",
+  "concurrency": 4
+}
