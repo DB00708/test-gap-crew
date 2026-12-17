@@ -241,4 +241,57 @@ describe("Verifier Agent", () => {
     assert.strictEqual(verdict.result, "rejected");
     assert.ok(rollbackExecuted, "Rollback should have executed on rejection");
   });
+
+  it("handles non-existent test file and snapshot-only assertion", async () => {
+    // Non-existent test file
+    const missingItem = { ...testItem, testFile: "tests/crew/missing.test.ts" };
+    const verdictMissing = await verifyTest(missingItem, 1, {
+      cwd: tmpDir,
+      gitRunner: async () => "M tests/crew/missing.test.ts",
+    });
+    assert.strictEqual(verdictMissing.result, "rejected");
+    assert.strictEqual(verdictMissing.failedCheck, "diff");
+
+    // Snapshot only assertion
+    fs.writeFileSync(
+      path.join(tmpDir, "tests/crew/range.test.ts"),
+      "test('inRange', () => { expect(1).toMatchSnapshot(); });",
+      "utf-8"
+    );
+    const verdictSnapshot = await verifyTest(testItem, 1, {
+      cwd: tmpDir,
+      gitRunner: async () => "M tests/crew/range.test.ts",
+    });
+    assert.strictEqual(verdictSnapshot.result, "rejected");
+    assert.strictEqual(verdictSnapshot.failedCheck, "diff");
+  });
+
+  it("handles fallback gitRunner and execFileSync errors gracefully", async () => {
+    fs.writeFileSync(
+      path.join(tmpDir, "tests/crew/range.test.ts"),
+      "test('inRange', () => { expect(true).toBe(true); });",
+      "utf-8"
+    );
+
+    // Call verifyTest without gitRunner, jestRunner, strykerRunner, coverageMeasurer
+    const verdict = await verifyTest(testItem, 1, {
+      cwd: tmpDir,
+      reruns: 1,
+      jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
+      strykerRunner: async () => ({ status: "Killed" }),
+      coverageMeasurer: async () => 100,
+    });
+    assert.strictEqual(verdict.result, "accepted");
+
+    // Stryker status non-Killed branch
+    const verdictStryker = await verifyTest(testItem, 1, {
+      cwd: tmpDir,
+      reruns: 1,
+      gitRunner: async () => "M tests/crew/range.test.ts",
+      jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
+      strykerRunner: async () => ({ status: "Timeout" }),
+    });
+    assert.strictEqual(verdictStryker.result, "rejected");
+    assert.strictEqual(verdictStryker.failedCheck, "mutant");
+  });
 });

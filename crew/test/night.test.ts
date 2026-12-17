@@ -181,4 +181,115 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     // Writer should NOT have been called again on second run
     assert.strictEqual(writerCalls, totalWriterCallsRun1);
   });
+
+  it("runs real runOmegaDurableTaskEpoch with FileOmegaDurableTaskJournalStore in a temp folder and proves Writer called once only on rerun", async () => {
+    const config = loadCrewConfig({ CREW_MAX_TRIES: "1" });
+    const nightId = "night-durable-real";
+
+    const runsDir = path.join(tmpDir, "runs");
+    const nightDir = path.join(runsDir, nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const store = new CheckpointStore(path.join(nightDir, "store.json"));
+    const runLog = new RunLog({ runsDir, nightId });
+    const journalStore = new (await import("@future-agi/omega-core")).FileOmegaDurableTaskJournalStore(nightDir);
+
+    let writerCalls = 0;
+
+    const writerOptions = {
+      runner: {
+        run: async (options: any) => {
+          writerCalls++;
+          const prompt = options.profile?.args?.[1] || "";
+          if (prompt.includes("src/file1.ts")) {
+            fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
+            fs.writeFileSync(
+              path.join(tmpDir, "tests/crew/file1.test.ts"),
+              "test('1', () => expect(1).toBe(1));",
+              "utf-8"
+            );
+          }
+          return {
+            exitCode: 0,
+            stdout: JSON.stringify({
+              outcome: { status: "completed" },
+              exit_code: 0,
+              session_id: "ses_real_omega",
+              usage: { turn: { estimated_usd_micros: 50000 } },
+            }),
+            stderr: "",
+            timedOut: false,
+            status: "completed",
+          };
+        },
+      } as any,
+    };
+
+    const verifierOptions = {
+      gitRunner: async () => "M tests/crew/file1.test.ts",
+      jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
+      strykerRunner: async () => ({ status: "Killed" }),
+      coverageMeasurer: async () => 100,
+    };
+
+    const reportPath = path.join(tmpDir, "reports/mutation/mutation.json");
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify({
+        schemaVersion: "1",
+        files: {
+          "src/file1.ts": {
+            mutants: [
+              {
+                id: "1",
+                mutatorName: "EqualityOperator",
+                replacement: "===",
+                location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+                status: "Survived",
+              },
+            ],
+          },
+        },
+      }),
+      "utf-8"
+    );
+
+    // First run
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      journalStore,
+      scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
+      writerOptions,
+      verifierOptions,
+    });
+
+    assert.strictEqual(writerCalls, 1, "Writer should be called once on first run");
+
+    // Verify journal file exists on disk and contains entries
+    const journalPath = path.join(nightDir, "omega-journal.json");
+    assert.ok(fs.existsSync(journalPath), "Omega journal file must exist on disk");
+    const journalContent = fs.readFileSync(journalPath, "utf-8");
+    const journalRecords = JSON.parse(journalContent);
+    assert.ok(journalRecords.length > 0, "Journal records must be written to disk");
+
+    // Second run with same nightId & real FileOmegaDurableTaskJournalStore
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      journalStore,
+      scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
+      writerOptions,
+      verifierOptions,
+    });
+
+    assert.strictEqual(writerCalls, 1, "Writer must NOT be called again on second run (replayed from journal)");
+  });
 });

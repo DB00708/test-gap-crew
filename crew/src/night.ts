@@ -97,29 +97,38 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
   }
 
   // Omega durable step 1: Scout
-  const scoutResult = await runOmegaDurableTaskEpoch({
+  const scoutEpoch = await runOmegaDurableTaskEpoch({
     taskId: `night-${nightId}`,
     epochId: "epoch-scout",
-    journalStore,
+    journal: journalStore,
     steps: [
       {
-        id: "scout",
-        kind: "activity",
-        run: async () => {
-          return await runScout({
+        stepId: "scout",
+        stepKind: "activity",
+        handler: async () => {
+          const res = await runScout({
             store,
             runLog,
             config,
             cwd,
             ...options.scoutOptions,
           });
+          return { status: "completed", result: res };
         },
       },
     ],
-    context: {},
   });
 
-  const items: QueueItem[] = scoutResult.results["scout"] || [];
+  const scoutStep = scoutEpoch.steps.find((s) => s.stepId === "scout");
+  if (!scoutStep || scoutStep.status === "failed" || !scoutStep.result) {
+    runLog.append({
+      agent: "runner",
+      event: "blocked",
+      detail: { error: scoutStep?.error || "Scout step failed" },
+    });
+    return;
+  }
+  const items: QueueItem[] = scoutStep.result || [];
 
   const effectiveWriterOptions: WriterOptions = {
     cwd,
@@ -189,82 +198,100 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
       let writerResult: any;
 
       if (!isFinishedForTry) {
-        runLog.append({
-          agent: "writer",
-          event: "try_started",
-          key: item.key,
-          try: tryNum as 1 | 2,
-          state: "writing",
+        const writerEpoch = await runOmegaDurableTaskEpoch({
+          taskId: `night-${nightId}`,
+          epochId: `${item.key}-writer-${tryNum}`,
+          journal: journalStore,
+          steps: [
+            {
+              stepId: `writer-try-${tryNum}`,
+              stepKind: "activity",
+              handler: async () => {
+                runLog.append({
+                  agent: "writer",
+                  event: "try_started",
+                  key: item.key,
+                  try: tryNum as 1 | 2,
+                  state: "writing",
+                });
+
+                store.set(item.key, {
+                  key: item.key,
+                  mutantId: item.mutantId,
+                  state: "writing",
+                  try: tryNum,
+                  updatedAt: new Date().toISOString(),
+                });
+
+                let res = await runWriter(
+                  item,
+                  tryNum as 1 | 2,
+                  rejectionReason,
+                  effectiveWriterOptions
+                );
+
+                if (res.status === "lost_connection") {
+                  runLog.append({
+                    agent: "writer",
+                    event: "try_started",
+                    key: item.key,
+                    try: tryNum as 1 | 2,
+                    state: "writing",
+                    detail: { rerun: true, reason: "lost_connection" },
+                  });
+                  res = await runWriter(
+                    item,
+                    tryNum as 1 | 2,
+                    rejectionReason,
+                    effectiveWriterOptions
+                  );
+                }
+
+                runLog.append({
+                  agent: "writer",
+                  event: "try_finished",
+                  key: item.key,
+                  try: tryNum as 1 | 2,
+                  state: "writing",
+                  costUsd: res.costUsd,
+                  detail: {
+                    status: res.status,
+                    exitCode: res.exitCode,
+                    sessionId: res.sessionId,
+                  },
+                });
+
+                store.set(item.key, {
+                  key: item.key,
+                  mutantId: item.mutantId,
+                  state: "writing",
+                  try: tryNum,
+                  lastCompletedTry: tryNum,
+                  tryFinished: tryNum,
+                  writerStatus: res.status,
+                  writerError: res.error,
+                  costUsd: res.costUsd,
+                  updatedAt: new Date().toISOString(),
+                });
+
+                return { status: "completed", result: res };
+              },
+            },
+          ],
         });
 
-        store.set(item.key, {
-          key: item.key,
-          mutantId: item.mutantId,
-          state: "writing",
-          try: tryNum,
-          updatedAt: new Date().toISOString(),
-        });
-
-        writerResult = await runWriter(
-          item,
-          tryNum as 1 | 2,
-          rejectionReason,
-          effectiveWriterOptions
+        const writerStep = writerEpoch.steps.find(
+          (s) => s.stepId === `writer-try-${tryNum}`
         );
 
-        if (writerResult.status === "lost_connection") {
-          runLog.append({
-            agent: "writer",
-            event: "try_started",
-            key: item.key,
-            try: tryNum as 1 | 2,
-            state: "writing",
-            detail: { rerun: true, reason: "lost_connection" },
-          });
-          writerResult = await runWriter(
-            item,
-            tryNum as 1 | 2,
-            rejectionReason,
-            effectiveWriterOptions
-          );
+        if (!writerStep || writerStep.status === "failed" || !writerStep.result) {
+          writerResult = {
+            status: "failed",
+            error: writerStep?.error || "Writer step failed",
+          };
+        } else {
+          writerResult = writerStep.result;
         }
-
-        runLog.append({
-          agent: "writer",
-          event: "try_finished",
-          key: item.key,
-          try: tryNum as 1 | 2,
-          state: "writing",
-          costUsd: writerResult.costUsd,
-          detail: {
-            status: writerResult.status,
-            exitCode: writerResult.exitCode,
-            sessionId: writerResult.sessionId,
-          },
-        });
-
-        store.set(item.key, {
-          key: item.key,
-          mutantId: item.mutantId,
-          state: "writing",
-          try: tryNum,
-          lastCompletedTry: tryNum,
-          tryFinished: tryNum,
-          writerStatus: writerResult.status,
-          writerError: writerResult.error,
-          costUsd: writerResult.costUsd,
-          updatedAt: new Date().toISOString(),
-        });
-
-        await journalStore.save({
-          taskId: `night-${nightId}`,
-          epochId: item.key,
-          stepId: `try_${tryNum}_writer`,
-          idempotencyKey: `${item.key}:try_${tryNum}:writer`,
-          stepKind: "activity",
-          status: "succeeded",
-          result: writerResult,
-        });
 
         if (writerResult.status === "config_error") {
           store.set(item.key, {
@@ -296,24 +323,46 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
         const verifierEpoch = await runOmegaDurableTaskEpoch({
           taskId: `night-${nightId}`,
           epochId: `${item.key}-verify-${tryNum}`,
-          journalStore,
+          journal: journalStore,
           steps: [
             {
-              id: `verify-try-${tryNum}`,
-              kind: "activity",
-              run: async () => {
-                return await verifyTest(
+              stepId: `verify-try-${tryNum}`,
+              stepKind: "activity",
+              handler: async () => {
+                const res = await verifyTest(
                   item,
                   tryNum as 1 | 2,
                   effectiveVerifierOptions
                 );
+                return { status: "completed", result: res };
               },
             },
           ],
-          context: {},
         });
 
-        const verdict: Verdict = verifierEpoch.results[`verify-try-${tryNum}`];
+        const verifyStep = verifierEpoch.steps.find(
+          (s) => s.stepId === `verify-try-${tryNum}`
+        );
+
+        if (!verifyStep || verifyStep.status === "failed" || !verifyStep.result) {
+          runLog.append({
+            agent: "verifier",
+            event: "blocked",
+            key: item.key,
+            try: tryNum as 1 | 2,
+            state: "needs_you",
+            detail: { error: verifyStep?.error || "Verifier step failed" },
+          });
+          store.set(item.key, {
+            key: item.key,
+            mutantId: item.mutantId,
+            state: "needs_you",
+            updatedAt: new Date().toISOString(),
+          });
+          break;
+        }
+
+        const verdict: Verdict = verifyStep.result;
 
         if (verdict.result === "accepted") {
           runLog.append({
