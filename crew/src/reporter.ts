@@ -4,6 +4,16 @@ import { RunLog } from "./runlog.js";
 import { CheckpointStore } from "./store.js";
 import { PrRecord } from "./gatekeeper.js";
 
+/** Scout errors carry raw command output; escape it before it goes into the HTML report. */
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
 export { PrRecord };
 
 export interface SectionHeadline {
@@ -518,7 +528,7 @@ export function generateReportHtml(data: ReportData): string {
     <h2>5. Honest Failures</h2>
     ${
       data.honestFailures.scoutFailed
-        ? `<p class="error"><strong>Scout Failed:</strong> ${data.honestFailures.scoutError || "Scout step failed"}</p>`
+        ? `<p class="error"><strong>Scout Failed:</strong> ${escapeHtml(data.honestFailures.scoutError || "Scout step failed")}</p>`
         : ""
     }
     <p>Rejected tests by check: Diff: ${data.honestFailures.rejectedByReason.diff || 0}, Real Code: ${

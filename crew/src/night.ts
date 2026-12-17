@@ -196,6 +196,11 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
             break;
           } else if (retryRec.status === "failed") {
             failedScoutCount = r + 1;
+          } else {
+            // A retry that was still running when the segment stopped: resume it.
+            chosenScoutEpochId = retryId;
+            failedScoutCount = 0;
+            break;
           }
         } else {
           chosenScoutEpochId = retryId;
