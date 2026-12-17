@@ -1,0 +1,18 @@
+[
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/cmykString.ts",
+    "branch": "night/2026-12-17-big2/src-colorModels-cmykString-ts",
+    "prNumber": 16,
+    "keys": [
+      "9b948adde79a:7ccad2e9f986:140bedbf9c3f",
+      "c065a8371d79:7ccad2e9f986:140bedbf9c3f",
+      "82f481326271:7ccad2e9f986:140bedbf9c3f"
+    ],
+    "checks": {
+      "ci": "pass",
+      "sonarGate": "OK"
+    },
+    "result": "merged"
+  }
+]
