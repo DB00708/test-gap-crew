@@ -100,8 +100,8 @@ jobs:
           echo "NIGHT_ID=$night_id" >> "$GITHUB_ENV"
           export CREW_NIGHT_ID="$night_id"
           export NIGHT_ID="$night_id"
-          cd crew
-          npm run night
+          # Run from the repo root: the Scout, Stryker and the Verifier work on the colord copy here.
+          node crew/dist/src/night.js
 
       - name: Save Night Logs and Summary
         if: always()
