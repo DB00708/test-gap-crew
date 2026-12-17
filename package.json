@@ -1,7 +1,7 @@
 {
   "name": "colord",
   "version": "2.14.1",
-  "description": "👑 A tiny yet powerful JavaScript library for high-performance color manipulations and conversions",
+  "description": "\ud83d\udc51 A tiny yet powerful JavaScript library for high-performance color manipulations and conversions",
   "keywords": [
     "color",
     "hex",
@@ -277,5 +277,8 @@
       "path": "dist/plugins/xyz.mjs",
       "limit": "1 KB"
     }
-  ]
+  ],
+  "overrides": {
+    "@types/node": "14.14.10"
+  }
 }
