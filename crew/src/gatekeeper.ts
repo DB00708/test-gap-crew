@@ -198,9 +198,17 @@ export interface GatekeeperOptions {
   runLog: RunLog;
   config: CrewConfig;
   githubClient?: GitHubClient;
-  gitRunner?: (args: string[]) => Promise<string>;
+  gitRunner?: (args: string[], env?: Record<string, string>) => Promise<string>;
   maxWaitMs?: number;
   pollIntervalMs?: number;
+}
+
+function redactToken(msg: string, token?: string): string {
+  if (!token) return msg;
+  let result = msg.replaceAll(token, "[redacted]");
+  const b64 = Buffer.from(`x-access-token:${token}`).toString("base64");
+  result = result.replaceAll(b64, "[redacted]");
+  return result;
 }
 
 export function generateFileSlug(file: string): string {
@@ -216,16 +224,45 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
   const maxWaitMs = options.maxWaitMs ?? (isTest ? 0 : 30 * 60 * 1000);
   const pollIntervalMs = options.pollIntervalMs ?? (isTest ? 0 : 2 * 60 * 1000);
 
-  const runGit = async (args: string[]): Promise<string> => {
+  const runGit = async (args: string[], extraEnv?: Record<string, string>): Promise<string> => {
     if (options.gitRunner) {
-      return options.gitRunner(args);
+      try {
+        return await options.gitRunner(args, extraEnv);
+      } catch (e: any) {
+        throw new Error(
+          redactToken(
+            `git command failed: ${args.join(" ")}: ${e?.message || String(e)}`,
+            options.config.githubToken
+          )
+        );
+      }
     }
     try {
-      return execFileSync("git", args, { cwd, encoding: "utf-8" });
+      return execFileSync("git", args, {
+        cwd,
+        encoding: "utf-8",
+        env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
+      });
     } catch (e: any) {
-      return e.stdout || "";
+      const stderr = e.stderr || e.stdout || e.message || String(e);
+      throw new Error(
+        redactToken(
+          `git command failed: ${args.join(" ")}: ${stderr}`,
+          options.config.githubToken
+        )
+      );
     }
   };
+
+  let pushEnv: Record<string, string> | undefined;
+  if (options.config.githubToken) {
+    const b64Token = Buffer.from(`x-access-token:${options.config.githubToken}`).toString("base64");
+    pushEnv = {
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
+      GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${b64Token}`,
+    };
+  }
 
   const allRecords = Object.values(options.store.getAll()) as any[];
   const prRecords: PrRecord[] = [];
@@ -236,6 +273,21 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
 
   for (const rec of allRecords) {
     if (rec.state === "accepted" || rec.state === "in_pr") {
+      if (!rec.testFile) {
+        options.runLog.append({
+          agent: "gatekeeper",
+          event: "blocked",
+          key: rec.key,
+          state: "pr_blocked",
+          detail: { reason: "no_test_file" },
+        });
+        options.store.set(rec.key, {
+          ...rec,
+          state: "pr_blocked",
+          updatedAt: new Date().toISOString(),
+        });
+        continue;
+      }
       const srcFile = (rec.file || rec.verdict?.file || "src/unknown.ts") as string;
       if (!acceptedByFile.has(srcFile)) {
         acceptedByFile.set(srcFile, []);
@@ -265,15 +317,67 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
       new Set(recs.map((r) => r.testFile).filter(Boolean))
     ) as string[];
 
-    await runGit(["checkout", "-B", branch]);
-    for (const tf of testFiles) {
-      if (fs.existsSync(path.resolve(cwd, tf))) {
-        await runGit(["add", tf]);
+    try {
+      await runGit(["checkout", "-B", branch]);
+      let addedCount = 0;
+      for (const tf of testFiles) {
+        if (fs.existsSync(path.resolve(cwd, tf)) || options.gitRunner) {
+          await runGit(["add", tf]);
+          addedCount++;
+        }
       }
+
+      if (addedCount === 0) {
+        for (const key of keys) {
+          const curr = options.store.get(key) || { key, mutantId: key, state: "pr_blocked", updatedAt: new Date().toISOString() };
+          options.store.set(key, {
+            ...curr,
+            state: "pr_blocked",
+            updatedAt: new Date().toISOString(),
+          });
+          options.runLog.append({
+            agent: "gatekeeper",
+            event: "blocked",
+            key,
+            state: "pr_blocked",
+            detail: { reason: "no_files_added" },
+          });
+        }
+        await runGit(["checkout", "main"]).catch(() => {});
+        continue;
+      }
+
+      await runGit(["commit", "-m", `Add accepted tests for ${file}`]);
+      await runGit(["push", "-u", "origin", branch], pushEnv);
+      await runGit(["checkout", "main"]);
+    } catch (err: any) {
+      await runGit(["checkout", "main"]).catch(() => {});
+      for (const key of keys) {
+        const curr = options.store.get(key) || { key, mutantId: key, state: "pr_blocked", updatedAt: new Date().toISOString() };
+        options.store.set(key, {
+          ...curr,
+          state: "pr_blocked",
+          updatedAt: new Date().toISOString(),
+        });
+        options.runLog.append({
+          agent: "gatekeeper",
+          event: "blocked",
+          key,
+          state: "pr_blocked",
+          detail: { branch, reason: "git_error", message: String(err?.message || err).slice(0, 500) },
+        });
+      }
+      prRecords.push({
+        schemaVersion: 1,
+        file,
+        branch,
+        prNumber: 0,
+        keys,
+        checks: { ci: "pending", sonarGate: "pending" },
+        result: "blocked",
+      });
+      continue;
     }
-    await runGit(["commit", "-m", `Add accepted tests for ${file}`]);
-    await runGit(["push", "-u", "origin", branch]);
-    await runGit(["checkout", "main"]);
 
     // Find or create PR
     let pr = await githubClient.findOpenPullRequest(branch);
@@ -406,40 +510,50 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
       new Set(possibleBugRecords.map((r) => r.testFile).filter(Boolean))
     ) as string[];
 
-    await runGit(["checkout", "-B", branch]);
-    for (const tf of testFiles) {
-      if (fs.existsSync(path.resolve(cwd, tf))) {
-        await runGit(["add", tf]);
+    try {
+      await runGit(["checkout", "-B", branch]);
+      let addedCount = 0;
+      for (const tf of testFiles) {
+        if (fs.existsSync(path.resolve(cwd, tf)) || options.gitRunner) {
+          await runGit(["add", tf]);
+          addedCount++;
+        }
       }
+      if (addedCount > 0) {
+        await runGit(["commit", "-m", `Add possible_bug tests for night ${options.nightId}`]);
+        await runGit(["push", "-u", "origin", branch], pushEnv);
+        await runGit(["checkout", "main"]);
+
+        let pr = await githubClient.findOpenPullRequest(branch);
+        if (!pr) {
+          pr = await githubClient.createPullRequest(
+            branch,
+            `[Possible Bug] Night ${options.nightId}`,
+            `Automated PR holding possible bug tests for night \`${options.nightId}\`. This PR is intended for maintainer review and will not be auto-merged.`
+          );
+        }
+
+        options.runLog.append({
+          agent: "gatekeeper",
+          event: "pr_updated",
+          detail: { file: "possible-bugs", branch, prNumber: pr.number, keys },
+        });
+
+        prRecords.push({
+          schemaVersion: 1,
+          file: "possible-bugs",
+          branch,
+          prNumber: pr.number,
+          keys,
+          checks: { ci: "pending", sonarGate: "pending" },
+          result: "blocked",
+        });
+      } else {
+        await runGit(["checkout", "main"]).catch(() => {});
+      }
+    } catch {
+      await runGit(["checkout", "main"]).catch(() => {});
     }
-    await runGit(["commit", "-m", `Add possible_bug tests for night ${options.nightId}`]);
-    await runGit(["push", "-u", "origin", branch]);
-    await runGit(["checkout", "main"]);
-
-    let pr = await githubClient.findOpenPullRequest(branch);
-    if (!pr) {
-      pr = await githubClient.createPullRequest(
-        branch,
-        `[Possible Bug] Night ${options.nightId}`,
-        `Automated PR holding possible bug tests for night \`${options.nightId}\`. This PR is intended for maintainer review and will not be auto-merged.`
-      );
-    }
-
-    options.runLog.append({
-      agent: "gatekeeper",
-      event: "pr_updated",
-      detail: { file: "possible-bugs", branch, prNumber: pr.number, keys },
-    });
-
-    prRecords.push({
-      schemaVersion: 1,
-      file: "possible-bugs",
-      branch,
-      prNumber: pr.number,
-      keys,
-      checks: { ci: "pending", sonarGate: "pending" },
-      result: "blocked",
-    });
   }
 
   // Write PR records
