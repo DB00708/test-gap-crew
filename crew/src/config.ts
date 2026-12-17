@@ -7,6 +7,7 @@ export interface CrewConfig {
   sonarToken?: string;
   sonarProjectKey?: string;
   githubToken?: string;
+  githubRepository?: string;
   crewMaxQueue: number;
   crewMaxTries: number;
   crewReruns: number;
@@ -91,6 +92,7 @@ export function loadCrewConfig(
   const sonarToken = env.SONAR_TOKEN?.trim() || undefined;
   const sonarProjectKey = env.SONAR_PROJECT_KEY?.trim() || undefined;
   const githubToken = env.GITHUB_TOKEN?.trim() || undefined;
+  const githubRepository = env.GITHUB_REPOSITORY?.trim() || undefined;
 
   return {
     tirionSettingsPath,
@@ -99,6 +101,7 @@ export function loadCrewConfig(
     sonarToken,
     sonarProjectKey,
     githubToken,
+    githubRepository,
     crewMaxQueue,
     crewMaxTries,
     crewReruns,
