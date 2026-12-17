@@ -8,10 +8,20 @@ import { CheckpointStore } from "../src/store.js";
 import { RunLog } from "../src/runlog.js";
 import { loadCrewConfig } from "../src/config.js";
 
+// Fake GitHub PR memory: once a PR is created for a branch, findOpenPullRequest returns it,
+// like the real API. The Gatekeeper re-reads the PR before it merges.
+const fakeOpenPrs = new Map<string, any>();
+function rememberPr<T>(branch: string, pr: T): T {
+  fakeOpenPrs.set(branch, pr);
+  return pr;
+}
+const findFakePr = async (branch: string) => fakeOpenPrs.get(branch) ?? null;
+
 describe("Night Runner (Omega Durable Task Loop)", () => {
   let tmpDir: string;
 
   beforeEach(() => {
+    fakeOpenPrs.clear();
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "night-test-"));
     fs.mkdirSync(path.join(tmpDir, "src"), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, "src/file1.ts"), "export const a = 1;");
@@ -368,10 +378,10 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     const prsMerged: number[] = [];
 
     const fakeGithub = {
-      findOpenPullRequest: async () => null,
+      findOpenPullRequest: findFakePr,
       createPullRequest: async (branch: string, title: string, body: string) => {
         prsCreated.push({ branch, title, body });
-        return { number: 101, headSha: "sha101", state: "open" };
+        return rememberPr(branch, { number: 101, headSha: "sha101", state: "open" });
       },
       getCheckStatus: async () => ({
         completed: true,
@@ -518,8 +528,8 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
       runLog,
       scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
       githubClient: {
-        findOpenPullRequest: async () => null,
-        createPullRequest: async () => ({ number: 1, headSha: "sha1", state: "open" }),
+        findOpenPullRequest: findFakePr,
+        createPullRequest: async (branch: string) => rememberPr(branch, { number: 1, headSha: "sha1", state: "open" }),
         getCheckStatus: async () => ({ completed: true, success: true, ci: "pass", sonarGate: "OK" }),
         mergePullRequest: async () => true,
       },
@@ -605,8 +615,8 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     );
 
     const fakeGithub = {
-      findOpenPullRequest: async () => null,
-      createPullRequest: async (branch: string) => ({ number: 200, headSha: "sha200", state: "open" }),
+      findOpenPullRequest: findFakePr,
+      createPullRequest: async (branch: string) => rememberPr(branch, { number: 200, headSha: "sha200", state: "open" }),
       getCheckStatus: async () => ({ completed: true, success: true, ci: "pass" as const, sonarGate: "OK" as const }),
       mergePullRequest: async () => true,
     };
@@ -732,8 +742,8 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     };
 
     const fakeGithub = {
-      findOpenPullRequest: async () => null,
-      createPullRequest: async () => ({ number: 100, headSha: "sha100", state: "open" }),
+      findOpenPullRequest: findFakePr,
+      createPullRequest: async (branch: string) => rememberPr(branch, { number: 100, headSha: "sha100", state: "open" }),
       getCheckStatus: async () => ({ completed: true, success: true, ci: "pass" as const, sonarGate: "OK" as const }),
       mergePullRequest: async () => true,
     };
