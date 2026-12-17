@@ -1,7 +1,7 @@
 {
   "name": "colord",
   "version": "2.14.1",
-  "description": "\ud83d\udc51 A tiny yet powerful JavaScript library for high-performance color manipulations and conversions",
+  "description": "👑 A tiny yet powerful JavaScript library for high-performance color manipulations and conversions",
   "keywords": [
     "color",
     "hex",
