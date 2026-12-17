@@ -1,0 +1,137 @@
+# Runs Tirion headless on one prompt file and pushes its changes to a new branch.
+# A person reviews that branch in a pull request. Tirion never pushes to main.
+name: Tirion task
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt_file:
+        description: Prompt file for Tirion, for example prompts/01-scaffold.md
+        required: true
+      provider:
+        description: Tirion provider id (anthropic, openai, google, openrouter, ...)
+        required: true
+        default: anthropic
+      model:
+        description: Base model for Tirion's Build role
+        required: true
+        default: claude-sonnet-5-5
+      timeout_s:
+        description: Wall-clock limit for the Tirion run, in seconds
+        required: true
+        default: "2700"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tirion-task
+  cancel-in-progress: false
+
+jobs:
+  tirion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+
+      - name: Install Tirion
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --version 0.4.0
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Store the model key
+        env:
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          PROVIDER: ${{ inputs.provider }}
+        run: |
+          test -n "$MODEL_API_KEY" || { echo "::error::Add the MODEL_API_KEY repository secret"; exit 1; }
+          tirion config init --user || true
+          printf '%s' "$MODEL_API_KEY" | tirion auth set "$PROVIDER"
+          tirion auth status
+
+      - name: Connect Tirion to SonarQube (Vortex)
+        if: ${{ vars.SONAR_ORGANIZATION != '' && vars.SONAR_PROJECT_KEY != '' }}
+        continue-on-error: true
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+        run: |
+          printf '%s' "$SONAR_TOKEN" | tirion vortex setup --cloud eu --organization "$SONAR_ORGANIZATION" --project "$SONAR_PROJECT_KEY"
+          tirion vortex status --json || true
+
+      - name: Install colord dependencies
+        run: npm ci
+
+      - name: Run Tirion
+        id: run
+        env:
+          PROMPT_FILE: ${{ inputs.prompt_file }}
+          PROVIDER: ${{ inputs.provider }}
+          MODEL: ${{ inputs.model }}
+          TIMEOUT_S: ${{ inputs.timeout_s }}
+        run: |
+          test -f "$PROMPT_FILE" || { echo "::error::No prompt file at $PROMPT_FILE"; exit 1; }
+          set +e
+          tirion --prompt "@$PROMPT_FILE" \
+            --format result-json \
+            --result-file "$RUNNER_TEMP/tirion-result.json" \
+            --timeout "$TIMEOUT_S" \
+            --build-provider-profile "$PROVIDER" \
+            --build-base-model "$MODEL" \
+            --prompt-permission-mode allow-and-record \
+            --allow-network=registry.npmjs.org \
+            > "$RUNNER_TEMP/tirion-stdout.json" 2> "$RUNNER_TEMP/tirion-stderr.log"
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Tirion run"
+            echo "- Prompt: \`$PROMPT_FILE\`"
+            echo "- Model: \`$PROVIDER/$MODEL\`"
+            echo "- Exit code: $code"
+            if [ -s "$RUNNER_TEMP/tirion-result.json" ]; then
+              jq -r '"- Status: \(.outcome.status // "unknown")\n- Usage: \(.usage // {} | tojson)"' "$RUNNER_TEMP/tirion-result.json" || true
+              echo
+              echo "### Final answer"
+              jq -r '.final_text // ""' "$RUNNER_TEMP/tirion-result.json" || true
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save Tirion output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tirion-run-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/tirion-result.json
+            ${{ runner.temp }}/tirion-stdout.json
+            ${{ runner.temp }}/tirion-stderr.log
+          if-no-files-found: warn
+
+      - name: Push Tirion's changes to a branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROMPT_FILE: ${{ inputs.prompt_file }}
+          EXIT_CODE: ${{ steps.run.outputs.exit_code }}
+        run: |
+          git config user.name "tirion-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tirion changed no files."
+            exit 0
+          fi
+          slug=$(basename "$PROMPT_FILE" .md)
+          branch="tirion/${{ github.run_number }}-$slug"
+          git commit -q -m "Tirion: $slug (run ${{ github.run_number }}, exit ${EXIT_CODE:-none})"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$branch"
+          echo "- Branch: \`$branch\`" >> "$GITHUB_STEP_SUMMARY"
