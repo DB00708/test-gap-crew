@@ -364,7 +364,7 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
           event: "blocked",
           key,
           state: "pr_blocked",
-          detail: { branch, reason: "git_error" },
+          detail: { branch, reason: "git_error", message: String(err?.message || err).slice(0, 500) },
         });
       }
       prRecords.push({
