@@ -138,7 +138,7 @@ jobs:
           # Keep Tirion's result next to its changes, so it can be read without the artifact.
           mkdir -p .tirion
           if [ -s "$RUNNER_TEMP/tirion-result.json" ]; then
-            jq '{outcome, exit_code, exit_classification, session_id, usage, final_text}' \
+            jq '{outcome, exit_code, exit_classification, session_id, usage: (.usage.turn // {} | {input_tokens, output_tokens, reasoning_output_tokens, cached_input_tokens, estimated_usd_micros, priced_provider_calls}), final_text}' \
               "$RUNNER_TEMP/tirion-result.json" > ".tirion/run-${{ github.run_number }}.json" || cp "$RUNNER_TEMP/tirion-result.json" ".tirion/run-${{ github.run_number }}.json"
           fi
           tail -c 20000 "$RUNNER_TEMP/tirion-stderr.log" > ".tirion/run-${{ github.run_number }}-stderr.log" 2>/dev/null || true
