@@ -33,17 +33,19 @@ export interface PrRecord {
 export interface GitHubClient {
   findOpenPullRequest(branch: string): Promise<GitHubPullRequest | null>;
   createPullRequest(branch: string, title: string, body: string): Promise<GitHubPullRequest>;
-  getCheckStatus(ref: string): Promise<CheckStatusResult>;
+  getCheckStatus(ref: string, requiredChecks?: string[]): Promise<CheckStatusResult>;
   mergePullRequest(prNumber: number): Promise<boolean>;
 }
 
 export class DefaultGitHubClient implements GitHubClient {
   private token?: string;
   private repository?: string;
+  private requiredChecks?: string[];
 
-  constructor(token?: string, repository?: string) {
+  constructor(token?: string, repository?: string, requiredChecks?: string[]) {
     this.token = token;
     this.repository = repository;
+    this.requiredChecks = requiredChecks;
   }
 
   private get headers(): Record<string, string> {
@@ -123,52 +125,130 @@ export class DefaultGitHubClient implements GitHubClient {
     };
   }
 
-  async getCheckStatus(ref: string): Promise<CheckStatusResult> {
-    if (!this.repository) {
-      return { completed: true, success: true, ci: "pass", sonarGate: "OK" };
-    }
+  async getCheckStatus(
+    ref: string,
+    requiredChecksOverride?: string[]
+  ): Promise<CheckStatusResult> {
+    const pendingResult: CheckStatusResult = {
+      completed: false,
+      success: false,
+      ci: "pending",
+      sonarGate: "pending",
+    };
+
+    if (!this.repository) return pendingResult;
     const [owner, repo] = this.repository.split("/");
-    const url = `https://api.github.com/repos/${owner}/${repo}/commits/${ref}/check-runs`;
+    if (!owner || !repo) return pendingResult;
+
+    const url = `https://api.github.com/repos/${owner}/${repo}/commits/${ref}/check-runs?per_page=100`;
     try {
       const res = await fetch(url, { headers: this.headers });
-      if (!res.ok) {
-        return { completed: true, success: true, ci: "pass", sonarGate: "OK" };
-      }
+      if (!res.ok) return pendingResult;
+
       const data = (await res.json()) as { check_runs: any[] };
       const runs = data.check_runs || [];
-      if (runs.length === 0) {
-        return { completed: true, success: true, ci: "pass", sonarGate: "OK" };
-      }
+      if (runs.length === 0) return pendingResult;
 
-      let completed = true;
+      const reqChecks =
+        requiredChecksOverride ||
+        this.requiredChecks ||
+        ["Build and Test", "SonarCloud Code Analysis"];
+
+      const failureConclusions = new Set([
+        "failure",
+        "cancelled",
+        "timed_out",
+        "action_required",
+        "stale",
+      ]);
+
+      let allCompleted = true;
+      let allSuccess = true;
+
       let ci: "pass" | "fail" | "pending" = "pass";
       let sonarGate: "OK" | "ERROR" | "pending" = "OK";
 
-      for (const run of runs) {
-        if (run.status !== "completed") {
-          completed = false;
-          ci = "pending";
-        }
-        if (run.conclusion === "failure" || run.conclusion === "cancelled") {
-          ci = "fail";
+      let hasNonSonarRequired = false;
+      let hasSonarRequired = false;
+
+      for (const reqName of reqChecks) {
+        const isSonar = reqName.toLowerCase().includes("sonar");
+        if (isSonar) {
+          hasSonarRequired = true;
+        } else {
+          hasNonSonarRequired = true;
         }
 
-        const name = (run.name || "").toLowerCase();
-        if (name.includes("sonar")) {
-          if (run.status !== "completed") {
+        const matchingRuns = runs.filter(
+          (r: any) => (r.name || "").trim() === reqName.trim()
+        );
+
+        if (matchingRuns.length === 0) {
+          allCompleted = false;
+          allSuccess = false;
+          if (isSonar) {
             sonarGate = "pending";
-          } else if (run.conclusion === "success") {
-            sonarGate = "OK";
-          } else if (run.conclusion === "failure") {
+          } else {
+            ci = "pending";
+          }
+          continue;
+        }
+
+        const targetRun = matchingRuns.reduce((latest: any, current: any) => {
+          const currentId =
+            typeof current.id === "number"
+              ? current.id
+              : Number.parseInt(current.id, 10) || 0;
+          const latestId =
+            typeof latest.id === "number"
+              ? latest.id
+              : Number.parseInt(latest.id, 10) || 0;
+          return currentId >= latestId ? current : latest;
+        });
+
+        const status = targetRun.status;
+        const conclusion = (targetRun.conclusion || "").toLowerCase();
+
+        if (status !== "completed") {
+          allCompleted = false;
+          allSuccess = false;
+          if (isSonar) {
+            if (sonarGate !== "ERROR") sonarGate = "pending";
+          } else {
+            if (ci !== "fail") ci = "pending";
+          }
+        } else if (conclusion === "success") {
+          // Passed this required check
+        } else if (failureConclusions.has(conclusion)) {
+          allSuccess = false;
+          if (isSonar) {
             sonarGate = "ERROR";
+          } else {
+            ci = "fail";
+          }
+        } else {
+          allSuccess = false;
+          if (isSonar) {
+            if (sonarGate !== "ERROR") sonarGate = "pending";
+          } else {
+            if (ci !== "fail") ci = "pending";
           }
         }
       }
 
-      const success = completed && ci === "pass" && sonarGate === "OK";
+      if (!hasNonSonarRequired) {
+        ci = "pass";
+      }
+      if (!hasSonarRequired) {
+        sonarGate = "OK";
+      }
+
+      const completed = allCompleted;
+      const success = allCompleted && allSuccess;
+
       return { completed, success, ci, sonarGate };
     } catch {
-      return { completed: true, success: true, ci: "pass", sonarGate: "OK" };
+      return pendingResult;
     }
   }
 
@@ -219,7 +299,11 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
   const cwd = options.cwd || process.cwd();
   const githubClient =
     options.githubClient ||
-    new DefaultGitHubClient(options.config.githubToken, options.config.githubRepository);
+    new DefaultGitHubClient(
+      options.config.githubToken,
+      options.config.githubRepository,
+      options.config.requiredChecks
+    );
   const isTest = Boolean(process.env.NODE_TEST_CONTEXT);
   const maxWaitMs = options.maxWaitMs ?? (isTest ? 0 : 30 * 60 * 1000);
   const pollIntervalMs = options.pollIntervalMs ?? (isTest ? 0 : 2 * 60 * 1000);
@@ -387,10 +471,21 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
       };
 
       while (true) {
-        const status = await githubClient.getCheckStatus(pr.headSha);
+        const status = await githubClient.getCheckStatus(
+          pr.headSha,
+          options.config.requiredChecks
+        );
         finalChecks = { ci: status.ci, sonarGate: status.sonarGate };
 
         if (status.completed && status.success) {
+          const currentPr = await githubClient.findOpenPullRequest(branch);
+          if (!currentPr || currentPr.headSha !== pr.headSha) {
+            if (currentPr) {
+              pr = currentPr;
+            }
+            continue;
+          }
+
           const merged = await githubClient.mergePullRequest(pr.number);
           if (merged) {
             finalResult = "merged";
@@ -439,24 +534,13 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
 
         const elapsed = Date.now() - startTime;
         if (elapsed >= maxWaitMs || pollIntervalMs === 0) {
-          finalResult = "blocked";
-          for (const key of keys) {
-            const curr = options.store.get(key) || { key, mutantId: key, state: "pr_blocked", updatedAt: new Date().toISOString() };
-            options.store.set(key, {
-              ...curr,
-              key,
-              mutantId: curr.mutantId || key,
-              state: "pr_blocked",
-              updatedAt: new Date().toISOString(),
-            });
-            options.runLog.append({
-              agent: "gatekeeper",
-              event: "blocked",
-              key,
-              state: "pr_blocked",
-              detail: { prNumber: pr.number, branch, reason: "wait_timeout" },
-            });
-          }
+          finalResult = "waiting";
+          options.runLog.append({
+            agent: "gatekeeper",
+            event: "blocked",
+            state: "in_pr",
+            detail: { prNumber: pr.number, branch, reason: "wait_timeout", message: "checks did not finish in time" },
+          });
           break;
         }
 

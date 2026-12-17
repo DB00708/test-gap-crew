@@ -45,6 +45,7 @@ Note: Do not run `npm run night` or `npm run spike` in CI as they require the re
 | `CREW_DIGEST_WEBHOOK` | Webhook URL for posting morning report digest | (optional) |
 | `CREW_SCOUT_FILES` | Comma-separated source files for Scout mutation | (optional) |
 | `CREW_TIRION_ARGS` | Extra Tirion CLI arguments split on spaces | (optional) |
+| `CREW_REQUIRED_CHECKS` | Comma-separated required check-run names for Gatekeeper | `Build and Test,SonarCloud Code Analysis` |
 
 ## Starting a Night Shift in GitHub Actions
 
@@ -66,3 +67,12 @@ After the night shift workflow completes:
 
 - **Step Summary**: View the morning report headline and run facts directly in `$GITHUB_STEP_SUMMARY` on the GitHub Actions run summary page.
 - **Log Branch**: The full run logs (`store.json`, `runlog.jsonl`, `omega-journal.json`, `report.json`, and `report.html`) are automatically committed and pushed to branch `night-logs/<night_id>-<run_number>` under `night-logs/<night_id>/`.
+
+## Gatekeeper Required Checks
+
+The Gatekeeper fails closed and only merges PRs when all required checks present on the head commit are completed with a `success` conclusion.
+
+- Default required checks: `Build and Test,SonarCloud Code Analysis`.
+- Override with environment variable `CREW_REQUIRED_CHECKS` (e.g. `CREW_REQUIRED_CHECKS="Build and Test"` to make Sonar check optional).
+- `SonarCloud Code Analysis` is the quality gate check; `SonarQube Cloud Scan` runs the scan only and is not counted as the gate result.
+

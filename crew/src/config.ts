@@ -15,6 +15,7 @@ export interface CrewConfig {
   crewTestGlob: string;
   crewSchedule: string;
   crewStopAfterMinutes?: number;
+  requiredChecks: string[];
 }
 
 /**
@@ -107,6 +108,11 @@ export function loadCrewConfig(
   const githubToken = env.GITHUB_TOKEN?.trim() || undefined;
   const githubRepository = env.GITHUB_REPOSITORY?.trim() || undefined;
 
+  const rawRequired = env.CREW_REQUIRED_CHECKS?.trim();
+  const requiredChecks = rawRequired
+    ? rawRequired.split(",").map((s) => s.trim()).filter(Boolean)
+    : ["Build and Test", "SonarCloud Code Analysis"];
+
   return {
     tirionSettingsPath,
     tirionTimeoutS,
@@ -122,6 +128,7 @@ export function loadCrewConfig(
     crewTestGlob,
     crewSchedule,
     crewStopAfterMinutes,
+    requiredChecks,
   };
 }
 

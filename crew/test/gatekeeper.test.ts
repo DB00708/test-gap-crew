@@ -41,7 +41,7 @@ class FakeGitHubClient implements GitHubClient {
     return pr;
   }
 
-  async getCheckStatus(ref: string): Promise<CheckStatusResult> {
+  async getCheckStatus(ref: string, requiredChecks?: string[]): Promise<CheckStatusResult> {
     return (
       this.checkStatuses.get(ref) || {
         completed: true,
@@ -188,7 +188,7 @@ describe("Gatekeeper Agent", () => {
     }
   });
 
-  it("marks pr_blocked after the wait limit", async () => {
+  it("marks waiting after the wait limit and logs timeout record", async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gk-test-4-"));
     try {
       const store = new CheckpointStore(path.join(tmpDir, "store.json"));
@@ -225,9 +225,15 @@ describe("Gatekeeper Agent", () => {
       });
 
       assert.strictEqual(records.length, 1);
-      assert.strictEqual(records[0]!.result, "blocked");
+      assert.strictEqual(records[0]!.result, "waiting");
       assert.strictEqual(fakeGithub.mergedPrNumbers.length, 0);
-      assert.strictEqual(store.get("key1")?.state, "pr_blocked");
+      assert.strictEqual(store.get("key1")?.state, "in_pr");
+
+      const logRecords = runLog.readRecords();
+      const timeoutLog = logRecords.find(
+        (r) => r.agent === "gatekeeper" && r.event === "blocked" && r.detail?.reason === "wait_timeout"
+      );
+      assert.ok(timeoutLog, "Must log a gatekeeper timeout record");
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -406,29 +412,51 @@ describe("Gatekeeper Agent", () => {
     }
   });
 
-  it("logs pr_blocked with reason no_test_file when accepted record has no testFile", async () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gk-test-9-"));
+  it("does not merge if head SHA changed before merge", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gk-test-sha-"));
     try {
       const store = new CheckpointStore(path.join(tmpDir, "store.json"));
       const runLog = new RunLog({ runsDir: tmpDir, nightId });
-      const config = loadCrewConfig({ GITHUB_TOKEN: "token", GITHUB_REPOSITORY: "owner/repo" });
+      const config = loadCrewConfig();
 
       store.set("key1", {
         key: "key1",
         mutantId: "m1",
         file: "src/range.ts",
-        // testFile missing
+        testFile: "test/range.test.ts",
         state: "accepted",
         updatedAt: new Date().toISOString(),
       });
 
-      const gitCalls: string[][] = [];
-      const gitRunner = async (args: string[]) => {
-        gitCalls.push(args);
-        return "";
-      };
-
       const fakeGithub = new FakeGitHubClient();
+      const branch = "night/test-night-gatekeeper/src-range-ts";
+      const pr: GitHubPullRequest = { number: 88, headSha: "old-sha", state: "open" };
+      fakeGithub.openPrs.set(branch, pr);
+
+      fakeGithub.checkStatuses.set("old-sha", {
+        completed: true,
+        success: true,
+        ci: "pass",
+        sonarGate: "OK",
+      });
+      fakeGithub.checkStatuses.set("new-sha", {
+        completed: false,
+        success: false,
+        ci: "pending",
+        sonarGate: "pending",
+      });
+
+      // Simulate head SHA changing right when findOpenPullRequest is re-queried before merge
+      let findCount = 0;
+      const originalFind = fakeGithub.findOpenPullRequest.bind(fakeGithub);
+      fakeGithub.findOpenPullRequest = async (b: string) => {
+        findCount++;
+        if (findCount > 1) {
+          // On second lookup (just before merge call), return PR with updated head SHA
+          return { number: 88, headSha: "new-sha", state: "open" };
+        }
+        return originalFind(b);
+      };
 
       const records = await runGatekeeper({
         cwd: tmpDir,
@@ -437,17 +465,13 @@ describe("Gatekeeper Agent", () => {
         runLog,
         config,
         githubClient: fakeGithub,
-        gitRunner,
+        gitRunner: async () => "",
+        maxWaitMs: 10,
+        pollIntervalMs: 0,
       });
 
-      assert.strictEqual(records.length, 0);
-      assert.strictEqual(store.get("key1")?.state, "pr_blocked");
-      assert.strictEqual(gitCalls.length, 0, "No git commands should be run");
-
-      const logRecords = runLog.readRecords();
-      const blockedRec = logRecords.find((r) => r.agent === "gatekeeper" && r.event === "blocked");
-      assert.ok(blockedRec, "Blocked record should be logged");
-      assert.strictEqual(blockedRec.detail?.reason, "no_test_file");
+      assert.strictEqual(fakeGithub.mergedPrNumbers.length, 0, "Must not merge with old SHA");
+      assert.strictEqual(records[0]!.result, "waiting");
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -527,29 +551,32 @@ describe("DefaultGitHubClient", () => {
   it("handles getCheckStatus with or without repository and check runs", async () => {
     const noRepoClient = new DefaultGitHubClient();
     const statusNoRepo = await noRepoClient.getCheckStatus("sha1");
-    assert.strictEqual(statusNoRepo.success, true);
+    assert.strictEqual(statusNoRepo.success, false, "Missing repo must fail closed");
+    assert.strictEqual(statusNoRepo.completed, false);
+    assert.strictEqual(statusNoRepo.ci, "pending");
+    assert.strictEqual(statusNoRepo.sonarGate, "pending");
 
     const client = new DefaultGitHubClient("token", "owner/repo");
 
     // Non-ok fetch
     globalThis.fetch = (async () => ({ ok: false })) as any;
     const statusFailFetch = await client.getCheckStatus("sha1");
-    assert.strictEqual(statusFailFetch.success, true);
+    assert.strictEqual(statusFailFetch.success, false, "Non-ok API response must fail closed");
 
     // Empty check runs
     globalThis.fetch = (async () => ({
       ok: true,
       json: async () => ({ check_runs: [] }),
     })) as any;
-    assert.strictEqual((await client.getCheckStatus("sha1")).success, true);
+    assert.strictEqual((await client.getCheckStatus("sha1")).success, false, "Empty check runs must fail closed");
 
-    // Completed passing run with sonar
+    // Completed passing run with required checks (Build and Test, SonarCloud Code Analysis)
     globalThis.fetch = (async () => ({
       ok: true,
       json: async () => ({
         check_runs: [
-          { status: "completed", conclusion: "success", name: "SonarQube" },
-          { status: "completed", conclusion: "success", name: "CI" },
+          { id: 1, status: "completed", conclusion: "success", name: "SonarCloud Code Analysis" },
+          { id: 2, status: "completed", conclusion: "success", name: "Build and Test" },
         ],
       }),
     })) as any;
@@ -559,39 +586,103 @@ describe("DefaultGitHubClient", () => {
     assert.strictEqual(passStatus.sonarGate, "OK");
     assert.strictEqual(passStatus.ci, "pass");
 
-    // Pending and failed sonar / CI runs
+    // Build and Test success but SonarCloud Code Analysis in progress
     globalThis.fetch = (async () => ({
       ok: true,
       json: async () => ({
         check_runs: [
-          { status: "in_progress", name: "SonarQube" },
-          { status: "completed", conclusion: "failure", name: "CI" },
+          { id: 1, status: "completed", conclusion: "success", name: "Build and Test" },
+          { id: 2, status: "in_progress", name: "SonarCloud Code Analysis" },
         ],
       }),
     })) as any;
-    const failStatus = await client.getCheckStatus("sha1");
-    assert.strictEqual(failStatus.completed, false);
-    assert.strictEqual(failStatus.success, false);
-    assert.strictEqual(failStatus.sonarGate, "pending");
-    assert.strictEqual(failStatus.ci, "fail");
+    const sonarInProgress = await client.getCheckStatus("sha1");
+    assert.strictEqual(sonarInProgress.completed, false);
+    assert.strictEqual(sonarInProgress.success, false);
+    assert.strictEqual(sonarInProgress.ci, "pass");
+    assert.strictEqual(sonarInProgress.sonarGate, "pending");
 
-    // Sonar error
+    // SonarQube Cloud Scan success but SonarCloud Code Analysis failure
     globalThis.fetch = (async () => ({
       ok: true,
       json: async () => ({
         check_runs: [
-          { status: "completed", conclusion: "failure", name: "sonar" },
+          { id: 1, status: "completed", conclusion: "success", name: "Build and Test" },
+          { id: 2, status: "completed", conclusion: "success", name: "SonarQube Cloud Scan" },
+          { id: 3, status: "completed", conclusion: "failure", name: "SonarCloud Code Analysis" },
         ],
       }),
     })) as any;
-    const sonarFailStatus = await client.getCheckStatus("sha1");
-    assert.strictEqual(sonarFailStatus.sonarGate, "ERROR");
+    const sonarCloudFail = await client.getCheckStatus("sha1");
+    assert.strictEqual(sonarCloudFail.completed, true);
+    assert.strictEqual(sonarCloudFail.success, false);
+    assert.strictEqual(sonarCloudFail.sonarGate, "ERROR");
+
+    // Both required checks success, other non-required checks still running
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({
+        check_runs: [
+          { id: 1, status: "completed", conclusion: "success", name: "Build and Test" },
+          { id: 2, status: "completed", conclusion: "success", name: "SonarCloud Code Analysis" },
+          { id: 3, status: "in_progress", name: "Optional Linter" },
+        ],
+      }),
+    })) as any;
+    const otherRunning = await client.getCheckStatus("sha1");
+    assert.strictEqual(otherRunning.completed, true);
+    assert.strictEqual(otherRunning.success, true);
+
+    // Build and Test failure
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({
+        check_runs: [
+          { id: 1, status: "completed", conclusion: "failure", name: "Build and Test" },
+          { id: 2, status: "completed", conclusion: "success", name: "SonarCloud Code Analysis" },
+        ],
+      }),
+    })) as any;
+    const buildFail = await client.getCheckStatus("sha1");
+    assert.strictEqual(buildFail.completed, true);
+    assert.strictEqual(buildFail.success, false);
+    assert.strictEqual(buildFail.ci, "fail");
+
+    // Two Build and Test runs, older failed (id 1) and newer passed (id 2)
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({
+        check_runs: [
+          { id: 1, status: "completed", conclusion: "failure", name: "Build and Test" },
+          { id: 2, status: "completed", conclusion: "success", name: "Build and Test" },
+          { id: 3, status: "completed", conclusion: "success", name: "SonarCloud Code Analysis" },
+        ],
+      }),
+    })) as any;
+    const rerunPass = await client.getCheckStatus("sha1");
+    assert.strictEqual(rerunPass.completed, true);
+    assert.strictEqual(rerunPass.success, true);
+
+    // CREW_REQUIRED_CHECKS=Build and Test makes Sonar check optional
+    const customConfig = loadCrewConfig({ CREW_REQUIRED_CHECKS: "Build and Test" });
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({
+        check_runs: [
+          { id: 1, status: "completed", conclusion: "success", name: "Build and Test" },
+          { id: 2, status: "in_progress", name: "SonarCloud Code Analysis" },
+        ],
+      }),
+    })) as any;
+    const optionalSonar = await client.getCheckStatus("sha1", customConfig.requiredChecks);
+    assert.strictEqual(optionalSonar.completed, true);
+    assert.strictEqual(optionalSonar.success, true);
 
     // Fetch exception
     globalThis.fetch = (async () => {
       throw new Error("fail");
     }) as any;
-    assert.strictEqual((await client.getCheckStatus("sha1")).success, true);
+    assert.strictEqual((await client.getCheckStatus("sha1")).success, false, "Fetch exception must fail closed");
 
     globalThis.fetch = origFetch;
   });

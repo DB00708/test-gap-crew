@@ -1,0 +1,17 @@
+{
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "session_id": "sess_4aeeeee835d4ca26",
+  "usage": {
+    "input_tokens": 12776983,
+    "output_tokens": 55580,
+    "reasoning_output_tokens": 39806,
+    "cached_input_tokens": 10967148,
+    "estimated_usd_micros": 2388195,
+    "priced_provider_calls": 122
+  },
+  "final_text": "I have updated the Gatekeeper implementation and configuration in `crew/` according to the Task 6b specification:\n\n1. **Fail-Closed Check Status (`crew/src/gatekeeper.ts`)**:\n   - `DefaultGitHubClient.getCheckStatus` now fails closed, returning `{ completed: false, success: false, ci: \"pending\", sonarGate: \"pending\" }` when the repository is missing, when the API response is not OK, when check-runs fetch throws, or when no check runs exist.\n\n2. **Configurable Required Checks (`crew/src/config.ts`)**:\n   - Added `requiredChecks` in `CrewConfig`, read from `CREW_REQUIRED_CHECKS` (comma-separated list of check-run names, defaulting to `Build and Test,SonarCloud Code Analysis`).\n\n3. **Check Evaluation Rules**:\n   - Evaluates each required check run on the head commit using the latest run (highest `id`).\n   - Non-required check runs are ignored and do not block or allow merges.\n   - Any required check with conclusion `failure`, `cancelled`, `timed_out`, `action_required`, or `stale` sets `ci: \"fail\"` (or `sonarGate: \"ERROR\"` if the name contains `sonar`).\n\n4. **API and SHA Validation**:\n   - Added `?per_page=100` to the check-runs API endpoint request.\n   - Re-queries open PR information just before calling `mergePullRequest` and aborts the merge attempt if the head SHA has changed.\n\n5. **Timeout Handling**:\n   - When the gatekeeper wait loop times out, the PR result is recorded as `waiting` and store keys stay in `in_pr`. A single `gatekeeper` log entry is recorded stating that checks did not finish in time.\n\n6. **Documentation & Unit Tests (`crew/README.md`, `crew/test/gatekeeper.test.ts`)**:\n   - Added documentation for `CREW_REQUIRED_CHECKS` and gatekeeper required checks rules to `crew/README.md`.\n   - Updated unit tests in `crew/test/gatekeeper.test.ts` to cover missing check runs, API errors, head SHA mutation, wait timeout, and required check filtering."
+}
