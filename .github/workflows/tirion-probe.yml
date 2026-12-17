@@ -14,12 +14,17 @@ jobs:
       - uses: ./.github/actions/setup-night
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-      - name: Read Tirion's MCP settings help
+      - name: Connect Tirion to the SonarQube MCP Server
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
         run: |
-          tirion --version
-          tirion mcp --help || true
-          for sub in add list secret; do echo "== tirion mcp $sub --help"; tirion mcp $sub --help || true; done
-          tirion config --help || true
-          tirion config explain mcp.servers || true
-          tirion config explain mcp || true
-          tirion config schema 2>/dev/null | grep -n -i -A40 '"mcp' | head -200 || true
+          tirion config init --user || true
+          tirion mcp add sonarqube --user --transport http --url https://api.sonarcloud.io/mcp \
+            --bearer-token-env-var SONAR_TOKEN --http-header "SONARQUBE_ORG=$SONAR_ORGANIZATION" --json || true
+          tirion mcp secret set sonarqube --env SONAR_TOKEN || true
+      - name: Check the server without the token in the environment
+        run: |
+          tirion mcp list --probe || true
+          tirion mcp show sonarqube || true
+          tirion mcp test sonarqube || true
