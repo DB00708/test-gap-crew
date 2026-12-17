@@ -54,18 +54,19 @@ const FINAL_STATES = new Set<StepState>([
   "accepted",
 ]);
 
-export function getMutatePatterns(cwd?: string): string[] | undefined {
-  const currentCwd = cwd || process.cwd();
-  const rootConfigFile = path.resolve(currentCwd, "stryker.config.json");
-  const parentConfigFile = path.resolve(currentCwd, "..", "stryker.config.json");
-  let configFile: string | undefined;
-
-  if (fs.existsSync(rootConfigFile)) {
-    configFile = rootConfigFile;
-  } else if (fs.existsSync(parentConfigFile)) {
-    configFile = parentConfigFile;
+/** The Stryker config in this folder, else in its parent (the crew runs from crew/). */
+function findStrykerConfig(cwd: string): string | undefined {
+  for (const candidate of [
+    path.resolve(cwd, "stryker.config.json"),
+    path.resolve(cwd, "..", "stryker.config.json"),
+  ]) {
+    if (fs.existsSync(candidate)) return candidate;
   }
+  return undefined;
+}
 
+export function getMutatePatterns(cwd?: string): string[] | undefined {
+  const configFile = findStrykerConfig(cwd || process.cwd());
   if (configFile) {
     try {
       const raw = fs.readFileSync(configFile, "utf-8");
@@ -295,14 +296,7 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
   if (options.strykerRunner) {
     await options.strykerRunner(filesToScout || []);
   } else {
-    let configFile: string | undefined;
-    const rootConfigFile = path.resolve(cwd, "stryker.config.json");
-    const parentConfigFile = path.resolve(cwd, "..", "stryker.config.json");
-    if (fs.existsSync(rootConfigFile)) {
-      configFile = rootConfigFile;
-    } else if (fs.existsSync(parentConfigFile)) {
-      configFile = parentConfigFile;
-    }
+    const configFile = findStrykerConfig(cwd);
 
     const strykerArgs = ["stryker", "run"];
     if (configFile) {

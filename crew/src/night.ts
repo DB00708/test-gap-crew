@@ -164,6 +164,26 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     ...options.scoutOptions,
   };
 
+  /** Log why the Scout failed, write the morning report, and stop this segment with exit code 1. */
+  const failNightOnScout = async (errText: unknown): Promise<never> => {
+    const last20Lines = redactTokens(String(errText).split("\n").slice(-20).join("\n"));
+    runLog.append({
+      agent: "runner",
+      event: "blocked",
+      detail: { reason: "scout_failed", error: last20Lines },
+    });
+    await runReporter({
+      nightId,
+      cwd,
+      runLog,
+      store,
+      prRecords: [],
+      ...options.reporterOptions,
+    });
+    process.exitCode = 1;
+    throw new Error(`Scout failed: ${last20Lines}`);
+  };
+
   // Determine Scout epoch and check retries (Bug 3)
   const allScoutRecords = await journalStore.list({
     taskId: `night-${nightId}`,
@@ -220,27 +240,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
         ? `epoch-scout-retry-${failedScoutCount - 1}`
         : "epoch-scout";
     const lastRec = scoutRecordByEpoch.get(lastFailedEpochId);
-    const errText = lastRec?.error || "Scout step failed after retries";
-    const lines = String(errText).split("\n");
-    const last20Lines = redactTokens(lines.slice(-20).join("\n"));
-
-    runLog.append({
-      agent: "runner",
-      event: "blocked",
-      detail: { reason: "scout_failed", error: last20Lines },
-    });
-
-    await runReporter({
-      nightId,
-      cwd,
-      runLog,
-      store,
-      prRecords: [],
-      ...options.reporterOptions,
-    });
-
-    process.exitCode = 1;
-    throw new Error(`Scout failed: ${last20Lines}`);
+    return failNightOnScout(lastRec?.error || "Scout step failed after retries");
   }
 
   // Omega durable step 1: Scout
@@ -263,27 +263,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
 
   const scoutStep = scoutEpoch.steps.find((s) => s.stepId === "scout");
   if (!scoutStep || scoutStep.status === "failed" || !scoutStep.result) {
-    const errText = scoutStep?.error || "Scout step failed";
-    const lines = String(errText).split("\n");
-    const last20Lines = redactTokens(lines.slice(-20).join("\n"));
-
-    runLog.append({
-      agent: "runner",
-      event: "blocked",
-      detail: { reason: "scout_failed", error: last20Lines },
-    });
-
-    await runReporter({
-      nightId,
-      cwd,
-      runLog,
-      store,
-      prRecords: [],
-      ...options.reporterOptions,
-    });
-
-    process.exitCode = 1;
-    throw new Error(`Scout step failed: ${last20Lines}`);
+    return failNightOnScout(scoutStep?.error || "Scout step failed");
   }
   const rawScout = scoutStep.result as any;
   const items = ((rawScout?.result ?? rawScout) ?? []) as unknown as QueueItem[];
