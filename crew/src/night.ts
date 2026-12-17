@@ -1,0 +1,491 @@
+import {
+  FileOmegaDurableTaskJournalStore,
+  JsonValue,
+  OmegaDurableTaskJournalStore,
+  runOmegaDurableTaskEpoch,
+} from "@future-agi/omega-core";
+import { CrewConfig, loadCrewConfig } from "./config.js";
+import { RunLog, StepState } from "./runlog.js";
+import { CheckpointStore } from "./store.js";
+import { QueueItem, runWriter, WriterOptions } from "./writer.js";
+import { runScout, ScoutOptions } from "./scout.js";
+import { verifyTest, VerifierOptions, Verdict } from "./verifier.js";
+import * as fs from "fs";
+
+/** Omega journals step results as JSON; drop undefined fields and class types. */
+function toJson(value: unknown): JsonValue {
+  return JSON.parse(JSON.stringify(value ?? null)) as JsonValue;
+}
+import * as path from "path";
+
+export interface NightOptions {
+  nightId?: string;
+  cwd?: string;
+  config?: CrewConfig;
+  store?: CheckpointStore;
+  runLog?: RunLog;
+  journalStore?: OmegaDurableTaskJournalStore;
+  scoutOptions?: ScoutOptions;
+  writerOptions?: WriterOptions;
+  verifierOptions?: VerifierOptions;
+}
+
+const FINAL_STATES = new Set<StepState>([
+  "merged",
+  "needs_you",
+  "possible_bug",
+  "pr_blocked",
+  "skipped_cap",
+  "accepted",
+]);
+
+/**
+ * Calculates total USD cost from runlog step records.
+ */
+export function getTotalCostUsd(runLog: RunLog): number {
+  const records = runLog.readRecords();
+  let total = 0;
+  for (const record of records) {
+    if (typeof record.costUsd === "number") {
+      total += record.costUsd;
+    }
+  }
+  return total;
+}
+
+/**
+ * Runs one night shift using Omega's durable task API.
+ */
+export async function runNight(options: NightOptions = {}): Promise<void> {
+  const cwd = options.cwd || process.cwd();
+  const config = options.config || loadCrewConfig();
+  const nightId =
+    options.nightId ||
+    new Date().toISOString().substring(0, 10);
+
+  const runsDir = path.join(cwd, "runs");
+  const nightDir = path.join(runsDir, nightId);
+  fs.mkdirSync(nightDir, { recursive: true });
+
+  const storePath = path.join(nightDir, "store.json");
+  const store = options.store || new CheckpointStore(storePath);
+  const runLog = options.runLog || new RunLog({ runsDir, nightId });
+  const journalPath = path.join(nightDir, "omega-journal.json");
+  if (!fs.existsSync(journalPath)) {
+    fs.writeFileSync(journalPath, "[]", "utf-8");
+  }
+  const journalStore =
+    options.journalStore || new FileOmegaDurableTaskJournalStore(journalPath);
+
+  const existingRecords = runLog.readRecords();
+  const isResume = existingRecords.length > 0;
+
+  if (!isResume) {
+    runLog.append({
+      agent: "runner",
+      event: "night_started",
+      detail: { nightId, config },
+    });
+  } else {
+    let skippedFinal = 0;
+    let resumeKey: string | undefined;
+    const itemsInStore = Object.values(store.getAll());
+
+    for (const record of itemsInStore) {
+      if (FINAL_STATES.has(record.state as StepState)) {
+        skippedFinal++;
+      } else if (!resumeKey) {
+        resumeKey = record.key;
+      }
+    }
+
+    runLog.append({
+      agent: "runner",
+      event: "resumed",
+      detail: { skippedFinal, resumeKey },
+    });
+  }
+
+  // Omega durable step 1: Scout
+  const scoutEpoch = await runOmegaDurableTaskEpoch({
+    taskId: `night-${nightId}`,
+    epochId: "epoch-scout",
+    journal: journalStore,
+    takeOverStepIds: ["scout"],
+    steps: [
+      {
+        stepId: "scout",
+        stepKind: "activity",
+        handler: async () => {
+          const res = await runScout({
+            store,
+            runLog,
+            config,
+            cwd,
+            ...options.scoutOptions,
+          });
+          return { result: toJson(res) };
+        },
+      },
+    ],
+  });
+
+  const scoutStep = scoutEpoch.steps.find((s) => s.stepId === "scout");
+  if (!scoutStep || scoutStep.status === "failed" || !scoutStep.result) {
+    runLog.append({
+      agent: "runner",
+      event: "blocked",
+      detail: { error: scoutStep?.error || "Scout step failed" },
+    });
+    return;
+  }
+  const rawScout = scoutStep.result as any;
+  const items = ((rawScout?.result ?? rawScout) ?? []) as unknown as QueueItem[];
+
+  const effectiveWriterOptions: WriterOptions = {
+    cwd,
+    ...options.writerOptions,
+  };
+
+  const effectiveVerifierOptions: VerifierOptions = {
+    cwd,
+    ...options.verifierOptions,
+  };
+
+  // Loop over queued items
+  for (const item of items) {
+    const existingByKey = store.get(item.key);
+    if (existingByKey && FINAL_STATES.has(existingByKey.state as StepState)) {
+      continue;
+    }
+
+    const allStoreItems = Object.values(store.getAll());
+    const existingByMutant = allStoreItems.find(
+      (rec) =>
+        rec.mutantId === item.mutantId &&
+        FINAL_STATES.has(rec.state as StepState)
+    );
+    if (existingByMutant) {
+      continue;
+    }
+
+    const currentCost = getTotalCostUsd(runLog);
+    if (currentCost >= config.crewCostCapUsd) {
+      const state: StepState = "skipped_cap";
+      runLog.append({
+        agent: "runner",
+        event: "skipped",
+        key: item.key,
+        state,
+        detail: { reason: "Cost cap reached", currentCost },
+      });
+      store.set(item.key, {
+        key: item.key,
+        mutantId: item.mutantId,
+        state,
+        updatedAt: new Date().toISOString(),
+      });
+      await journalStore.save({
+        taskId: `night-${nightId}`,
+        epochId: item.key,
+        stepId: "skipped_cap",
+        idempotencyKey: `${item.key}:skipped_cap`,
+        stepKind: "compute",
+        status: "succeeded",
+        result: { state: "skipped_cap" },
+      });
+      continue;
+    }
+
+    const maxTries = config.crewMaxTries || 2;
+    let rejectionReason: string | undefined;
+
+    for (let tryNum = 1; tryNum <= maxTries; tryNum++) {
+      const checkRecord = store.get(item.key);
+      const isFinishedForTry =
+        checkRecord &&
+        (checkRecord.tryFinished === tryNum ||
+          checkRecord.lastCompletedTry === tryNum);
+
+      let writerResult: any;
+
+      if (!isFinishedForTry) {
+        const writerEpoch = await runOmegaDurableTaskEpoch({
+          taskId: `night-${nightId}`,
+          epochId: `${item.key}-writer-${tryNum}`,
+          journal: journalStore,
+          takeOverStepIds: [`writer-try-${tryNum}`],
+          steps: [
+            {
+              stepId: `writer-try-${tryNum}`,
+              stepKind: "activity",
+              handler: async () => {
+                runLog.append({
+                  agent: "writer",
+                  event: "try_started",
+                  key: item.key,
+                  try: tryNum as 1 | 2,
+                  state: "writing",
+                });
+
+                store.set(item.key, {
+                  key: item.key,
+                  mutantId: item.mutantId,
+                  state: "writing",
+                  try: tryNum,
+                  updatedAt: new Date().toISOString(),
+                });
+
+                let res = await runWriter(
+                  item,
+                  tryNum as 1 | 2,
+                  rejectionReason,
+                  effectiveWriterOptions
+                );
+
+                if (res.status === "lost_connection") {
+                  runLog.append({
+                    agent: "writer",
+                    event: "try_started",
+                    key: item.key,
+                    try: tryNum as 1 | 2,
+                    state: "writing",
+                    detail: { rerun: true, reason: "lost_connection" },
+                  });
+                  res = await runWriter(
+                    item,
+                    tryNum as 1 | 2,
+                    rejectionReason,
+                    effectiveWriterOptions
+                  );
+                }
+
+                runLog.append({
+                  agent: "writer",
+                  event: "try_finished",
+                  key: item.key,
+                  try: tryNum as 1 | 2,
+                  state: "writing",
+                  costUsd: res.costUsd,
+                  detail: {
+                    status: res.status,
+                    exitCode: res.exitCode,
+                    sessionId: res.sessionId,
+                  },
+                });
+
+                store.set(item.key, {
+                  key: item.key,
+                  mutantId: item.mutantId,
+                  state: "writing",
+                  try: tryNum,
+                  lastCompletedTry: tryNum,
+                  tryFinished: tryNum,
+                  writerStatus: res.status,
+                  writerError: res.error,
+                  costUsd: res.costUsd,
+                  updatedAt: new Date().toISOString(),
+                });
+
+                return { result: toJson(res) };
+              },
+            },
+          ],
+        });
+
+        const writerStep = writerEpoch.steps.find(
+          (s) => s.stepId === `writer-try-${tryNum}`
+        );
+
+        if (!writerStep || writerStep.status === "failed" || !writerStep.result) {
+          writerResult = {
+            status: "failed",
+            error: writerStep?.error || "Writer step failed",
+          };
+        } else {
+          const rawResult = writerStep.result as any;
+          writerResult =
+            rawResult && typeof rawResult === "object" && "status" in rawResult
+              ? rawResult
+              : rawResult?.result ?? rawResult;
+        }
+
+        if (writerResult.status === "config_error") {
+          store.set(item.key, {
+            key: item.key,
+            mutantId: item.mutantId,
+            state: "needs_you",
+            updatedAt: new Date().toISOString(),
+          });
+          throw new Error(
+            `Configuration error during Tirion call: ${writerResult.error}`
+          );
+        }
+      } else {
+        writerResult = {
+          status: checkRecord.writerStatus || "proposed",
+          error: checkRecord.writerError,
+        };
+      }
+
+      if (writerResult.status === "proposed") {
+        store.set(item.key, {
+          ...store.get(item.key),
+          key: item.key,
+          mutantId: item.mutantId,
+          state: "verifying",
+          try: tryNum,
+          updatedAt: new Date().toISOString(),
+        });
+
+        const verifierEpoch = await runOmegaDurableTaskEpoch({
+          taskId: `night-${nightId}`,
+          epochId: `${item.key}-verify-${tryNum}`,
+          journal: journalStore,
+          takeOverStepIds: [`verify-try-${tryNum}`],
+          steps: [
+            {
+              stepId: `verify-try-${tryNum}`,
+              stepKind: "activity",
+              handler: async () => {
+                const res = await verifyTest(
+                  item,
+                  tryNum as 1 | 2,
+                  effectiveVerifierOptions
+                );
+                return { result: toJson(res) };
+              },
+            },
+          ],
+        });
+
+        const verifyStep = verifierEpoch.steps.find(
+          (s) => s.stepId === `verify-try-${tryNum}`
+        );
+
+        if (!verifyStep || verifyStep.status === "failed" || !verifyStep.result) {
+          runLog.append({
+            agent: "verifier",
+            event: "blocked",
+            key: item.key,
+            try: tryNum as 1 | 2,
+            state: "needs_you",
+            detail: { error: verifyStep?.error || "Verifier step failed" },
+          });
+          store.set(item.key, {
+            key: item.key,
+            mutantId: item.mutantId,
+            state: "needs_you",
+            updatedAt: new Date().toISOString(),
+          });
+          break;
+        }
+
+        const rawVerdict = verifyStep.result as any;
+        const verdict: Verdict =
+          rawVerdict && typeof rawVerdict === "object" && rawVerdict.schemaVersion === 1
+            ? rawVerdict
+            : (rawVerdict?.result as Verdict);
+
+        if (verdict.result === "accepted") {
+          runLog.append({
+            agent: "verifier",
+            event: "verdict",
+            key: item.key,
+            try: tryNum as 1 | 2,
+            state: "accepted",
+            detail: { verdict },
+          });
+          store.set(item.key, {
+            key: item.key,
+            mutantId: item.mutantId,
+            state: "accepted",
+            verdict,
+            updatedAt: new Date().toISOString(),
+          });
+          break; // Key done and accepted!
+        }
+
+        if (verdict.result === "possible_bug") {
+          runLog.append({
+            agent: "verifier",
+            event: "verdict",
+            key: item.key,
+            try: tryNum as 1 | 2,
+            state: "possible_bug",
+            detail: { verdict },
+          });
+          store.set(item.key, {
+            key: item.key,
+            mutantId: item.mutantId,
+            state: "possible_bug",
+            verdict,
+            updatedAt: new Date().toISOString(),
+          });
+          break; // Key done as possible_bug!
+        }
+
+        // Verdict rejected
+        rejectionReason = verdict.reason || "Verifier rejected proposed test";
+        runLog.append({
+          agent: "verifier",
+          event: "verdict",
+          key: item.key,
+          try: tryNum as 1 | 2,
+          state: "verifying",
+          detail: { verdict },
+        });
+
+        if (tryNum === maxTries) {
+          store.set(item.key, {
+            key: item.key,
+            mutantId: item.mutantId,
+            state: "needs_you",
+            verdict,
+            updatedAt: new Date().toISOString(),
+          });
+          runLog.append({
+            agent: "verifier",
+            event: "blocked",
+            key: item.key,
+            state: "needs_you",
+            detail: { reason: "max_tries_exceeded", lastVerdict: verdict },
+          });
+        }
+      } else {
+        // Writer failed to propose
+        rejectionReason =
+          writerResult.error || `Writer failed with status ${writerResult.status}`;
+        if (tryNum === maxTries) {
+          store.set(item.key, {
+            key: item.key,
+            mutantId: item.mutantId,
+            state: "needs_you",
+            updatedAt: new Date().toISOString(),
+          });
+          runLog.append({
+            agent: "writer",
+            event: "blocked",
+            key: item.key,
+            state: "needs_you",
+            detail: { reason: "max_tries_exceeded", lastWriter: writerResult },
+          });
+        }
+      }
+    }
+  }
+
+  runLog.append({
+    agent: "runner",
+    event: "night_ended",
+    detail: { nightId },
+  });
+}
+
+// CLI entrypoint if run directly
+if (process.argv[1] && process.argv[1].endsWith("night.js")) {
+  runNight().catch((err) => {
+    console.error("Night runner failed:", err);
+    process.exit(1);
+  });
+}

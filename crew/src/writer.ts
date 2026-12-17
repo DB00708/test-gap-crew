@@ -5,6 +5,7 @@ import {
   Sandbox,
 } from "@future-agi/omega-core";
 import { execFileSync } from "child_process";
+import { createHash } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -145,8 +146,11 @@ export function getTestFileDiff(
     // Git status failed
   }
 
+  // Outside git (or when git cannot tell), count the file as changed only if
+  // its hash differs from the hash taken before Tirion ran.
   const content = fs.readFileSync(fullPath, "utf-8");
-  if (initialSha256 === "none" && content.trim().length > 0) {
+  const currentSha256 = createHash("sha256").update(content).digest("hex");
+  if (content.trim().length > 0 && currentSha256 !== initialSha256) {
     return content;
   }
 
