@@ -14,6 +14,7 @@ export interface ScoutOptions {
   runLog?: RunLog;
   config?: CrewConfig;
   cwd?: string;
+  files?: string[];
   strykerRunner?: (files: string[]) => Promise<void>;
   mutationReportPath?: string;
   fetchFn?: FetchFn;
@@ -114,9 +115,9 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
   const sonarProjectKey = process.env.SONAR_PROJECT_KEY;
   const sonarHostUrl = process.env.SONAR_HOST_URL || "https://sonarcloud.io";
 
-  let filesToScout: string[] | undefined;
+  let filesToScout: string[] | undefined = options.files;
 
-  if (sonarToken && sonarProjectKey) {
+  if (!filesToScout && sonarToken && sonarProjectKey) {
     try {
       filesToScout = await getSonarUncoveredFiles(
         sonarHostUrl,

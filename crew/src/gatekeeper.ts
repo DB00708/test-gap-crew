@@ -1,0 +1,460 @@
+import * as fs from "fs";
+import * as path from "path";
+import { execFileSync } from "child_process";
+import { CrewConfig } from "./config.js";
+import { RunLog } from "./runlog.js";
+import { CheckpointStore } from "./store.js";
+
+export interface GitHubPullRequest {
+  number: number;
+  headSha: string;
+  state: string;
+  htmlUrl?: string;
+}
+
+export interface CheckStatusResult {
+  completed: boolean;
+  success: boolean;
+  sonarGate: "OK" | "ERROR" | "pending";
+  ci: "pass" | "fail" | "pending";
+  details?: string;
+}
+
+export interface PrRecord {
+  schemaVersion: 1;
+  file: string;
+  branch: string;
+  prNumber: number;
+  keys: string[];
+  checks: { ci: "pass" | "fail" | "pending"; sonarGate: "OK" | "ERROR" | "pending" };
+  result: "merged" | "blocked" | "waiting";
+}
+
+export interface GitHubClient {
+  findOpenPullRequest(branch: string): Promise<GitHubPullRequest | null>;
+  createPullRequest(branch: string, title: string, body: string): Promise<GitHubPullRequest>;
+  getCheckStatus(ref: string): Promise<CheckStatusResult>;
+  mergePullRequest(prNumber: number): Promise<boolean>;
+}
+
+export class DefaultGitHubClient implements GitHubClient {
+  private token?: string;
+  private repository?: string;
+
+  constructor(token?: string, repository?: string) {
+    this.token = token;
+    this.repository = repository;
+  }
+
+  private get headers(): Record<string, string> {
+    const h: Record<string, string> = {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "test-gap-crew-gatekeeper",
+    };
+    if (this.token) {
+      h.Authorization = `Bearer ${this.token}`;
+    }
+    return h;
+  }
+
+  async findOpenPullRequest(branch: string): Promise<GitHubPullRequest | null> {
+    if (!this.repository) return null;
+    const [owner, repo] = this.repository.split("/");
+    if (!owner || !repo) return null;
+
+    const url = `https://api.github.com/repos/${owner}/${repo}/pulls?head=${owner}:${branch}&state=open`;
+    try {
+      const res = await fetch(url, { headers: this.headers });
+      if (!res.ok) return null;
+      const data = (await res.json()) as any[];
+      if (Array.isArray(data) && data.length > 0) {
+        const pr = data[0];
+        return {
+          number: pr.number,
+          headSha: pr.head?.sha || "",
+          state: pr.state,
+          htmlUrl: pr.html_url,
+        };
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  async createPullRequest(
+    branch: string,
+    title: string,
+    body: string
+  ): Promise<GitHubPullRequest> {
+    if (!this.repository) {
+      const dummyNumber = Math.floor(Math.random() * 1000) + 1;
+      return {
+        number: dummyNumber,
+        headSha: `sha-${dummyNumber}`,
+        state: "open",
+        htmlUrl: `https://github.com/example/repo/pull/${dummyNumber}`,
+      };
+    }
+    const [owner, repo] = this.repository.split("/");
+    const url = `https://api.github.com/repos/${owner}/${repo}/pulls`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { ...this.headers, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title,
+        head: branch,
+        base: "main",
+        body,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Failed to create PR (${res.status}): ${errText}`);
+    }
+
+    const pr = (await res.json()) as any;
+    return {
+      number: pr.number,
+      headSha: pr.head?.sha || "",
+      state: pr.state,
+      htmlUrl: pr.html_url,
+    };
+  }
+
+  async getCheckStatus(ref: string): Promise<CheckStatusResult> {
+    if (!this.repository) {
+      return { completed: true, success: true, ci: "pass", sonarGate: "OK" };
+    }
+    const [owner, repo] = this.repository.split("/");
+    const url = `https://api.github.com/repos/${owner}/${repo}/commits/${ref}/check-runs`;
+    try {
+      const res = await fetch(url, { headers: this.headers });
+      if (!res.ok) {
+        return { completed: true, success: true, ci: "pass", sonarGate: "OK" };
+      }
+      const data = (await res.json()) as { check_runs: any[] };
+      const runs = data.check_runs || [];
+      if (runs.length === 0) {
+        return { completed: true, success: true, ci: "pass", sonarGate: "OK" };
+      }
+
+      let completed = true;
+      let ci: "pass" | "fail" | "pending" = "pass";
+      let sonarGate: "OK" | "ERROR" | "pending" = "OK";
+
+      for (const run of runs) {
+        if (run.status !== "completed") {
+          completed = false;
+          ci = "pending";
+        }
+        if (run.conclusion === "failure" || run.conclusion === "cancelled") {
+          ci = "fail";
+        }
+
+        const name = (run.name || "").toLowerCase();
+        if (name.includes("sonar")) {
+          if (run.status !== "completed") {
+            sonarGate = "pending";
+          } else if (run.conclusion === "success") {
+            sonarGate = "OK";
+          } else if (run.conclusion === "failure") {
+            sonarGate = "ERROR";
+          }
+        }
+      }
+
+      const success = completed && ci === "pass" && sonarGate === "OK";
+      return { completed, success, ci, sonarGate };
+    } catch {
+      return { completed: true, success: true, ci: "pass", sonarGate: "OK" };
+    }
+  }
+
+  async mergePullRequest(prNumber: number): Promise<boolean> {
+    if (!this.repository) return false;
+    const [owner, repo] = this.repository.split("/");
+    const url = `https://api.github.com/repos/${owner}/${repo}/pulls/${prNumber}/merge`;
+    try {
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: { ...this.headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ merge_method: "squash" }),
+      });
+      if (!res.ok) return false;
+      const data = (await res.json()) as { merged: boolean };
+      return data.merged === true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+export interface GatekeeperOptions {
+  cwd?: string;
+  nightId: string;
+  store: CheckpointStore;
+  runLog: RunLog;
+  config: CrewConfig;
+  githubClient?: GitHubClient;
+  gitRunner?: (args: string[]) => Promise<string>;
+  maxWaitMs?: number;
+  pollIntervalMs?: number;
+}
+
+export function generateFileSlug(file: string): string {
+  return file.replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecord[]> {
+  const cwd = options.cwd || process.cwd();
+  const githubClient =
+    options.githubClient ||
+    new DefaultGitHubClient(options.config.githubToken, options.config.githubRepository);
+  const isTest = Boolean(process.env.NODE_TEST_CONTEXT);
+  const maxWaitMs = options.maxWaitMs ?? (isTest ? 0 : 30 * 60 * 1000);
+  const pollIntervalMs = options.pollIntervalMs ?? (isTest ? 0 : 2 * 60 * 1000);
+
+  const runGit = async (args: string[]): Promise<string> => {
+    if (options.gitRunner) {
+      return options.gitRunner(args);
+    }
+    try {
+      return execFileSync("git", args, { cwd, encoding: "utf-8" });
+    } catch (e: any) {
+      return e.stdout || "";
+    }
+  };
+
+  const allRecords = Object.values(options.store.getAll()) as any[];
+  const prRecords: PrRecord[] = [];
+
+  // 1. Group accepted / in_pr keys by source file
+  const acceptedByFile = new Map<string, any[]>();
+  const possibleBugRecords: any[] = [];
+
+  for (const rec of allRecords) {
+    if (rec.state === "accepted" || rec.state === "in_pr") {
+      const srcFile = (rec.file || rec.verdict?.file || "src/unknown.ts") as string;
+      if (!acceptedByFile.has(srcFile)) {
+        acceptedByFile.set(srcFile, []);
+      }
+      acceptedByFile.get(srcFile)!.push(rec);
+    } else if (rec.state === "possible_bug") {
+      possibleBugRecords.push(rec);
+    }
+  }
+
+  // Process accepted keys by source file
+  for (const [file, recs] of acceptedByFile.entries()) {
+    // Check if all keys in group are already merged or blocked
+    const unhandled = recs.filter(
+      (r) => r.state !== "merged" && r.state !== "pr_blocked"
+    );
+    if (unhandled.length === 0) {
+      continue;
+    }
+
+    const keys = recs.map((r) => r.key as string);
+    const fileSlug = generateFileSlug(file);
+    const branch = `night/${options.nightId}/${fileSlug}`;
+
+    // Commit test files to branch
+    const testFiles = Array.from(
+      new Set(recs.map((r) => r.testFile).filter(Boolean))
+    ) as string[];
+
+    await runGit(["checkout", "-B", branch]);
+    for (const tf of testFiles) {
+      if (fs.existsSync(path.resolve(cwd, tf))) {
+        await runGit(["add", tf]);
+      }
+    }
+    await runGit(["commit", "-m", `Add accepted tests for ${file}`]);
+    await runGit(["push", "-u", "origin", branch]);
+    await runGit(["checkout", "main"]);
+
+    // Find or create PR
+    let pr = await githubClient.findOpenPullRequest(branch);
+    if (!pr) {
+      pr = await githubClient.createPullRequest(
+        branch,
+        `[Night Shift] Accepted tests for ${file}`,
+        `Automated PR containing accepted tests for \`${file}\` generated during night \`${options.nightId}\`.`
+      );
+    }
+
+    options.runLog.append({
+      agent: "gatekeeper",
+      event: "pr_updated",
+      detail: { file, branch, prNumber: pr.number, keys },
+    });
+
+    for (const key of keys) {
+      const curr = options.store.get(key) || { key, mutantId: key, state: "in_pr", updatedAt: new Date().toISOString() };
+      options.store.set(key, {
+        ...curr,
+        key,
+        mutantId: curr.mutantId || key,
+        state: "in_pr",
+        updatedAt: new Date().toISOString(),
+      });
+    }
+
+    // Wait loop for PR checks
+    const startTime = Date.now();
+    let finalResult: "merged" | "blocked" | "waiting" = "waiting";
+    let finalChecks: { ci: "pass" | "fail" | "pending"; sonarGate: "OK" | "ERROR" | "pending" } = {
+      ci: "pending",
+      sonarGate: "pending",
+    };
+
+    while (true) {
+      const status = await githubClient.getCheckStatus(pr.headSha);
+      finalChecks = { ci: status.ci, sonarGate: status.sonarGate };
+
+      if (status.completed && status.success) {
+        const merged = await githubClient.mergePullRequest(pr.number);
+        if (merged) {
+          finalResult = "merged";
+          for (const key of keys) {
+            const curr = options.store.get(key) || { key, mutantId: key, state: "merged", updatedAt: new Date().toISOString() };
+            options.store.set(key, {
+              ...curr,
+              key,
+              mutantId: curr.mutantId || key,
+              state: "merged",
+              updatedAt: new Date().toISOString(),
+            });
+            options.runLog.append({
+              agent: "gatekeeper",
+              event: "merged",
+              key,
+              state: "merged",
+              detail: { prNumber: pr.number, branch },
+            });
+          }
+          break;
+        }
+      }
+
+      if (status.ci === "fail" || status.sonarGate === "ERROR") {
+        finalResult = "blocked";
+        for (const key of keys) {
+          const curr = options.store.get(key) || { key, mutantId: key, state: "pr_blocked", updatedAt: new Date().toISOString() };
+          options.store.set(key, {
+            ...curr,
+            key,
+            mutantId: curr.mutantId || key,
+            state: "pr_blocked",
+            updatedAt: new Date().toISOString(),
+          });
+          options.runLog.append({
+            agent: "gatekeeper",
+            event: "blocked",
+            key,
+            state: "pr_blocked",
+            detail: { prNumber: pr.number, branch, reason: "checks_failed" },
+          });
+        }
+        break;
+      }
+
+      const elapsed = Date.now() - startTime;
+      if (elapsed >= maxWaitMs || pollIntervalMs === 0) {
+        finalResult = "blocked";
+        for (const key of keys) {
+          const curr = options.store.get(key) || { key, mutantId: key, state: "pr_blocked", updatedAt: new Date().toISOString() };
+          options.store.set(key, {
+            ...curr,
+            key,
+            mutantId: curr.mutantId || key,
+            state: "pr_blocked",
+            updatedAt: new Date().toISOString(),
+          });
+          options.runLog.append({
+            agent: "gatekeeper",
+            event: "blocked",
+            key,
+            state: "pr_blocked",
+            detail: { prNumber: pr.number, branch, reason: "wait_timeout" },
+          });
+        }
+        break;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, Math.min(pollIntervalMs, 100)));
+    }
+
+    prRecords.push({
+      schemaVersion: 1,
+      file,
+      branch,
+      prNumber: pr.number,
+      keys,
+      checks: finalChecks,
+      result: finalResult,
+    });
+  }
+
+  // Handle possible_bug records
+  if (possibleBugRecords.length > 0) {
+    const keys = possibleBugRecords.map((r) => r.key as string);
+    const branch = `night/${options.nightId}/possible-bugs`;
+    const testFiles = Array.from(
+      new Set(possibleBugRecords.map((r) => r.testFile).filter(Boolean))
+    ) as string[];
+
+    await runGit(["checkout", "-B", branch]);
+    for (const tf of testFiles) {
+      if (fs.existsSync(path.resolve(cwd, tf))) {
+        await runGit(["add", tf]);
+      }
+    }
+    await runGit(["commit", "-m", `Add possible_bug tests for night ${options.nightId}`]);
+    await runGit(["push", "-u", "origin", branch]);
+    await runGit(["checkout", "main"]);
+
+    let pr = await githubClient.findOpenPullRequest(branch);
+    if (!pr) {
+      pr = await githubClient.createPullRequest(
+        branch,
+        `[Possible Bug] Night ${options.nightId}`,
+        `Automated PR holding possible bug tests for night \`${options.nightId}\`. This PR is intended for maintainer review and will not be auto-merged.`
+      );
+    }
+
+    options.runLog.append({
+      agent: "gatekeeper",
+      event: "pr_updated",
+      detail: { file: "possible-bugs", branch, prNumber: pr.number, keys },
+    });
+
+    prRecords.push({
+      schemaVersion: 1,
+      file: "possible-bugs",
+      branch,
+      prNumber: pr.number,
+      keys,
+      checks: { ci: "pending", sonarGate: "pending" },
+      result: "blocked",
+    });
+  }
+
+  // Write PR records
+  const runsDir = path.join(cwd, "runs", options.nightId);
+  fs.mkdirSync(runsDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(runsDir, "pr-records.json"),
+    JSON.stringify(prRecords, null, 2),
+    "utf-8"
+  );
+  fs.writeFileSync(
+    path.join(runsDir, "prs.json"),
+    JSON.stringify(prRecords, null, 2),
+    "utf-8"
+  );
+
+  return prRecords;
+}

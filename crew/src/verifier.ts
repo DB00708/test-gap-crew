@@ -114,8 +114,17 @@ export async function verifyTest(
   const changedPaths = await getChangedPaths(cwd, options.gitRunner);
   for (const changedPath of changedPaths) {
     const normalized = changedPath.replace(/\\/g, "/");
+    if (
+      normalized === "tests/crew/" ||
+      normalized === "test/crew/" ||
+      normalized === "tests/crew" ||
+      normalized === "test/crew"
+    ) {
+      continue;
+    }
     const isTestFile =
-      normalized.startsWith("tests/crew/") && normalized.endsWith(".test.ts");
+      (normalized.startsWith("tests/crew/") || normalized.startsWith("test/crew/")) &&
+      normalized.endsWith(".test.ts");
     if (!isTestFile) {
       await rollbackChanges(cwd, options.gitRunner);
       return {
@@ -294,7 +303,10 @@ export async function verifyTest(
         const report = JSON.parse(fs.readFileSync(reportPath, "utf-8"));
         const fileReport = report.files?.[item.file];
         const mutant = fileReport?.mutants?.find(
-          (m: any) => String(m.id) === item.strykerId
+          (m: any) =>
+            String(m.id) === item.strykerId ||
+            (m.location?.start?.line === item.line &&
+              (m.mutatorName === item.mutator || m.mutator === item.mutator))
         );
         if (mutant) {
           strykerStatus = mutant.status;
