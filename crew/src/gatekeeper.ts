@@ -194,17 +194,13 @@ export class DefaultGitHubClient implements GitHubClient {
           continue;
         }
 
-        const targetRun = matchingRuns.reduce((latest: any, current: any) => {
-          const currentId =
-            typeof current.id === "number"
-              ? current.id
-              : Number.parseInt(current.id, 10) || 0;
-          const latestId =
-            typeof latest.id === "number"
-              ? latest.id
-              : Number.parseInt(latest.id, 10) || 0;
-          return currentId >= latestId ? current : latest;
-        });
+        // Use the newest run of this check (highest id).
+        const runId = (r: any): number =>
+          typeof r.id === "number" ? r.id : Number.parseInt(String(r.id), 10) || 0;
+        let targetRun: any = matchingRuns[0];
+        for (const candidate of matchingRuns) {
+          if (runId(candidate) >= runId(targetRun)) targetRun = candidate;
+        }
 
         const status = targetRun.status;
         const conclusion = (targetRun.conclusion || "").toLowerCase();
