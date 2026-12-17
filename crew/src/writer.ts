@@ -146,7 +146,7 @@ export function getTestFileDiff(
   }
 
   const content = fs.readFileSync(fullPath, "utf-8");
-  if (initialSha256 === "none" && content.trim().length > 0) {
+  if (content.trim().length > 0) {
     return content;
   }
 
