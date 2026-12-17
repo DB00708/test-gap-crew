@@ -213,4 +213,126 @@ describe("Pull-the-plug resilience test", () => {
     const resumedRecord = records.find((r) => r.event === "resumed");
     assert.ok(resumedRecord, "Log should contain a resumed record");
   });
+
+  it("SIGKILL after Gatekeeper merged and before Reporter ran; restart makes 0 github calls and writes report", async () => {
+    const nightId = "night-plug-gk";
+    const runsDir = path.join(tmpDir, "runs");
+    const markerPath = path.join(tmpDir, "gk_merged.marker");
+
+    let childScript = path.resolve("test/fixtures/night-gatekeeper-child.mjs");
+    if (!fs.existsSync(childScript)) {
+      childScript = path.resolve("crew/test/fixtures/night-gatekeeper-child.mjs");
+    }
+    assert.ok(fs.existsSync(childScript), "night-gatekeeper-child.mjs must exist");
+
+    const child = fork(childScript, [tmpDir], {
+      env: {
+        ...process.env,
+        FAKE_GK_DELAY_MS: "3000",
+      },
+      stdio: ["ignore", "pipe", "pipe", "ipc"],
+    });
+
+    child.stderr?.on("data", (d) => {
+      console.error("[gk child stderr]:", d.toString());
+    });
+
+    let mergedMarkerFound = false;
+    for (let attempts = 0; attempts < 100; attempts++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      if (fs.existsSync(markerPath)) {
+        mergedMarkerFound = true;
+        break;
+      }
+    }
+
+    assert.ok(mergedMarkerFound, "Gatekeeper should merge before process kill");
+
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    child.kill("SIGKILL");
+
+    await new Promise((resolve) => {
+      child.on("exit", () => resolve(null));
+    });
+
+    let createCallsOnRestart = 0;
+    let mergeCallsOnRestart = 0;
+
+    const fakeGithubRestart = {
+      findOpenPullRequest: async () => null,
+      createPullRequest: async () => {
+        createCallsOnRestart++;
+        return { number: 999, headSha: "sha999", state: "open" };
+      },
+      getCheckStatus: async () => ({
+        completed: true,
+        success: true,
+        ci: "pass" as const,
+        sonarGate: "OK" as const,
+      }),
+      mergePullRequest: async () => {
+        mergeCallsOnRestart++;
+        return true;
+      },
+    };
+
+    const writerOptions = {
+      runner: {
+        run: async () => ({
+          exitCode: 0,
+          stdout: JSON.stringify({
+            outcome: { status: "completed" },
+            exit_code: 0,
+            session_id: "ses_restart_gk",
+            usage: { turn: { estimated_usd_micros: 50000 } },
+          }),
+          stderr: "",
+          timedOut: false,
+          status: "completed",
+        }),
+      } as any,
+    };
+
+    const verifierOptions = {
+      gitRunner: async () => "M tests/crew/file1.test.ts",
+      jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
+      strykerRunner: async () => ({ status: "Killed" }),
+      coverageMeasurer: async () => 100,
+    };
+
+    const store = new CheckpointStore(path.join(runsDir, nightId, "store.json"));
+    const runLog = new RunLog({ runsDir, nightId });
+
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      store,
+      runLog,
+      scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
+      writerOptions,
+      verifierOptions,
+      githubClient: fakeGithubRestart,
+      gatekeeperOptions: { gitRunner: async () => "" },
+    });
+
+    assert.strictEqual(
+      createCallsOnRestart,
+      0,
+      "Gatekeeper createPullRequest should NOT be called on restart (replayed from journal)"
+    );
+    assert.strictEqual(
+      mergeCallsOnRestart,
+      0,
+      "Gatekeeper mergePullRequest should NOT be called on restart (replayed from journal)"
+    );
+
+    const reportJsonPath = path.join(tmpDir, "reports", nightId, "report.json");
+    const reportHtmlPath = path.join(tmpDir, "reports", nightId, "report.html");
+    assert.ok(fs.existsSync(reportJsonPath), "Report JSON must exist after restart");
+    assert.ok(fs.existsSync(reportHtmlPath), "Report HTML must exist after restart");
+
+    const reportData = JSON.parse(fs.readFileSync(reportJsonPath, "utf-8"));
+    assert.strictEqual(reportData.headline.killedCount, 1);
+  });
 });

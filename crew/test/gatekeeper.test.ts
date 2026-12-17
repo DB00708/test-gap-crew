@@ -11,6 +11,7 @@ import {
   GitHubClient,
   GitHubPullRequest,
   CheckStatusResult,
+  DefaultGitHubClient,
 } from "../src/gatekeeper.js";
 
 class FakeGitHubClient implements GitHubClient {
@@ -304,5 +305,173 @@ describe("Gatekeeper Agent", () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("DefaultGitHubClient", () => {
+  const origFetch = globalThis.fetch;
+
+  it("handles findOpenPullRequest with or without repository and fetch outcomes", async () => {
+    const noRepoClient = new DefaultGitHubClient();
+    assert.strictEqual(await noRepoClient.findOpenPullRequest("branch1"), null);
+
+    const badRepoClient = new DefaultGitHubClient("token", "invalidrepo");
+    assert.strictEqual(await badRepoClient.findOpenPullRequest("branch1"), null);
+
+    const client = new DefaultGitHubClient("token", "owner/repo");
+
+    // Success response with PR
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => [{ number: 10, head: { sha: "sha10" }, state: "open", html_url: "url10" }],
+    })) as any;
+    const pr = await client.findOpenPullRequest("branch1");
+    assert.deepStrictEqual(pr, { number: 10, headSha: "sha10", state: "open", htmlUrl: "url10" });
+
+    // Success response with empty array
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => [],
+    })) as any;
+    assert.strictEqual(await client.findOpenPullRequest("branch1"), null);
+
+    // Non-ok response
+    globalThis.fetch = (async () => ({
+      ok: false,
+    })) as any;
+    assert.strictEqual(await client.findOpenPullRequest("branch1"), null);
+
+    // Exception during fetch
+    globalThis.fetch = (async () => {
+      throw new Error("Network error");
+    }) as any;
+    assert.strictEqual(await client.findOpenPullRequest("branch1"), null);
+
+    globalThis.fetch = origFetch;
+  });
+
+  it("handles createPullRequest with or without repository and fetch outcomes", async () => {
+    const noRepoClient = new DefaultGitHubClient();
+    const dummyPr = await noRepoClient.createPullRequest("b1", "t1", "body1");
+    assert.strictEqual(typeof dummyPr.number, "number");
+    assert.strictEqual(dummyPr.state, "open");
+
+    const client = new DefaultGitHubClient("token", "owner/repo");
+
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({ number: 20, head: { sha: "sha20" }, state: "open", html_url: "url20" }),
+    })) as any;
+    const pr = await client.createPullRequest("b1", "t1", "body1");
+    assert.strictEqual(pr.number, 20);
+
+    globalThis.fetch = (async () => ({
+      ok: false,
+      status: 400,
+      text: async () => "Bad request",
+    })) as any;
+    await assert.rejects(
+      async () => client.createPullRequest("b1", "t1", "body1"),
+      /Failed to create PR/
+    );
+
+    globalThis.fetch = origFetch;
+  });
+
+  it("handles getCheckStatus with or without repository and check runs", async () => {
+    const noRepoClient = new DefaultGitHubClient();
+    const statusNoRepo = await noRepoClient.getCheckStatus("sha1");
+    assert.strictEqual(statusNoRepo.success, true);
+
+    const client = new DefaultGitHubClient("token", "owner/repo");
+
+    // Non-ok fetch
+    globalThis.fetch = (async () => ({ ok: false })) as any;
+    const statusFailFetch = await client.getCheckStatus("sha1");
+    assert.strictEqual(statusFailFetch.success, true);
+
+    // Empty check runs
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({ check_runs: [] }),
+    })) as any;
+    assert.strictEqual((await client.getCheckStatus("sha1")).success, true);
+
+    // Completed passing run with sonar
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({
+        check_runs: [
+          { status: "completed", conclusion: "success", name: "SonarQube" },
+          { status: "completed", conclusion: "success", name: "CI" },
+        ],
+      }),
+    })) as any;
+    const passStatus = await client.getCheckStatus("sha1");
+    assert.strictEqual(passStatus.completed, true);
+    assert.strictEqual(passStatus.success, true);
+    assert.strictEqual(passStatus.sonarGate, "OK");
+    assert.strictEqual(passStatus.ci, "pass");
+
+    // Pending and failed sonar / CI runs
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({
+        check_runs: [
+          { status: "in_progress", name: "SonarQube" },
+          { status: "completed", conclusion: "failure", name: "CI" },
+        ],
+      }),
+    })) as any;
+    const failStatus = await client.getCheckStatus("sha1");
+    assert.strictEqual(failStatus.completed, false);
+    assert.strictEqual(failStatus.success, false);
+    assert.strictEqual(failStatus.sonarGate, "pending");
+    assert.strictEqual(failStatus.ci, "fail");
+
+    // Sonar error
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({
+        check_runs: [
+          { status: "completed", conclusion: "failure", name: "sonar" },
+        ],
+      }),
+    })) as any;
+    const sonarFailStatus = await client.getCheckStatus("sha1");
+    assert.strictEqual(sonarFailStatus.sonarGate, "ERROR");
+
+    // Fetch exception
+    globalThis.fetch = (async () => {
+      throw new Error("fail");
+    }) as any;
+    assert.strictEqual((await client.getCheckStatus("sha1")).success, true);
+
+    globalThis.fetch = origFetch;
+  });
+
+  it("handles mergePullRequest with or without repository and fetch outcomes", async () => {
+    const noRepoClient = new DefaultGitHubClient();
+    assert.strictEqual(await noRepoClient.mergePullRequest(1), false);
+
+    const client = new DefaultGitHubClient("token", "owner/repo");
+
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({ merged: true }),
+    })) as any;
+    assert.strictEqual(await client.mergePullRequest(1), true);
+
+    globalThis.fetch = (async () => ({
+      ok: false,
+    })) as any;
+    assert.strictEqual(await client.mergePullRequest(1), false);
+
+    globalThis.fetch = (async () => {
+      throw new Error("fail");
+    }) as any;
+    assert.strictEqual(await client.mergePullRequest(1), false);
+
+    globalThis.fetch = origFetch;
   });
 });

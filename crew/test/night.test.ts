@@ -297,4 +297,201 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
 
     assert.strictEqual(writerCalls, 1, "Writer must NOT be called again on second run (replayed from journal)");
   });
+
+  it("ends with a merged PR and a written report with fake Scout, Tirion, Verifier and GitHub client", async () => {
+    const config = loadCrewConfig({ CREW_MAX_TRIES: "1" });
+    const nightId = "night-full-flow";
+
+    const runsDir = path.join(tmpDir, "runs");
+    const nightDir = path.join(runsDir, nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const store = new CheckpointStore(path.join(nightDir, "store.json"));
+    const runLog = new RunLog({ runsDir, nightId });
+
+    const writerOptions = {
+      runner: {
+        run: async (options: any) => {
+          fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
+          fs.writeFileSync(
+            path.join(tmpDir, "tests/crew/file1.test.ts"),
+            "test('1', () => expect(1).toBe(1));",
+            "utf-8"
+          );
+          return {
+            exitCode: 0,
+            stdout: JSON.stringify({
+              outcome: { status: "completed" },
+              exit_code: 0,
+              session_id: "ses_full_flow",
+              usage: { turn: { estimated_usd_micros: 50000 } },
+            }),
+            stderr: "",
+            timedOut: false,
+            status: "completed",
+          };
+        },
+      } as any,
+    };
+
+    const verifierOptions = {
+      gitRunner: async () => "M tests/crew/file1.test.ts",
+      jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
+      strykerRunner: async () => ({ status: "Killed" }),
+      coverageMeasurer: async () => 100,
+    };
+
+    const reportPath = path.join(tmpDir, "reports/mutation/mutation.json");
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify({
+        schemaVersion: "1",
+        files: {
+          "src/file1.ts": {
+            mutants: [
+              {
+                id: "1",
+                mutatorName: "EqualityOperator",
+                replacement: "===",
+                location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+                status: "Survived",
+              },
+            ],
+          },
+        },
+      }),
+      "utf-8"
+    );
+
+    const prsCreated: any[] = [];
+    const prsMerged: number[] = [];
+
+    const fakeGithub = {
+      findOpenPullRequest: async () => null,
+      createPullRequest: async (branch: string, title: string, body: string) => {
+        prsCreated.push({ branch, title, body });
+        return { number: 101, headSha: "sha101", state: "open" };
+      },
+      getCheckStatus: async () => ({
+        completed: true,
+        success: true,
+        ci: "pass" as const,
+        sonarGate: "OK" as const,
+      }),
+      mergePullRequest: async (num: number) => {
+        prsMerged.push(num);
+        return true;
+      },
+    };
+
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
+      writerOptions,
+      verifierOptions,
+      githubClient: fakeGithub,
+      gatekeeperOptions: { gitRunner: async () => "" },
+    });
+
+    const storeItems = Object.values(store.getAll());
+    assert.strictEqual(storeItems.length, 1);
+    assert.strictEqual(storeItems[0]?.state, "merged");
+    assert.strictEqual(prsCreated.length, 1);
+    assert.deepStrictEqual(prsMerged, [101]);
+
+    const reportJsonPath = path.join(tmpDir, "reports", nightId, "report.json");
+    const reportHtmlPath = path.join(tmpDir, "reports", nightId, "report.html");
+    assert.ok(fs.existsSync(reportJsonPath), "Report JSON must exist");
+    assert.ok(fs.existsSync(reportHtmlPath), "Report HTML must exist");
+
+    const reportData = JSON.parse(fs.readFileSync(reportJsonPath, "utf-8"));
+    assert.strictEqual(reportData.headline.killedCount, 1);
+    assert.strictEqual(reportData.headline.isPartial, false);
+  });
+
+  it("skips Gatekeeper when GitHub token/repo is missing, logs blocked event, and writes report", async () => {
+    const config = loadCrewConfig({ GITHUB_TOKEN: "", GITHUB_REPOSITORY: "" });
+    delete (config as any).githubToken;
+    delete (config as any).githubRepository;
+
+    const nightId = "night-no-github";
+    const runsDir = path.join(tmpDir, "runs");
+    const nightDir = path.join(runsDir, nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const store = new CheckpointStore(path.join(nightDir, "store.json"));
+    const runLog = new RunLog({ runsDir, nightId });
+
+    const writerOptions = {
+      runner: {
+        run: async () => ({
+          exitCode: 0,
+          stdout: JSON.stringify({
+            outcome: { status: "completed" },
+            exit_code: 0,
+            session_id: "ses_no_gh",
+            usage: { turn: { estimated_usd_micros: 50000 } },
+          }),
+          stderr: "",
+          timedOut: false,
+          status: "completed",
+        }),
+      } as any,
+    };
+
+    const verifierOptions = {
+      gitRunner: async () => "M tests/crew/file1.test.ts",
+      jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
+      strykerRunner: async () => ({ status: "Killed" }),
+      coverageMeasurer: async () => 100,
+    };
+
+    const reportPath = path.join(tmpDir, "reports/mutation/mutation.json");
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify({
+        schemaVersion: "1",
+        files: {
+          "src/file1.ts": {
+            mutants: [
+              {
+                id: "1",
+                mutatorName: "EqualityOperator",
+                replacement: "===",
+                location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+                status: "Survived",
+              },
+            ],
+          },
+        },
+      }),
+      "utf-8"
+    );
+
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
+      writerOptions,
+      verifierOptions,
+    });
+
+    const records = runLog.readRecords();
+    const gkBlockedRecord = records.find(
+      (r) => r.agent === "gatekeeper" && r.event === "blocked"
+    );
+    assert.ok(gkBlockedRecord, "Should log a blocked record for gatekeeper when missing GitHub token/repo");
+
+    const reportJsonPath = path.join(tmpDir, "reports", nightId, "report.json");
+    assert.ok(fs.existsSync(reportJsonPath), "Report should still be written");
+  });
 });

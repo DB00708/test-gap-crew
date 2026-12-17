@@ -7,6 +7,7 @@ The Test-Gap Crew runs durable worker steps using Omega and Tirion to automatica
 - `npm run build`: Compiles TypeScript source and test files.
 - `npm test`: Runs test suite and calculates coverage.
 - `npm run night`: Runs a complete night shift loop on this repo using Omega's durable task API and the real `tirion` binary.
+- `npm run report -- <night-id>`: Rebuilds the morning HTML and JSON reports for a given night shift ID.
 - `npm run spike`: Runs the worker on one fixture queue item against the real `tirion` binary.
 
 Note: Do not run `npm run night` or `npm run spike` in CI as they require the real `tirion` executable.
@@ -21,7 +22,9 @@ Note: Do not run `npm run night` or `npm run spike` in CI as they require the re
    - **Verifier Step**: Evaluates proposed test with 4 deterministic checks (diff check, 5 jest reruns on real code, Stryker mutant killed check, line coverage non-regression).
    - **Retry (Try 2)**: If Verifier rejects try 1, Writer tries a second time with the rejection reason included in the prompt, followed by Verifier check 2.
    - **Outcome Recording**: Final verdict (`accepted`, `possible_bug`, `needs_you`) is saved to `CheckpointStore`, `RunLog`, and Omega durable `JournalStore`.
-3. **Recovery**: If the process is killed (`SIGKILL` or reboot), Omega's journal recovery plan and `RunLog` replay skip finished keys and resume at the first unfinished step.
+3. **Gatekeeper Step**: Commits accepted tests to branch `night/<date>/<file-slug>` (or `possible_bug` tests to `night/<date>/possible-bugs`), creates/updates pull requests, waits for checks (CI, SonarQube gate), and squash-merges accepted PRs when checks pass. Skipped with a `blocked` log record if GitHub environment variables are missing.
+4. **Reporter Step**: Reads `RunLog`, `CheckpointStore`, and PR records to write the morning report HTML and JSON files under `reports/<night-id>/`, and optionally sends a digest to `CREW_DIGEST_WEBHOOK`.
+5. **Recovery**: If the process is killed (`SIGKILL` or reboot), Omega's journal recovery plan and `RunLog` replay skip finished steps (including Scout, Writer, Verifier, and Gatekeeper) and resume at the first unfinished step without duplicate PRs or merges.
 
 ## Environment Variables
 
@@ -37,3 +40,6 @@ Note: Do not run `npm run night` or `npm run spike` in CI as they require the re
 | `CREW_RERUNS` | Number of real-code Jest reruns in Verifier | `5` |
 | `CREW_COST_CAP_USD` | Model spending cap in USD per night | `30` |
 | `CREW_TEST_GLOB` | Test file matching glob pattern | `tests/crew/**/*.test.ts` |
+| `GITHUB_TOKEN` | GitHub API access token for PR creation and merging | (optional) |
+| `GITHUB_REPOSITORY` | Target repository (`owner/repo`) for GitHub API | (optional) |
+| `CREW_DIGEST_WEBHOOK` | Webhook URL for posting morning report digest | (optional) |
