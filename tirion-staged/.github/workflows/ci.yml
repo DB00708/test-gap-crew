@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+
+      - name: Install colord dependencies
+        run: npm ci
+
+      - name: Run colord tests with coverage
+        run: npm test
+
+      - name: Build and test crew package
+        run: |
+          cd crew && npm ci
+          npm run build
+          npm test
+
+      - name: Upload coverage artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: |
+            coverage/lcov.info
+            crew/coverage/lcov.info
+
+  sonar:
+    name: SonarQube Cloud Scan
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check SonarQube configuration
+        id: check_sonar
+        run: |
+          if [ -z "${{ vars.SONAR_ORGANIZATION }}" ] || [ -z "${{ vars.SONAR_PROJECT_KEY }}" ]; then
+            echo "Skipping SonarQube Cloud scan: SONAR_ORGANIZATION or SONAR_PROJECT_KEY variable is not set."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download coverage reports
+        if: steps.check_sonar.outputs.skip != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-reports
+
+      - name: Run SonarQube Cloud Scan
+        if: steps.check_sonar.outputs.skip != 'true'
+        uses: SonarSource/sonarqube-scan-action@v5.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
