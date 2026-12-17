@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "nightId": "2026-12-17-try3",
+  "generatedAt": "2026-12-17T13:31:05.160Z",
+  "headline": {
+    "text": "Killed 2 of 2 surviving mutants; 0 need you; 0 may be a real bug.",
+    "isPartial": false,
+    "killedCount": 2,
+    "totalCount": 2,
+    "needsYouCount": 0,
+    "possibleBugCount": 0
+  },
+  "fileScores": {
+    "files": [
+      {
+        "file": "src/colorModels/hex.ts",
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      }
+    ]
+  },
+  "testsAdded": {
+    "tests": [
+      {
+        "key": "ffe77f19fdcb:d87c7e38ff62:140bedbf9c3f",
+        "file": "src/colorModels/hex.ts",
+        "testFile": "tests/crew/hex.test.ts",
+        "line": 5,
+        "description": "Tests mutant ffe77f19fdcb",
+        "prNumber": 8
+      },
+      {
+        "key": "3eef4ba7004b:d87c7e38ff62:140bedbf9c3f",
+        "file": "src/colorModels/hex.ts",
+        "testFile": "tests/crew/hex.test.ts",
+        "line": 66,
+        "description": "Tests mutant 3eef4ba7004b",
+        "prNumber": 8
+      }
+    ]
+  },
+  "needsYou": {
+    "possibleBugs": [],
+    "unkilledMutants": []
+  },
+  "honestFailures": {
+    "rejectedByReason": {
+      "diff": 0,
+      "real_code": 0,
+      "mutant": 0,
+      "coverage": 0
+    },
+    "retries": 0,
+    "timeouts": 0,
+    "blockedPrs": []
+  },
+  "runFacts": {
+    "startTime": "2026-12-17T13:24:29.970Z",
+    "endTime": "2026-12-17T13:31:05.158Z",
+    "unattendedHours": 0.11,
+    "restartCount": 0,
+    "resumes": [],
+    "skippedCapCount": 0,
+    "totalCostUsd": 0.2702
+  },
+  "selfCheck": {
+    "passed": true,
+    "rules": {
+      "rule1MergedHasAccepted": true,
+      "rule2NoKeyRepeatedOnRestart": true,
+      "rule3NoNonTestEdit": true,
+      "rule4NoRedMerge": true
+    },
+    "failures": []
+  },
+  "proofSet": {
+    "enabled": false,
+    "caughtCount": 0,
+    "totalCount": 0,
+    "details": []
+  }
+}

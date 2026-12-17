@@ -1,0 +1,17 @@
+[
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/hex.ts",
+    "branch": "night/2026-12-17-try3/src-colorModels-hex-ts",
+    "prNumber": 8,
+    "keys": [
+      "ffe77f19fdcb:d87c7e38ff62:140bedbf9c3f",
+      "3eef4ba7004b:d87c7e38ff62:140bedbf9c3f"
+    ],
+    "checks": {
+      "ci": "pass",
+      "sonarGate": "OK"
+    },
+    "result": "merged"
+  }
+]
