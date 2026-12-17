@@ -69,6 +69,8 @@ jobs:
           CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
           GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: |
           git config user.name "test-gap-crew-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -196,6 +198,8 @@ jobs:
           CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
           GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: |
           git config user.name "test-gap-crew-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -328,6 +332,8 @@ jobs:
           CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
           GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: |
           git config user.name "test-gap-crew-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -460,6 +466,8 @@ jobs:
           CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
           GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: |
           git config user.name "test-gap-crew-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
