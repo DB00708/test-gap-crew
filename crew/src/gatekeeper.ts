@@ -477,15 +477,19 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
         );
         finalChecks = { ci: status.ci, sonarGate: status.sonarGate };
 
+        // The checks are green for pr.headSha. Merge only if the PR still points at that SHA.
+        let headStillGreen = false;
         if (status.completed && status.success) {
           const currentPr = await githubClient.findOpenPullRequest(branch);
-          if (!currentPr || currentPr.headSha !== pr.headSha) {
-            if (currentPr) {
-              pr = currentPr;
-            }
-            continue;
+          if (currentPr && currentPr.headSha === pr.headSha) {
+            headStillGreen = true;
+          } else if (currentPr) {
+            // New commits arrived: check the new head on the next round, after the wait below.
+            pr = currentPr;
           }
+        }
 
+        if (headStillGreen) {
           const merged = await githubClient.mergePullRequest(pr.number);
           if (merged) {
             finalResult = "merged";
@@ -544,7 +548,7 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
           break;
         }
 
-        await new Promise((resolve) => setTimeout(resolve, Math.min(pollIntervalMs, 100)));
+        await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
       }
 
       prRecords.push({
