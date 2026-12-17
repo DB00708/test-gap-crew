@@ -7,6 +7,7 @@
     "build": "tsc",
     "test": "mkdir -p coverage && node --test --experimental-test-coverage --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info dist/test/*.test.js",
     "night": "tsc && node dist/src/night.js",
+    "report": "node dist/src/reporter.js",
     "spike": "node dist/src/spike.js"
   },
   "dependencies": {

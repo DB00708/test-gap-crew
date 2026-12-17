@@ -10,6 +10,8 @@ import { CheckpointStore } from "./store.js";
 import { QueueItem, runWriter, WriterOptions } from "./writer.js";
 import { runScout, ScoutOptions } from "./scout.js";
 import { verifyTest, VerifierOptions, Verdict } from "./verifier.js";
+import { runGatekeeper, GatekeeperOptions, GitHubClient, PrRecord } from "./gatekeeper.js";
+import { runReporter, ReporterOptions } from "./reporter.js";
 import * as fs from "fs";
 
 /** Omega journals step results as JSON; drop undefined fields and class types. */
@@ -28,6 +30,9 @@ export interface NightOptions {
   scoutOptions?: ScoutOptions;
   writerOptions?: WriterOptions;
   verifierOptions?: VerifierOptions;
+  gatekeeperOptions?: Partial<GatekeeperOptions>;
+  reporterOptions?: Partial<ReporterOptions>;
+  githubClient?: GitHubClient;
 }
 
 const FINAL_STATES = new Set<StepState>([
@@ -475,10 +480,92 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     }
   }
 
+  // Omega durable step 2: Gatekeeper
+  let prRecords: PrRecord[] = [];
+
+  const gatekeeperEpoch = await runOmegaDurableTaskEpoch({
+    taskId: `night-${nightId}`,
+    epochId: "epoch-gatekeeper",
+    journal: journalStore,
+    takeOverStepIds: ["gatekeeper"],
+    steps: [
+      {
+        stepId: "gatekeeper",
+        stepKind: "activity",
+        handler: async () => {
+          const hasGithubAuth = Boolean(
+            options.gatekeeperOptions?.githubClient ||
+              options.githubClient ||
+              (config.githubToken && config.githubRepository)
+          );
+
+          if (!hasGithubAuth) {
+            runLog.append({
+              agent: "gatekeeper",
+              event: "blocked",
+              detail: {
+                reason:
+                  "Missing GITHUB_TOKEN or GITHUB_REPOSITORY environment variable",
+              },
+            });
+            return { result: toJson({ prRecords: [], skipped: true }) };
+          }
+
+          const records = await runGatekeeper({
+            cwd,
+            nightId,
+            store,
+            runLog,
+            config,
+            ...options.gatekeeperOptions,
+            ...(options.githubClient ? { githubClient: options.githubClient } : {}),
+          });
+          return { result: toJson({ prRecords: records }) };
+        },
+      },
+    ],
+  });
+
+  const gatekeeperStep = gatekeeperEpoch.steps.find(
+    (s) => s.stepId === "gatekeeper"
+  );
+  if (gatekeeperStep?.result) {
+    const rawGk = gatekeeperStep.result as any;
+    const gkObj = (rawGk?.result ?? rawGk) as any;
+    if (gkObj && Array.isArray(gkObj.prRecords)) {
+      prRecords = gkObj.prRecords;
+    }
+  }
+
   runLog.append({
     agent: "runner",
     event: "night_ended",
     detail: { nightId },
+  });
+
+  // Omega durable step 3: Reporter
+  await runOmegaDurableTaskEpoch({
+    taskId: `night-${nightId}`,
+    epochId: "epoch-reporter",
+    journal: journalStore,
+    takeOverStepIds: ["reporter"],
+    steps: [
+      {
+        stepId: "reporter",
+        stepKind: "activity",
+        handler: async () => {
+          const reportData = await runReporter({
+            nightId,
+            cwd,
+            runLog,
+            store,
+            prRecords,
+            ...options.reporterOptions,
+          });
+          return { result: toJson(reportData) };
+        },
+      },
+    ],
   });
 }
 
