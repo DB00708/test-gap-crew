@@ -1,5 +1,6 @@
 import {
   FileOmegaDurableTaskJournalStore,
+  JsonValue,
   OmegaDurableTaskJournalStore,
   runOmegaDurableTaskEpoch,
 } from "@future-agi/omega-core";
@@ -10,6 +11,11 @@ import { QueueItem, runWriter, WriterOptions } from "./writer.js";
 import { runScout, ScoutOptions } from "./scout.js";
 import { verifyTest, VerifierOptions, Verdict } from "./verifier.js";
 import * as fs from "fs";
+
+/** Omega journals step results as JSON; drop undefined fields and class types. */
+function toJson(value: unknown): JsonValue {
+  return JSON.parse(JSON.stringify(value ?? null)) as JsonValue;
+}
 import * as path from "path";
 
 export interface NightOptions {
@@ -65,7 +71,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
   const store = options.store || new CheckpointStore(storePath);
   const runLog = options.runLog || new RunLog({ runsDir, nightId });
   const journalStore =
-    options.journalStore || new FileOmegaDurableTaskJournalStore(nightDir);
+    options.journalStore || new FileOmegaDurableTaskJournalStore(path.join(nightDir, "omega-journal.json"));
 
   const existingRecords = runLog.readRecords();
   const isResume = existingRecords.length > 0;
@@ -113,7 +119,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
             cwd,
             ...options.scoutOptions,
           });
-          return { status: "completed", result: res };
+          return { result: toJson(res) };
         },
       },
     ],
@@ -128,7 +134,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     });
     return;
   }
-  const items: QueueItem[] = scoutStep.result || [];
+  const items = (scoutStep.result ?? []) as unknown as QueueItem[];
 
   const effectiveWriterOptions: WriterOptions = {
     cwd,
@@ -274,7 +280,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
                   updatedAt: new Date().toISOString(),
                 });
 
-                return { status: "completed", result: res };
+                return { result: toJson(res) };
               },
             },
           ],
@@ -334,7 +340,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
                   tryNum as 1 | 2,
                   effectiveVerifierOptions
                 );
-                return { status: "completed", result: res };
+                return { result: toJson(res) };
               },
             },
           ],
@@ -362,7 +368,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
           break;
         }
 
-        const verdict: Verdict = verifyStep.result;
+        const verdict = verifyStep.result as unknown as Verdict;
 
         if (verdict.result === "accepted") {
           runLog.append({
