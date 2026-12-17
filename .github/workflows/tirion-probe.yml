@@ -22,7 +22,9 @@ jobs:
           tirion config init --user || true
           tirion mcp add sonarqube --user --transport http --url https://api.sonarcloud.io/mcp \
             --bearer-token-env-var SONAR_TOKEN --http-header "SONARQUBE_ORG=$SONAR_ORGANIZATION" --json || true
-          tirion mcp secret set sonarqube --env SONAR_TOKEN || true
+          tirion mcp secret set --help || true
+          tirion mcp test sonarqube || true
+          printf 'Bearer %s' "$SONAR_TOKEN" | tirion mcp secret set sonarqube --header Authorization || true
       - name: Check the server without the token in the environment
         run: |
           tirion mcp list --probe || true
