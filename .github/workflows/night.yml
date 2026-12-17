@@ -23,6 +23,14 @@ on:
         description: "Timeout in minutes (max 350)"
         required: false
         default: "120"
+      segments:
+        description: "Number of segments in chain (1 to 4)"
+        required: false
+        default: "1"
+      segment_minutes:
+        description: "Minutes per segment"
+        required: false
+        default: "320"
 
 permissions:
   contents: write
@@ -34,59 +42,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  night:
+  segment-1:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ fromJson(inputs.timeout_minutes || 120) }}
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-night
         with:
-          node-version: "22.18"
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY || secrets.MODEL_API_KEY }}
+          sonar_token: ${{ secrets.SONAR_TOKEN }}
+          sonar_org: ${{ vars.SONAR_ORGANIZATION }}
+          sonar_project: ${{ vars.SONAR_PROJECT_KEY }}
 
-      - name: Install Tirion
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --version 0.4.0
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: Store the model key
-        env:
-          MODEL_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.MODEL_API_KEY }}
-        run: |
-          test -n "$MODEL_API_KEY" || { echo "::error::Add the GEMINI_API_KEY repository secret"; exit 1; }
-          tirion config init --user || true
-          printf '%s' "$MODEL_API_KEY" | tirion auth set google
-          tirion auth status
-
-      - name: Connect Tirion to SonarQube (Vortex)
-        if: ${{ vars.SONAR_ORGANIZATION != '' && vars.SONAR_PROJECT_KEY != '' }}
-        continue-on-error: true
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
-          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
-        run: |
-          printf '%s' "$SONAR_TOKEN" | tirion vortex setup --cloud eu --organization "$SONAR_ORGANIZATION" --project "$SONAR_PROJECT_KEY"
-          tirion vortex status --json || true
-
-      - name: Install dependencies
-        run: |
-          npm ci
-          npm ci --prefix crew
-
-      - name: Build crew
-        run: npm run build --prefix crew
-
-      - name: Run Night Shift
+      - name: Run Night Shift Segment 1
         id: run_night
         env:
           INPUT_NIGHT_ID: ${{ inputs.night_id }}
           CREW_SCOUT_FILES: ${{ inputs.files }}
           CREW_MAX_QUEUE: ${{ inputs.max_queue || '5' }}
           CREW_COST_CAP_USD: ${{ inputs.cost_cap_usd || '3' }}
+          CREW_STOP_AFTER_MINUTES: ${{ inputs.segment_minutes || '320' }}
           CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
           GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -100,18 +79,430 @@ jobs:
           echo "NIGHT_ID=$night_id" >> "$GITHUB_ENV"
           export CREW_NIGHT_ID="$night_id"
           export NIGHT_ID="$night_id"
-          # Run from the repo root: the Scout, Stryker and the Verifier work on the colord copy here.
           node crew/dist/src/night.js
 
-      - name: Save Night Logs and Summary
+      - name: Upload State
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-state
+          path: |
+            runs
+            reports
+            crew/runs
+            crew/reports
+          overwrite: true
+
+      - name: Save Night Logs and Summary
+        if: ${{ always() && (inputs.segments || '1') == '1' }}
         env:
           GH_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           INPUT_NIGHT_ID: ${{ inputs.night_id }}
         run: |
           night_id="${NIGHT_ID}"
           if [ -z "$night_id" ]; then
-            night_id="${INPUT_NIGHT_ID:-$(date +%Y-%m-%d)}"
+            existing=$(ls -1 runs 2>/dev/null | head -n 1 || ls -1 crew/runs 2>/dev/null | head -n 1 || true)
+            if [ -n "$existing" ]; then
+              night_id="$existing"
+            else
+              night_id="${INPUT_NIGHT_ID:-$(date +%Y-%m-%d)}"
+            fi
+          fi
+
+          git config user.name "test-gap-crew-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          mkdir -p "night-logs/${night_id}"
+          if [ -d "runs/${night_id}" ]; then
+            cp -r "runs/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+          if [ -d "crew/runs/${night_id}" ]; then
+            cp -r "crew/runs/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+          if [ -d "reports/${night_id}" ]; then
+            cp -r "reports/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+          if [ -d "crew/reports/${night_id}" ]; then
+            cp -r "crew/reports/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+
+          report_json="night-logs/${night_id}/report.json"
+          headline=""
+          if [ -f "$report_json" ]; then
+            headline=$(jq -r '.headline.text // ""' "$report_json" 2>/dev/null || true)
+          fi
+
+          branch="night-logs/${night_id}-${GITHUB_RUN_NUMBER}"
+
+          git reset -q HEAD -- . 2>/dev/null || true
+          git checkout -q -- . 2>/dev/null || true
+          git clean -q -fd -e night-logs 2>/dev/null || true
+
+          git checkout -b "$branch"
+          git add "night-logs/${night_id}"
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Night logs for ${night_id} (run ${GITHUB_RUN_NUMBER})"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
+          fi
+
+          {
+            echo "## Night Shift Morning Report: \`${night_id}\`"
+            if [ -n "$headline" ]; then
+              echo "### ${headline}"
+            fi
+            echo "- **Log Branch:** \`${branch}\`"
+            echo "- **Log Directory:** \`night-logs/${night_id}/\`"
+            if [ -f "night-logs/${night_id}/report.html" ]; then
+              echo "- **Report HTML:** \`night-logs/${night_id}/report.html\`"
+            fi
+            if [ -f "night-logs/${night_id}/report.json" ]; then
+              echo "- **Report JSON:** \`night-logs/${night_id}/report.json\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  segment-2:
+    needs: segment-1
+    if: ${{ !cancelled() && fromJson(inputs.segments || '1') >= 2 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-night
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY || secrets.MODEL_API_KEY }}
+          sonar_token: ${{ secrets.SONAR_TOKEN }}
+          sonar_org: ${{ vars.SONAR_ORGANIZATION }}
+          sonar_project: ${{ vars.SONAR_PROJECT_KEY }}
+
+      - name: Download State
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: night-state
+
+      - name: Run Night Shift Segment 2
+        id: run_night
+        env:
+          INPUT_NIGHT_ID: ${{ inputs.night_id }}
+          CREW_SCOUT_FILES: ${{ inputs.files }}
+          CREW_MAX_QUEUE: ${{ inputs.max_queue || '5' }}
+          CREW_COST_CAP_USD: ${{ inputs.cost_cap_usd || '3' }}
+          CREW_STOP_AFTER_MINUTES: ${{ inputs.segment_minutes || '320' }}
+          CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
+          GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          git config user.name "test-gap-crew-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          night_id="${INPUT_NIGHT_ID}"
+          if [ -z "$night_id" ]; then
+            existing=$(ls -1 runs 2>/dev/null | head -n 1 || ls -1 crew/runs 2>/dev/null | head -n 1 || true)
+            if [ -n "$existing" ]; then
+              night_id="$existing"
+            else
+              night_id=$(date +%Y-%m-%d)
+            fi
+          fi
+          echo "NIGHT_ID=$night_id" >> "$GITHUB_ENV"
+          export CREW_NIGHT_ID="$night_id"
+          export NIGHT_ID="$night_id"
+          node crew/dist/src/night.js
+
+      - name: Upload State
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-state
+          path: |
+            runs
+            reports
+            crew/runs
+            crew/reports
+          overwrite: true
+
+      - name: Save Night Logs and Summary
+        if: ${{ always() && (inputs.segments || '1') == '2' }}
+        env:
+          GH_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+          INPUT_NIGHT_ID: ${{ inputs.night_id }}
+        run: |
+          night_id="${NIGHT_ID}"
+          if [ -z "$night_id" ]; then
+            existing=$(ls -1 runs 2>/dev/null | head -n 1 || ls -1 crew/runs 2>/dev/null | head -n 1 || true)
+            if [ -n "$existing" ]; then
+              night_id="$existing"
+            else
+              night_id="${INPUT_NIGHT_ID:-$(date +%Y-%m-%d)}"
+            fi
+          fi
+
+          git config user.name "test-gap-crew-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          mkdir -p "night-logs/${night_id}"
+          if [ -d "runs/${night_id}" ]; then
+            cp -r "runs/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+          if [ -d "crew/runs/${night_id}" ]; then
+            cp -r "crew/runs/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+          if [ -d "reports/${night_id}" ]; then
+            cp -r "reports/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+          if [ -d "crew/reports/${night_id}" ]; then
+            cp -r "crew/reports/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+
+          report_json="night-logs/${night_id}/report.json"
+          headline=""
+          if [ -f "$report_json" ]; then
+            headline=$(jq -r '.headline.text // ""' "$report_json" 2>/dev/null || true)
+          fi
+
+          branch="night-logs/${night_id}-${GITHUB_RUN_NUMBER}"
+
+          git reset -q HEAD -- . 2>/dev/null || true
+          git checkout -q -- . 2>/dev/null || true
+          git clean -q -fd -e night-logs 2>/dev/null || true
+
+          git checkout -b "$branch"
+          git add "night-logs/${night_id}"
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Night logs for ${night_id} (run ${GITHUB_RUN_NUMBER})"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
+          fi
+
+          {
+            echo "## Night Shift Morning Report: \`${night_id}\`"
+            if [ -n "$headline" ]; then
+              echo "### ${headline}"
+            fi
+            echo "- **Log Branch:** \`${branch}\`"
+            echo "- **Log Directory:** \`night-logs/${night_id}/\`"
+            if [ -f "night-logs/${night_id}/report.html" ]; then
+              echo "- **Report HTML:** \`night-logs/${night_id}/report.html\`"
+            fi
+            if [ -f "night-logs/${night_id}/report.json" ]; then
+              echo "- **Report JSON:** \`night-logs/${night_id}/report.json\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  segment-3:
+    needs: segment-2
+    if: ${{ !cancelled() && fromJson(inputs.segments || '1') >= 3 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-night
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY || secrets.MODEL_API_KEY }}
+          sonar_token: ${{ secrets.SONAR_TOKEN }}
+          sonar_org: ${{ vars.SONAR_ORGANIZATION }}
+          sonar_project: ${{ vars.SONAR_PROJECT_KEY }}
+
+      - name: Download State
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: night-state
+
+      - name: Run Night Shift Segment 3
+        id: run_night
+        env:
+          INPUT_NIGHT_ID: ${{ inputs.night_id }}
+          CREW_SCOUT_FILES: ${{ inputs.files }}
+          CREW_MAX_QUEUE: ${{ inputs.max_queue || '5' }}
+          CREW_COST_CAP_USD: ${{ inputs.cost_cap_usd || '3' }}
+          CREW_STOP_AFTER_MINUTES: ${{ inputs.segment_minutes || '320' }}
+          CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
+          GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          git config user.name "test-gap-crew-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          night_id="${INPUT_NIGHT_ID}"
+          if [ -z "$night_id" ]; then
+            existing=$(ls -1 runs 2>/dev/null | head -n 1 || ls -1 crew/runs 2>/dev/null | head -n 1 || true)
+            if [ -n "$existing" ]; then
+              night_id="$existing"
+            else
+              night_id=$(date +%Y-%m-%d)
+            fi
+          fi
+          echo "NIGHT_ID=$night_id" >> "$GITHUB_ENV"
+          export CREW_NIGHT_ID="$night_id"
+          export NIGHT_ID="$night_id"
+          node crew/dist/src/night.js
+
+      - name: Upload State
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-state
+          path: |
+            runs
+            reports
+            crew/runs
+            crew/reports
+          overwrite: true
+
+      - name: Save Night Logs and Summary
+        if: ${{ always() && (inputs.segments || '1') == '3' }}
+        env:
+          GH_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+          INPUT_NIGHT_ID: ${{ inputs.night_id }}
+        run: |
+          night_id="${NIGHT_ID}"
+          if [ -z "$night_id" ]; then
+            existing=$(ls -1 runs 2>/dev/null | head -n 1 || ls -1 crew/runs 2>/dev/null | head -n 1 || true)
+            if [ -n "$existing" ]; then
+              night_id="$existing"
+            else
+              night_id="${INPUT_NIGHT_ID:-$(date +%Y-%m-%d)}"
+            fi
+          fi
+
+          git config user.name "test-gap-crew-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          mkdir -p "night-logs/${night_id}"
+          if [ -d "runs/${night_id}" ]; then
+            cp -r "runs/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+          if [ -d "crew/runs/${night_id}" ]; then
+            cp -r "crew/runs/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+          if [ -d "reports/${night_id}" ]; then
+            cp -r "reports/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+          if [ -d "crew/reports/${night_id}" ]; then
+            cp -r "crew/reports/${night_id}/"* "night-logs/${night_id}/" 2>/dev/null || true
+          fi
+
+          report_json="night-logs/${night_id}/report.json"
+          headline=""
+          if [ -f "$report_json" ]; then
+            headline=$(jq -r '.headline.text // ""' "$report_json" 2>/dev/null || true)
+          fi
+
+          branch="night-logs/${night_id}-${GITHUB_RUN_NUMBER}"
+
+          git reset -q HEAD -- . 2>/dev/null || true
+          git checkout -q -- . 2>/dev/null || true
+          git clean -q -fd -e night-logs 2>/dev/null || true
+
+          git checkout -b "$branch"
+          git add "night-logs/${night_id}"
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Night logs for ${night_id} (run ${GITHUB_RUN_NUMBER})"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
+          fi
+
+          {
+            echo "## Night Shift Morning Report: \`${night_id}\`"
+            if [ -n "$headline" ]; then
+              echo "### ${headline}"
+            fi
+            echo "- **Log Branch:** \`${branch}\`"
+            echo "- **Log Directory:** \`night-logs/${night_id}/\`"
+            if [ -f "night-logs/${night_id}/report.html" ]; then
+              echo "- **Report HTML:** \`night-logs/${night_id}/report.html\`"
+            fi
+            if [ -f "night-logs/${night_id}/report.json" ]; then
+              echo "- **Report JSON:** \`night-logs/${night_id}/report.json\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  segment-4:
+    needs: segment-3
+    if: ${{ !cancelled() && fromJson(inputs.segments || '1') >= 4 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-night
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY || secrets.MODEL_API_KEY }}
+          sonar_token: ${{ secrets.SONAR_TOKEN }}
+          sonar_org: ${{ vars.SONAR_ORGANIZATION }}
+          sonar_project: ${{ vars.SONAR_PROJECT_KEY }}
+
+      - name: Download State
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: night-state
+
+      - name: Run Night Shift Segment 4
+        id: run_night
+        env:
+          INPUT_NIGHT_ID: ${{ inputs.night_id }}
+          CREW_SCOUT_FILES: ${{ inputs.files }}
+          CREW_MAX_QUEUE: ${{ inputs.max_queue || '5' }}
+          CREW_COST_CAP_USD: ${{ inputs.cost_cap_usd || '3' }}
+          CREW_STOP_AFTER_MINUTES: ${{ inputs.segment_minutes || '320' }}
+          CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
+          GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          git config user.name "test-gap-crew-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          night_id="${INPUT_NIGHT_ID}"
+          if [ -z "$night_id" ]; then
+            existing=$(ls -1 runs 2>/dev/null | head -n 1 || ls -1 crew/runs 2>/dev/null | head -n 1 || true)
+            if [ -n "$existing" ]; then
+              night_id="$existing"
+            else
+              night_id=$(date +%Y-%m-%d)
+            fi
+          fi
+          echo "NIGHT_ID=$night_id" >> "$GITHUB_ENV"
+          export CREW_NIGHT_ID="$night_id"
+          export NIGHT_ID="$night_id"
+          node crew/dist/src/night.js
+
+      - name: Upload State
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-state
+          path: |
+            runs
+            reports
+            crew/runs
+            crew/reports
+          overwrite: true
+
+      - name: Save Night Logs and Summary
+        if: ${{ always() && (inputs.segments || '1') == '4' }}
+        env:
+          GH_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+          INPUT_NIGHT_ID: ${{ inputs.night_id }}
+        run: |
+          night_id="${NIGHT_ID}"
+          if [ -z "$night_id" ]; then
+            existing=$(ls -1 runs 2>/dev/null | head -n 1 || ls -1 crew/runs 2>/dev/null | head -n 1 || true)
+            if [ -n "$existing" ]; then
+              night_id="$existing"
+            else
+              night_id="${INPUT_NIGHT_ID:-$(date +%Y-%m-%d)}"
+            fi
           fi
 
           git config user.name "test-gap-crew-bot"

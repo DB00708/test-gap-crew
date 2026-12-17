@@ -17,6 +17,7 @@ describe("config", () => {
     assert.strictEqual(config.sonarToken, undefined);
     assert.strictEqual(config.sonarProjectKey, undefined);
     assert.strictEqual(config.githubToken, undefined);
+    assert.strictEqual(config.crewStopAfterMinutes, undefined);
   });
 
   it("loads valid custom env variables", () => {
@@ -33,6 +34,7 @@ describe("config", () => {
       CREW_COST_CAP_USD: "50.5",
       CREW_TEST_GLOB: "tests/**/*.ts",
       CREW_SCHEDULE: "0 0 * * *",
+      CREW_STOP_AFTER_MINUTES: "320",
     };
     const config = loadCrewConfig(env);
     assert.strictEqual(config.tirionSettingsPath, "./custom/settings.toml");
@@ -47,6 +49,7 @@ describe("config", () => {
     assert.strictEqual(config.crewCostCapUsd, 50.5);
     assert.strictEqual(config.crewTestGlob, "tests/**/*.ts");
     assert.strictEqual(config.crewSchedule, "0 0 * * *");
+    assert.strictEqual(config.crewStopAfterMinutes, 320);
   });
 
   it("fails with clear error on invalid TIRION_TIMEOUT_S", () => {
@@ -74,6 +77,23 @@ describe("config", () => {
       () => loadCrewConfig({ CREW_MAX_QUEUE: "-5" }),
       (err: Error) => {
         assert.ok(err.message.includes("CREW_MAX_QUEUE must be a positive integer"));
+        return true;
+      }
+    );
+  });
+
+  it("fails with clear error on invalid CREW_STOP_AFTER_MINUTES", () => {
+    assert.throws(
+      () => loadCrewConfig({ CREW_STOP_AFTER_MINUTES: "invalid" }),
+      (err: Error) => {
+        assert.ok(err.message.includes("CREW_STOP_AFTER_MINUTES must be a positive integer"));
+        return true;
+      }
+    );
+    assert.throws(
+      () => loadCrewConfig({ CREW_STOP_AFTER_MINUTES: "-10" }),
+      (err: Error) => {
+        assert.ok(err.message.includes("CREW_STOP_AFTER_MINUTES must be a positive integer"));
         return true;
       }
     );

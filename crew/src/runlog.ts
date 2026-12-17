@@ -20,7 +20,8 @@ export type EventType =
   | "skipped"
   | "resumed"
   | "night_started"
-  | "night_ended";
+  | "night_ended"
+  | "segment_ended";
 
 export type StepState =
   | "queued"

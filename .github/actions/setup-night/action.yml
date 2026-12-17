@@ -1,0 +1,84 @@
+name: "Setup Night Shift Environment"
+description: "Installs Node, Tirion, SonarQube vortex, and crew dependencies"
+
+inputs:
+  gemini_api_key:
+    description: "Gemini API key"
+    required: false
+  sonar_token:
+    description: "Sonar token"
+    required: false
+  sonar_org:
+    description: "Sonar organization"
+    required: false
+  sonar_project:
+    description: "Sonar project key"
+    required: false
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22.18"
+
+    # Tirion's installer asks GitHub's API without a token, and a busy runner network can hit the
+    # anonymous rate limit (HTTP 403). Keep the installed binary in the Actions cache and retry the install.
+    - name: Restore Tirion from cache
+      id: tirion-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.tirion-bin
+        key: tirion-0.4.0-${{ runner.os }}-${{ runner.arch }}
+
+    - name: Install Tirion
+      if: steps.tirion-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        export TIRION_INSTALL_DIR="$HOME/.tirion-bin"
+        for attempt in 1 2 3 4; do
+          if curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --version 0.4.0; then
+            exit 0
+          fi
+          echo "Tirion install failed (attempt $attempt); waiting before the next try"
+          sleep $((attempt * 60))
+        done
+        exit 1
+
+    - name: Put Tirion on the PATH
+      shell: bash
+      run: |
+        echo "$HOME/.tirion-bin" >> "$GITHUB_PATH"
+        "$HOME/.tirion-bin/tirion" --version
+
+    - name: Store the model key
+      shell: bash
+      env:
+        MODEL_API_KEY: ${{ inputs.gemini_api_key }}
+      run: |
+        test -n "$MODEL_API_KEY" || { echo "::error::Add the GEMINI_API_KEY repository secret"; exit 1; }
+        tirion config init --user || true
+        printf '%s' "$MODEL_API_KEY" | tirion auth set google
+        tirion auth status
+
+    - name: Connect Tirion to SonarQube (Vortex)
+      if: ${{ inputs.sonar_org != '' && inputs.sonar_project != '' }}
+      continue-on-error: true
+      shell: bash
+      env:
+        SONAR_TOKEN: ${{ inputs.sonar_token }}
+        SONAR_ORGANIZATION: ${{ inputs.sonar_org }}
+        SONAR_PROJECT_KEY: ${{ inputs.sonar_project }}
+      run: |
+        printf '%s' "$SONAR_TOKEN" | tirion vortex setup --cloud eu --organization "$SONAR_ORGANIZATION" --project "$SONAR_PROJECT_KEY"
+        tirion vortex status --json || true
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        npm ci
+        npm ci --prefix crew
+
+    - name: Build crew
+      shell: bash
+      run: npm run build --prefix crew

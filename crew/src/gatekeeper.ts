@@ -350,8 +350,134 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
       await runGit(["commit", "-m", `Add accepted tests for ${file}`]);
       await runGit(["push", "-u", "origin", branch], pushEnv);
       await runGit(["checkout", "main"]);
+
+      // Find or create PR
+      let pr = await githubClient.findOpenPullRequest(branch);
+      if (!pr) {
+        pr = await githubClient.createPullRequest(
+          branch,
+          `[Night Shift] Accepted tests for ${file}`,
+          `Automated PR containing accepted tests for \`${file}\` generated during night \`${options.nightId}\`.`
+        );
+      }
+
+      options.runLog.append({
+        agent: "gatekeeper",
+        event: "pr_updated",
+        detail: { file, branch, prNumber: pr.number, keys },
+      });
+
+      for (const key of keys) {
+        const curr = options.store.get(key) || { key, mutantId: key, state: "in_pr", updatedAt: new Date().toISOString() };
+        options.store.set(key, {
+          ...curr,
+          key,
+          mutantId: curr.mutantId || key,
+          state: "in_pr",
+          updatedAt: new Date().toISOString(),
+        });
+      }
+
+      // Wait loop for PR checks
+      const startTime = Date.now();
+      let finalResult: "merged" | "blocked" | "waiting" = "waiting";
+      let finalChecks: { ci: "pass" | "fail" | "pending"; sonarGate: "OK" | "ERROR" | "pending" } = {
+        ci: "pending",
+        sonarGate: "pending",
+      };
+
+      while (true) {
+        const status = await githubClient.getCheckStatus(pr.headSha);
+        finalChecks = { ci: status.ci, sonarGate: status.sonarGate };
+
+        if (status.completed && status.success) {
+          const merged = await githubClient.mergePullRequest(pr.number);
+          if (merged) {
+            finalResult = "merged";
+            for (const key of keys) {
+              const curr = options.store.get(key) || { key, mutantId: key, state: "merged", updatedAt: new Date().toISOString() };
+              options.store.set(key, {
+                ...curr,
+                key,
+                mutantId: curr.mutantId || key,
+                state: "merged",
+                updatedAt: new Date().toISOString(),
+              });
+              options.runLog.append({
+                agent: "gatekeeper",
+                event: "merged",
+                key,
+                state: "merged",
+                detail: { prNumber: pr.number, branch },
+              });
+            }
+            break;
+          }
+        }
+
+        if (status.ci === "fail" || status.sonarGate === "ERROR") {
+          finalResult = "blocked";
+          for (const key of keys) {
+            const curr = options.store.get(key) || { key, mutantId: key, state: "pr_blocked", updatedAt: new Date().toISOString() };
+            options.store.set(key, {
+              ...curr,
+              key,
+              mutantId: curr.mutantId || key,
+              state: "pr_blocked",
+              updatedAt: new Date().toISOString(),
+            });
+            options.runLog.append({
+              agent: "gatekeeper",
+              event: "blocked",
+              key,
+              state: "pr_blocked",
+              detail: { prNumber: pr.number, branch, reason: "checks_failed" },
+            });
+          }
+          break;
+        }
+
+        const elapsed = Date.now() - startTime;
+        if (elapsed >= maxWaitMs || pollIntervalMs === 0) {
+          finalResult = "blocked";
+          for (const key of keys) {
+            const curr = options.store.get(key) || { key, mutantId: key, state: "pr_blocked", updatedAt: new Date().toISOString() };
+            options.store.set(key, {
+              ...curr,
+              key,
+              mutantId: curr.mutantId || key,
+              state: "pr_blocked",
+              updatedAt: new Date().toISOString(),
+            });
+            options.runLog.append({
+              agent: "gatekeeper",
+              event: "blocked",
+              key,
+              state: "pr_blocked",
+              detail: { prNumber: pr.number, branch, reason: "wait_timeout" },
+            });
+          }
+          break;
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, Math.min(pollIntervalMs, 100)));
+      }
+
+      prRecords.push({
+        schemaVersion: 1,
+        file,
+        branch,
+        prNumber: pr.number,
+        keys,
+        checks: finalChecks,
+        result: finalResult,
+      });
     } catch (err: any) {
       await runGit(["checkout", "main"]).catch(() => {});
+      const message = redactToken(
+        String(err?.message || err).slice(0, 500),
+        options.config.githubToken
+      );
       for (const key of keys) {
         const curr = options.store.get(key) || { key, mutantId: key, state: "pr_blocked", updatedAt: new Date().toISOString() };
         options.store.set(key, {
@@ -364,7 +490,7 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
           event: "blocked",
           key,
           state: "pr_blocked",
-          detail: { branch, reason: "git_error", message: String(err?.message || err).slice(0, 500) },
+          detail: { branch, reason: "gatekeeper_error", message },
         });
       }
       prRecords.push({
@@ -378,128 +504,6 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
       });
       continue;
     }
-
-    // Find or create PR
-    let pr = await githubClient.findOpenPullRequest(branch);
-    if (!pr) {
-      pr = await githubClient.createPullRequest(
-        branch,
-        `[Night Shift] Accepted tests for ${file}`,
-        `Automated PR containing accepted tests for \`${file}\` generated during night \`${options.nightId}\`.`
-      );
-    }
-
-    options.runLog.append({
-      agent: "gatekeeper",
-      event: "pr_updated",
-      detail: { file, branch, prNumber: pr.number, keys },
-    });
-
-    for (const key of keys) {
-      const curr = options.store.get(key) || { key, mutantId: key, state: "in_pr", updatedAt: new Date().toISOString() };
-      options.store.set(key, {
-        ...curr,
-        key,
-        mutantId: curr.mutantId || key,
-        state: "in_pr",
-        updatedAt: new Date().toISOString(),
-      });
-    }
-
-    // Wait loop for PR checks
-    const startTime = Date.now();
-    let finalResult: "merged" | "blocked" | "waiting" = "waiting";
-    let finalChecks: { ci: "pass" | "fail" | "pending"; sonarGate: "OK" | "ERROR" | "pending" } = {
-      ci: "pending",
-      sonarGate: "pending",
-    };
-
-    while (true) {
-      const status = await githubClient.getCheckStatus(pr.headSha);
-      finalChecks = { ci: status.ci, sonarGate: status.sonarGate };
-
-      if (status.completed && status.success) {
-        const merged = await githubClient.mergePullRequest(pr.number);
-        if (merged) {
-          finalResult = "merged";
-          for (const key of keys) {
-            const curr = options.store.get(key) || { key, mutantId: key, state: "merged", updatedAt: new Date().toISOString() };
-            options.store.set(key, {
-              ...curr,
-              key,
-              mutantId: curr.mutantId || key,
-              state: "merged",
-              updatedAt: new Date().toISOString(),
-            });
-            options.runLog.append({
-              agent: "gatekeeper",
-              event: "merged",
-              key,
-              state: "merged",
-              detail: { prNumber: pr.number, branch },
-            });
-          }
-          break;
-        }
-      }
-
-      if (status.ci === "fail" || status.sonarGate === "ERROR") {
-        finalResult = "blocked";
-        for (const key of keys) {
-          const curr = options.store.get(key) || { key, mutantId: key, state: "pr_blocked", updatedAt: new Date().toISOString() };
-          options.store.set(key, {
-            ...curr,
-            key,
-            mutantId: curr.mutantId || key,
-            state: "pr_blocked",
-            updatedAt: new Date().toISOString(),
-          });
-          options.runLog.append({
-            agent: "gatekeeper",
-            event: "blocked",
-            key,
-            state: "pr_blocked",
-            detail: { prNumber: pr.number, branch, reason: "checks_failed" },
-          });
-        }
-        break;
-      }
-
-      const elapsed = Date.now() - startTime;
-      if (elapsed >= maxWaitMs || pollIntervalMs === 0) {
-        finalResult = "blocked";
-        for (const key of keys) {
-          const curr = options.store.get(key) || { key, mutantId: key, state: "pr_blocked", updatedAt: new Date().toISOString() };
-          options.store.set(key, {
-            ...curr,
-            key,
-            mutantId: curr.mutantId || key,
-            state: "pr_blocked",
-            updatedAt: new Date().toISOString(),
-          });
-          options.runLog.append({
-            agent: "gatekeeper",
-            event: "blocked",
-            key,
-            state: "pr_blocked",
-            detail: { prNumber: pr.number, branch, reason: "wait_timeout" },
-          });
-        }
-        break;
-      }
-
-      await new Promise((resolve) => setTimeout(resolve, Math.min(pollIntervalMs, 100)));
-    }
-
-    prRecords.push({
-      schemaVersion: 1,
-      file,
-      branch,
-      prNumber: pr.number,
-      keys,
-      checks: finalChecks,
-      result: finalResult,
-    });
   }
 
   // Handle possible_bug records
