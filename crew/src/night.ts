@@ -70,8 +70,12 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
   const storePath = path.join(nightDir, "store.json");
   const store = options.store || new CheckpointStore(storePath);
   const runLog = options.runLog || new RunLog({ runsDir, nightId });
+  const journalPath = path.join(nightDir, "omega-journal.json");
+  if (!fs.existsSync(journalPath)) {
+    fs.writeFileSync(journalPath, "[]", "utf-8");
+  }
   const journalStore =
-    options.journalStore || new FileOmegaDurableTaskJournalStore(path.join(nightDir, "omega-journal.json"));
+    options.journalStore || new FileOmegaDurableTaskJournalStore(journalPath);
 
   const existingRecords = runLog.readRecords();
   const isResume = existingRecords.length > 0;
@@ -107,6 +111,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     taskId: `night-${nightId}`,
     epochId: "epoch-scout",
     journal: journalStore,
+    takeOverStepIds: ["scout"],
     steps: [
       {
         stepId: "scout",
@@ -134,7 +139,8 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     });
     return;
   }
-  const items = (scoutStep.result ?? []) as unknown as QueueItem[];
+  const rawScout = scoutStep.result as any;
+  const items = ((rawScout?.result ?? rawScout) ?? []) as unknown as QueueItem[];
 
   const effectiveWriterOptions: WriterOptions = {
     cwd,
@@ -208,6 +214,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
           taskId: `night-${nightId}`,
           epochId: `${item.key}-writer-${tryNum}`,
           journal: journalStore,
+          takeOverStepIds: [`writer-try-${tryNum}`],
           steps: [
             {
               stepId: `writer-try-${tryNum}`,
@@ -296,7 +303,11 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
             error: writerStep?.error || "Writer step failed",
           };
         } else {
-          writerResult = writerStep.result;
+          const rawResult = writerStep.result as any;
+          writerResult =
+            rawResult && typeof rawResult === "object" && "status" in rawResult
+              ? rawResult
+              : rawResult?.result ?? rawResult;
         }
 
         if (writerResult.status === "config_error") {
@@ -319,6 +330,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
 
       if (writerResult.status === "proposed") {
         store.set(item.key, {
+          ...store.get(item.key),
           key: item.key,
           mutantId: item.mutantId,
           state: "verifying",
@@ -330,6 +342,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
           taskId: `night-${nightId}`,
           epochId: `${item.key}-verify-${tryNum}`,
           journal: journalStore,
+          takeOverStepIds: [`verify-try-${tryNum}`],
           steps: [
             {
               stepId: `verify-try-${tryNum}`,
@@ -368,7 +381,11 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
           break;
         }
 
-        const verdict = verifyStep.result as unknown as Verdict;
+        const rawVerdict = verifyStep.result as any;
+        const verdict: Verdict =
+          rawVerdict && typeof rawVerdict === "object" && rawVerdict.schemaVersion === 1
+            ? rawVerdict
+            : (rawVerdict?.result as Verdict);
 
         if (verdict.result === "accepted") {
           runLog.append({

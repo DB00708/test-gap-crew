@@ -165,7 +165,7 @@ export async function verifyTest(
   }
 
   // Check for snapshot-only assertion
-  const hasSnapshot = /toMatchSnapshot|toThrowErrorMatchingSnapshot/.test(
+  const hasSnapshot = /toMatchSnapshot|toThrowErrorMatchingSnapshot|toMatchInlineSnapshot/.test(
     testContent
   );
   const hasExpect = /\bexpect\b|\bassert\b/.test(testContent);
@@ -183,7 +183,13 @@ export async function verifyTest(
     };
   }
 
-  if (hasSnapshot && !/expect\s*\(.*?\)\s*\.\s*(to|be|have|not)/.test(testContent)) {
+  const hasNonSnapshotAssertion =
+    /\bassert\b/.test(testContent) ||
+    /expect\s*\([^)]*\)\s*\.(?!toMatchSnapshot\b|toThrowErrorMatchingSnapshot\b|toMatchInlineSnapshot\b)/.test(
+      testContent
+    );
+
+  if (hasSnapshot && !hasNonSnapshotAssertion) {
     await rollbackChanges(cwd, options.gitRunner);
     return {
       schemaVersion: 1,

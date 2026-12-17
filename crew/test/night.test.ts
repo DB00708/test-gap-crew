@@ -192,7 +192,7 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
 
     const store = new CheckpointStore(path.join(nightDir, "store.json"));
     const runLog = new RunLog({ runsDir, nightId });
-    const journalStore = new (await import("@future-agi/omega-core")).FileOmegaDurableTaskJournalStore(nightDir);
+    const journalStore = new (await import("@future-agi/omega-core")).FileOmegaDurableTaskJournalStore(path.join(nightDir, "omega-journal.json"));
 
     let writerCalls = 0;
 
@@ -274,7 +274,12 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     const journalPath = path.join(nightDir, "omega-journal.json");
     assert.ok(fs.existsSync(journalPath), "Omega journal file must exist on disk");
     const journalContent = fs.readFileSync(journalPath, "utf-8");
-    const journalRecords = JSON.parse(journalContent);
+    const journalRecords = journalContent.trim().startsWith("[")
+      ? JSON.parse(journalContent)
+      : journalContent
+          .trim()
+          .split("\n")
+          .map((l) => JSON.parse(l));
     assert.ok(journalRecords.length > 0, "Journal records must be written to disk");
 
     // Second run with same nightId & real FileOmegaDurableTaskJournalStore
