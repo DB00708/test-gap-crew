@@ -166,6 +166,8 @@
     "check-types": "node node_modules/typescript/bin/tsc --noEmit true",
     "check-dist-types": "npm run build && node tests/dist-types/check.mjs",
     "test": "jest tests --coverage",
+    "build:crew": "npm --prefix crew run build",
+    "test:crew": "npm --prefix crew test",
     "benchmark": "node node_modules/typescript/bin/tsc --outDir bench --skipLibCheck --esModuleInterop ./tests/benchmark.ts && node ./bench/tests/benchmark.js; code=$?; rm -rf ./bench; exit $code",
     "build": "rm -rf ./dist/* && rollup --config",
     "release": "npm run build && cp *.json dist && cp *.md dist && npm publish ./dist",
