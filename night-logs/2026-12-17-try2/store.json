@@ -1,0 +1,56 @@
+{
+  "ffe77f19fdcb:d87c7e38ff62:140bedbf9c3f": {
+    "key": "ffe77f19fdcb:d87c7e38ff62:140bedbf9c3f",
+    "mutantId": "ffe77f19fdcb",
+    "file": "src/colorModels/hex.ts",
+    "testFile": "tests/crew/hex.test.ts",
+    "line": 5,
+    "state": "accepted",
+    "try": 1,
+    "updatedAt": "2026-12-17T11:23:17.711Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.07508,
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "ffe77f19fdcb:d87c7e38ff62:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "3eef4ba7004b:d87c7e38ff62:140bedbf9c3f": {
+    "key": "3eef4ba7004b:d87c7e38ff62:140bedbf9c3f",
+    "mutantId": "3eef4ba7004b",
+    "file": "src/colorModels/hex.ts",
+    "testFile": "tests/crew/hex.test.ts",
+    "line": 66,
+    "state": "accepted",
+    "try": 1,
+    "updatedAt": "2026-12-17T11:26:46.283Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.144517,
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "3eef4ba7004b:d87c7e38ff62:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  }
+}
