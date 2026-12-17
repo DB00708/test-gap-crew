@@ -4,7 +4,7 @@
   "description": "Test-Gap Crew worker package",
   "type": "module",
   "scripts": {
-    "build": "node ../node_modules/typescript-5/bin/tsc",
+    "build": "tsc",
     "test": "mkdir -p coverage && node --test --experimental-test-coverage --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=coverage/lcov.info dist/test/*.test.js",
     "night": "tsc && node dist/src/night.js",
     "spike": "node dist/src/spike.js"
