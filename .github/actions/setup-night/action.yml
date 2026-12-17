@@ -61,7 +61,7 @@ runs:
         printf '%s' "$MODEL_API_KEY" | tirion auth set google
         tirion auth status
 
-    - name: Connect Tirion to SonarQube (Vortex)
+    - name: Connect Tirion to SonarQube (MCP Server)
       if: ${{ inputs.sonar_org != '' && inputs.sonar_project != '' }}
       continue-on-error: true
       shell: bash
@@ -70,8 +70,12 @@ runs:
         SONAR_ORGANIZATION: ${{ inputs.sonar_org }}
         SONAR_PROJECT_KEY: ${{ inputs.sonar_project }}
       run: |
-        printf '%s' "$SONAR_TOKEN" | tirion vortex setup --cloud eu --organization "$SONAR_ORGANIZATION" --project "$SONAR_PROJECT_KEY"
-        tirion vortex status --json || true
+        # Vortex needs a paid Sonar plan, so Tirion uses Sonar's hosted SonarQube MCP Server (free).
+        # The token goes into Tirion's protected credential store, not into the agent's environment.
+        tirion mcp add sonarqube --user --transport http --url https://api.sonarcloud.io/mcp \
+          --bearer-token-env-var SONAR_TOKEN --http-header "SONARQUBE_ORG=$SONAR_ORGANIZATION"
+        printf 'Bearer %s' "$SONAR_TOKEN" | tirion mcp secret set sonarqube --header Authorization
+        tirion mcp test sonarqube
 
     - name: Install dependencies
       shell: bash
