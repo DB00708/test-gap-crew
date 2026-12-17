@@ -639,4 +639,266 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     assert.strictEqual(checkoutCall.args[2], "night/night-accepted-file-test/src-file1-ts");
     assert.ok(!checkoutCall.args[2].includes("unknown"));
   });
+
+  it("with CREW_STOP_AFTER_MINUTES and a fake clock, segment 1 stops after 2 of 5 keys and exits 0; segment 2 finishes other 3 keys; Scout ran once; no key written twice", async () => {
+    const nightId = "night-segment-test";
+    const config = loadCrewConfig({ CREW_STOP_AFTER_MINUTES: "10" });
+
+    const runsDir = path.join(tmpDir, "runs");
+    const nightDir = path.join(runsDir, nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const store = new CheckpointStore(path.join(nightDir, "store.json"));
+    const runLog = new RunLog({ runsDir, nightId });
+    const journalStore = new (await import("@future-agi/omega-core")).FileOmegaDurableTaskJournalStore(path.join(nightDir, "omega-journal.json"));
+
+    for (let i = 1; i <= 5; i++) {
+      fs.writeFileSync(path.join(tmpDir, `src/file${i}.ts`), `export const x${i} = ${i};`);
+    }
+
+    const reportPath = path.join(tmpDir, "reports/mutation/mutation.json");
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+
+    const filesObj: Record<string, any> = {};
+    for (let i = 1; i <= 5; i++) {
+      filesObj[`src/file${i}.ts`] = {
+        mutants: [
+          {
+            id: `${i}`,
+            mutatorName: "EqualityOperator",
+            replacement: "===",
+            location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+            status: "Survived",
+          },
+        ],
+      };
+    }
+
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify({ schemaVersion: "1", files: filesObj }),
+      "utf-8"
+    );
+
+    let scoutCalls = 0;
+    const scoutOptions = {
+      mutationReportPath: reportPath,
+      strykerRunner: async () => { scoutCalls++; },
+    };
+
+    let currentTime = 1000;
+    const now = () => currentTime;
+
+    const writtenKeys: string[] = [];
+    const writerOptions = {
+      runner: {
+        run: async (options: any) => {
+          const prompt = options.profile?.args?.[1] || "";
+          for (let i = 1; i <= 5; i++) {
+            if (prompt.includes(`src/file${i}.ts`)) {
+              writtenKeys.push(`file${i}`);
+              fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
+              fs.writeFileSync(
+                path.join(tmpDir, `tests/crew/file${i}.test.ts`),
+                "test('1', () => expect(1).toBe(1));",
+                "utf-8"
+              );
+            }
+          }
+          if (writtenKeys.length === 2) {
+            currentTime += 15 * 60 * 1000;
+          }
+          return {
+            exitCode: 0,
+            stdout: JSON.stringify({
+              outcome: { status: "completed" },
+              exit_code: 0,
+              session_id: "ses_segmented",
+              usage: { turn: { estimated_usd_micros: 50000 } },
+            }),
+            stderr: "",
+            timedOut: false,
+            status: "completed",
+          };
+        },
+      } as any,
+    };
+
+    const verifierOptions = {
+      gitRunner: async () => "M tests/crew/file1.test.ts",
+      jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
+      strykerRunner: async () => ({ status: "Killed" }),
+      coverageMeasurer: async () => 100,
+    };
+
+    const fakeGithub = {
+      findOpenPullRequest: async () => null,
+      createPullRequest: async () => ({ number: 100, headSha: "sha100", state: "open" }),
+      getCheckStatus: async () => ({ completed: true, success: true, ci: "pass" as const, sonarGate: "OK" as const }),
+      mergePullRequest: async () => true,
+    };
+
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      journalStore,
+      scoutOptions,
+      writerOptions,
+      verifierOptions,
+      githubClient: fakeGithub,
+      gatekeeperOptions: { gitRunner: async () => "" },
+      now,
+    });
+
+    assert.strictEqual(writtenKeys.length, 2, "Segment 1 should process only 2 keys before deadline");
+
+    const logRecordsSeg1 = runLog.readRecords();
+    const seg1Ended = logRecordsSeg1.find((r) => r.event === "segment_ended");
+    assert.ok(seg1Ended, "Segment 1 should log segment_ended event");
+    assert.strictEqual(seg1Ended.detail?.reason, "deadline");
+
+    const seg1Report = JSON.parse(fs.readFileSync(path.join(tmpDir, "reports", nightId, "report.json"), "utf-8"));
+    assert.strictEqual(seg1Report.headline.isPartial, true, "Segment 1 report must be partial");
+
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      journalStore,
+      scoutOptions,
+      writerOptions,
+      verifierOptions,
+      githubClient: fakeGithub,
+      gatekeeperOptions: { gitRunner: async () => "" },
+      now,
+    });
+
+    assert.strictEqual(writtenKeys.length, 5, "Segment 2 should finish remaining 3 keys (5 total)");
+
+    const uniqueWritten = new Set(writtenKeys);
+    assert.strictEqual(uniqueWritten.size, 5, "No key should be written twice");
+    assert.strictEqual(scoutCalls, 1, "Fake Scout should run only once (replayed from journal)");
+
+    const finalStoreItems = Object.values(store.getAll());
+    assert.strictEqual(finalStoreItems.length, 5);
+    for (const item of finalStoreItems) {
+      assert.strictEqual(item.state, "merged");
+    }
+  });
+
+  it("a Gatekeeper failure gives a pr_blocked record in log.jsonl and in report.json", async () => {
+    const nightId = "night-gk-failure";
+    const config = loadCrewConfig({ GITHUB_TOKEN: "token", GITHUB_REPOSITORY: "owner/repo" });
+
+    const runsDir = path.join(tmpDir, "runs");
+    const nightDir = path.join(runsDir, nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const store = new CheckpointStore(path.join(nightDir, "store.json"));
+    const runLog = new RunLog({ runsDir, nightId });
+
+    const reportPath = path.join(tmpDir, "reports/mutation/mutation.json");
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify({
+        schemaVersion: "1",
+        files: {
+          "src/file1.ts": {
+            mutants: [
+              {
+                id: "1",
+                mutatorName: "EqualityOperator",
+                replacement: "===",
+                location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+                status: "Survived",
+              },
+            ],
+          },
+        },
+      }),
+      "utf-8"
+    );
+
+    const writerOptions = {
+      runner: {
+        run: async () => {
+          fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
+          fs.writeFileSync(
+            path.join(tmpDir, "tests/crew/file1.test.ts"),
+            "test('1', () => expect(1).toBe(1));",
+            "utf-8"
+          );
+          return {
+            exitCode: 0,
+            stdout: JSON.stringify({
+              outcome: { status: "completed" },
+              exit_code: 0,
+              session_id: "ses_gk_fail",
+              usage: { turn: { estimated_usd_micros: 50000 } },
+            }),
+            stderr: "",
+            timedOut: false,
+            status: "completed",
+          };
+        },
+      } as any,
+    };
+
+    const verifierOptions = {
+      gitRunner: async () => "M tests/crew/file1.test.ts",
+      jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
+      strykerRunner: async () => ({ status: "Killed" }),
+      coverageMeasurer: async () => 100,
+    };
+
+    const failingGithub = {
+      findOpenPullRequest: async () => null,
+      createPullRequest: async () => {
+        throw new Error("GitHub API error: rate limit 403 exceeded");
+      },
+      getCheckStatus: async () => ({ completed: true, success: true, ci: "pass" as const, sonarGate: "OK" as const }),
+      mergePullRequest: async () => true,
+    };
+
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
+      writerOptions,
+      verifierOptions,
+      githubClient: failingGithub,
+      gatekeeperOptions: { gitRunner: async () => "" },
+    });
+
+    const records = runLog.readRecords();
+    const prBlockedRecord = records.find(
+      (r) => r.agent === "gatekeeper" && r.event === "blocked" && r.state === "pr_blocked"
+    );
+    assert.ok(prBlockedRecord, "log.jsonl must contain a pr_blocked record for Gatekeeper failure");
+    assert.ok(
+      String(prBlockedRecord.detail?.message || "").includes("GitHub API error"),
+      "pr_blocked record detail message should explain failure"
+    );
+
+    const reportJsonPath = path.join(tmpDir, "reports", nightId, "report.json");
+    assert.ok(fs.existsSync(reportJsonPath), "report.json must exist");
+    const reportData = JSON.parse(fs.readFileSync(reportJsonPath, "utf-8"));
+    assert.ok(
+      reportData.honestFailures.blockedPrs.length > 0,
+      "report.json must show blocked PR in honestFailures"
+    );
+    assert.strictEqual(reportData.honestFailures.blockedPrs[0].file, "src/file1.ts");
+
+    const storeItems = Object.values(store.getAll());
+    assert.strictEqual(storeItems[0]?.state, "pr_blocked");
+  });
 });

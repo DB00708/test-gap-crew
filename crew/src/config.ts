@@ -14,6 +14,7 @@ export interface CrewConfig {
   crewCostCapUsd: number;
   crewTestGlob: string;
   crewSchedule: string;
+  crewStopAfterMinutes?: number;
 }
 
 /**
@@ -89,6 +90,18 @@ export function loadCrewConfig(
     throw new Error("Invalid configuration: CREW_SCHEDULE cannot be empty");
   }
 
+  const rawStopAfter = env.CREW_STOP_AFTER_MINUTES?.trim();
+  let crewStopAfterMinutes: number | undefined;
+  if (rawStopAfter) {
+    const parsed = Number.parseInt(rawStopAfter, 10);
+    if (Number.isNaN(parsed) || parsed <= 0) {
+      throw new Error(
+        `Invalid configuration: CREW_STOP_AFTER_MINUTES must be a positive integer, got "${rawStopAfter}"`
+      );
+    }
+    crewStopAfterMinutes = parsed;
+  }
+
   const sonarToken = env.SONAR_TOKEN?.trim() || undefined;
   const sonarProjectKey = env.SONAR_PROJECT_KEY?.trim() || undefined;
   const githubToken = env.GITHUB_TOKEN?.trim() || undefined;
@@ -108,6 +121,7 @@ export function loadCrewConfig(
     crewCostCapUsd,
     crewTestGlob,
     crewSchedule,
+    crewStopAfterMinutes,
   };
 }
 

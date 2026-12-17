@@ -33,6 +33,7 @@ export interface NightOptions {
   gatekeeperOptions?: Partial<GatekeeperOptions>;
   reporterOptions?: Partial<ReporterOptions>;
   githubClient?: GitHubClient;
+  now?: () => number;
 }
 
 const FINAL_STATES = new Set<StepState>([
@@ -62,6 +63,8 @@ export function getTotalCostUsd(runLog: RunLog): number {
  * Runs one night shift using Omega's durable task API.
  */
 export async function runNight(options: NightOptions = {}): Promise<void> {
+  const getTime = options.now || (() => Date.now());
+  const startTime = getTime();
   const cwd = options.cwd || process.cwd();
   const config = options.config || loadCrewConfig();
   const nightId =
@@ -183,7 +186,16 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
   };
 
   // Loop over queued items
+  let segmentEndedByDeadline = false;
+
   for (const item of items) {
+    if (config.crewStopAfterMinutes) {
+      const elapsedMinutes = (getTime() - startTime) / (1000 * 60);
+      if (elapsedMinutes >= config.crewStopAfterMinutes) {
+        segmentEndedByDeadline = true;
+        break;
+      }
+    }
     const existingByKey = store.get(item.key);
     if (existingByKey && FINAL_STATES.has(existingByKey.state as StepState)) {
       continue;
@@ -545,15 +557,17 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
 
   // Omega durable step 2: Gatekeeper
   let prRecords: PrRecord[] = [];
+  const previousSegmentEnds = runLog.readRecords().filter((r) => r.event === "segment_ended").length;
+  const segmentIndex = previousSegmentEnds + 1;
 
   const gatekeeperEpoch = await runOmegaDurableTaskEpoch({
     taskId: `night-${nightId}`,
-    epochId: "epoch-gatekeeper",
+    epochId: `epoch-gatekeeper-${segmentIndex}`,
     journal: journalStore,
-    takeOverStepIds: ["gatekeeper"],
+    takeOverStepIds: [`gatekeeper-${segmentIndex}`],
     steps: [
       {
-        stepId: "gatekeeper",
+        stepId: `gatekeeper-${segmentIndex}`,
         stepKind: "activity",
         handler: async () => {
           const hasGithubAuth = Boolean(
@@ -590,7 +604,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
   });
 
   const gatekeeperStep = gatekeeperEpoch.steps.find(
-    (s) => s.stepId === "gatekeeper"
+    (s) => s.stepId === `gatekeeper-${segmentIndex}`
   );
   if (gatekeeperStep?.result) {
     const rawGk = gatekeeperStep.result as any;
@@ -600,21 +614,29 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     }
   }
 
-  runLog.append({
-    agent: "runner",
-    event: "night_ended",
-    detail: { nightId },
-  });
+  if (segmentEndedByDeadline) {
+    runLog.append({
+      agent: "runner",
+      event: "segment_ended",
+      detail: { reason: "deadline" },
+    });
+  } else {
+    runLog.append({
+      agent: "runner",
+      event: "night_ended",
+      detail: { nightId },
+    });
+  }
 
   // Omega durable step 3: Reporter
   await runOmegaDurableTaskEpoch({
     taskId: `night-${nightId}`,
-    epochId: "epoch-reporter",
+    epochId: `epoch-reporter-${segmentIndex}`,
     journal: journalStore,
-    takeOverStepIds: ["reporter"],
+    takeOverStepIds: [`reporter-${segmentIndex}`],
     steps: [
       {
-        stepId: "reporter",
+        stepId: `reporter-${segmentIndex}`,
         stepKind: "activity",
         handler: async () => {
           const reportData = await runReporter({
@@ -634,8 +656,10 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
 
 // CLI entrypoint if run directly
 if (process.argv[1] && process.argv[1].endsWith("night.js")) {
-  runNight().catch((err) => {
-    console.error("Night runner failed:", err);
-    process.exit(1);
-  });
+  runNight()
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error("Night runner failed:", err);
+      process.exit(1);
+    });
 }

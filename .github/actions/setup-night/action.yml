@@ -1,0 +1,61 @@
+name: "Setup Night Shift Environment"
+description: "Installs Node, Tirion, SonarQube vortex, and crew dependencies"
+
+inputs:
+  gemini_api_key:
+    description: "Gemini API key"
+    required: false
+  sonar_token:
+    description: "Sonar token"
+    required: false
+  sonar_org:
+    description: "Sonar organization"
+    required: false
+  sonar_project:
+    description: "Sonar project key"
+    required: false
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22.18"
+
+    - name: Install Tirion
+      shell: bash
+      run: |
+        curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --version 0.4.0
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+    - name: Store the model key
+      shell: bash
+      env:
+        MODEL_API_KEY: ${{ inputs.gemini_api_key }}
+      run: |
+        test -n "$MODEL_API_KEY" || { echo "::error::Add the GEMINI_API_KEY repository secret"; exit 1; }
+        tirion config init --user || true
+        printf '%s' "$MODEL_API_KEY" | tirion auth set google
+        tirion auth status
+
+    - name: Connect Tirion to SonarQube (Vortex)
+      if: ${{ inputs.sonar_org != '' && inputs.sonar_project != '' }}
+      continue-on-error: true
+      shell: bash
+      env:
+        SONAR_TOKEN: ${{ inputs.sonar_token }}
+        SONAR_ORGANIZATION: ${{ inputs.sonar_org }}
+        SONAR_PROJECT_KEY: ${{ inputs.sonar_project }}
+      run: |
+        printf '%s' "$SONAR_TOKEN" | tirion vortex setup --cloud eu --organization "$SONAR_ORGANIZATION" --project "$SONAR_PROJECT_KEY"
+        tirion vortex status --json || true
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        npm ci
+        npm ci --prefix crew
+
+    - name: Build crew
+      shell: bash
+      run: npm run build --prefix crew
