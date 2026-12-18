@@ -1,0 +1,17 @@
+{
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "session_id": "sess_e176f116a3deba1e",
+  "usage": {
+    "input_tokens": 262352,
+    "output_tokens": 13695,
+    "reasoning_output_tokens": 11203,
+    "cached_input_tokens": 213715,
+    "estimated_usd_micros": 103847,
+    "priced_provider_calls": 12
+  },
+  "final_text": "Created `docs/demo-script.md` and `docs/submission.md` with demo timing breakdown and submission responses grounded in repository facts, using `TBD (official night)` for unannounced official night metrics.\n\n### Deliverables\n1. **`docs/demo-script.md`**: 2 minute 50 second 5-part demo script specifying on-screen elements, exact file/branch locations, and voice-over lines.\n2. **`docs/submission.md`**: Submission form entries covering project pitch, repo/SonarQube/log links, Tirion and Omega integration details, and clear non-working/omitted aspects."
+}
