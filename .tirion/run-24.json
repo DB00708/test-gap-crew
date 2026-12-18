@@ -1,0 +1,17 @@
+{
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "session_id": "sess_c6289be2928abb97",
+  "usage": {
+    "input_tokens": 439920,
+    "output_tokens": 8430,
+    "reasoning_output_tokens": 6828,
+    "cached_input_tokens": 377351,
+    "estimated_usd_micros": 106828,
+    "priced_provider_calls": 12
+  },
+  "final_text": "I have rewritten the top-level `README.md` to ensure it works directly from a fresh clone, following all formatting and content rules specified in `prompts/09-readme.md`.\n\n### Verification Results\n\nI executed Quick start steps 2–6 on the workspace:\n\n- **Step 2 (`npm ci`)**: PASSED (exit code 0, 899 packages installed/audited)\n- **Step 3 (`npm ci --prefix crew`)**: PASSED (exit code 0, 8 packages installed/audited)\n- **Step 4 (`npm run build:crew`)**: PASSED (exit code 0, TypeScript compiled successfully)\n- **Step 5 (`npm run test:crew`)**: PASSED (exit code 0, 100/100 crew tests passed)\n- **Step 6 (`npm test`)**: PASSED (exit code 0, 238/238 colord tests passed across 12 suites)"
+}
