@@ -58,6 +58,14 @@ jobs:
           sonar_org: ${{ vars.SONAR_ORGANIZATION }}
           sonar_project: ${{ vars.SONAR_PROJECT_KEY }}
 
+      # Stryker's incremental file lets the Scout skip mutants whose code and tests did not change.
+      - name: Restore Stryker incremental results
+        uses: actions/cache/restore@v4
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-incremental-${{ github.run_id }}
+          restore-keys: stryker-incremental-
+
       - name: Run Night Shift Segment 1
         id: run_night
         env:
@@ -82,6 +90,13 @@ jobs:
           export CREW_NIGHT_ID="$night_id"
           export NIGHT_ID="$night_id"
           node crew/dist/src/night.js
+
+      - name: Save Stryker incremental results
+        if: always() && hashFiles('reports/stryker-incremental.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-incremental-${{ github.run_id }}
 
       - name: Upload State
         if: always()
