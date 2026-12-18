@@ -31,6 +31,10 @@ on:
         description: "Minutes per segment"
         required: false
         default: "320"
+      pull_plug_after:
+        description: "Pull-the-plug test: kill -9 the night after this many verdicts, then restart it (0 = off)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -74,6 +78,7 @@ jobs:
           CREW_MAX_QUEUE: ${{ inputs.max_queue || '5' }}
           CREW_COST_CAP_USD: ${{ inputs.cost_cap_usd || '3' }}
           CREW_STOP_AFTER_MINUTES: ${{ inputs.segment_minutes || '320' }}
+          PULL_PLUG_AFTER: ${{ inputs.pull_plug_after || '0' }}
           CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
           GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -89,7 +94,35 @@ jobs:
           echo "NIGHT_ID=$night_id" >> "$GITHUB_ENV"
           export CREW_NIGHT_ID="$night_id"
           export NIGHT_ID="$night_id"
-          node crew/dist/src/night.js
+          if [ "${PULL_PLUG_AFTER:-0}" -gt 0 ]; then
+            # Pull-the-plug test from the PRD: kill the night with no warning, restart it,
+            # and the log must show a resumed record with no key repeated.
+            log="runs/${night_id}/log.jsonl"
+            node crew/dist/src/night.js &
+            pid=$!
+            killed=0
+            while kill -0 "$pid" 2>/dev/null; do
+              verdicts=$(grep -c '"event":"verdict"' "$log" 2>/dev/null || true)
+              if [ "${verdicts:-0}" -ge "$PULL_PLUG_AFTER" ]; then
+                kill -9 "$pid"
+                killed=1
+                echo "Pulled the plug (kill -9) at $(date -u +%Y-%m-%dT%H:%M:%SZ) after ${verdicts} verdicts"
+                echo "- Pulled the plug (kill -9) at $(date -u +%Y-%m-%dT%H:%M:%SZ) after ${verdicts} verdicts" >> "$GITHUB_STEP_SUMMARY"
+                break
+              fi
+              sleep 5
+            done
+            status=0
+            wait "$pid" || status=$?
+            if [ "$killed" = "1" ]; then
+              echo "Restarting the night after the kill"
+              node crew/dist/src/night.js
+            else
+              exit "$status"
+            fi
+          else
+            node crew/dist/src/night.js
+          fi
 
       - name: Save Stryker incremental results
         if: always() && hashFiles('reports/stryker-incremental.json') != ''
