@@ -1,0 +1,746 @@
+{
+  "3eef4ba7004b:d87c7e38ff62:140bedbf9c3f": {
+    "key": "3eef4ba7004b:d87c7e38ff62:140bedbf9c3f",
+    "mutantId": "3eef4ba7004b",
+    "file": "src/colorModels/hex.ts",
+    "testFile": "tests/crew/hex.3eef4ba7004b.test.ts",
+    "line": 66,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T05:58:57.376Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.083932,
+    "acceptedTest": {
+      "path": "tests/crew/hex.3eef4ba7004b.test.ts",
+      "content": "import { parseHex, rgbaToHex } from \"../../src/colorModels/hex\";\n\ndescribe(\"hex color model byte formatting and bounds\", () => {\n  it(\"converts RGBA object to hexadecimal string for boundary byte values\", () => {\n    expect(rgbaToHex({ r: 0, g: 15, b: 16, a: 1 })).toBe(\"#000f10\");\n    expect(rgbaToHex({ r: 255, g: 255, b: 255, a: 1 })).toBe(\"#ffffff\");\n    expect(rgbaToHex({ r: 255, g: 255, b: 255, a: 0 })).toBe(\"#ffffff00\");\n    expect(rgbaToHex({ r: 255, g: 255, b: 255, a: 0.5 })).toBe(\"#ffffff80\");\n    expect(rgbaToHex({ r: 256, g: 256, b: 256, a: 1 })).toBe(\"#ffffff\");\n    expect(parseHex(\"#000f10\")).toEqual({ r: 0, g: 15, b: 16, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "3eef4ba7004b:d87c7e38ff62:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "0c6c9db1510b:f0e45dadafae:e28e00b42653": {
+    "key": "0c6c9db1510b:f0e45dadafae:e28e00b42653",
+    "mutantId": "0c6c9db1510b",
+    "file": "src/colorModels/hsl.ts",
+    "testFile": "tests/crew/hsl.0c6c9db1510b.test.ts",
+    "line": 34,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:01:00.359Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.080578,
+    "acceptedTest": {
+      "path": "tests/crew/hsl.0c6c9db1510b.test.ts",
+      "content": "import { hslaToHsva, hslaToRgba, parseHsla } from \"../../src/colorModels/hsl\";\n\ndescribe(\"hsl color model lightness threshold\", () => {\n  it(\"converts HSLA color object to HSVA correctly at 50% lightness boundary\", () => {\n    expect(hslaToHsva({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ h: 0, s: 100, v: 100, a: 1 });\n    expect(hslaToHsva({ h: 180, s: 50, l: 50, a: 1 })).toEqual({\n      h: 180,\n      s: 66.66666666666666,\n      v: 75,\n      a: 1,\n    });\n    expect(hslaToHsva({ h: 120, s: 50, l: 40, a: 1 })).toEqual({\n      h: 120,\n      s: 66.66666666666666,\n      v: 60,\n      a: 1,\n    });\n    expect(hslaToHsva({ h: 120, s: 50, l: 60, a: 1 })).toEqual({\n      h: 120,\n      s: 50,\n      v: 80,\n      a: 1,\n    });\n    expect(hslaToRgba({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ r: 255, g: 0, b: 0, a: 1 });\n    expect(parseHsla({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ r: 255, g: 0, b: 0, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "0c6c9db1510b:f0e45dadafae:e28e00b42653",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "264281a9ffb3:f0e45dadafae:66231293f8c9": {
+    "key": "264281a9ffb3:f0e45dadafae:66231293f8c9",
+    "mutantId": "264281a9ffb3",
+    "file": "src/colorModels/hsl.ts",
+    "testFile": "tests/crew/hsl.264281a9ffb3.test.ts",
+    "line": 49,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:01:00.360Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.111867,
+    "acceptedTest": {
+      "path": "tests/crew/hsl.264281a9ffb3.test.ts",
+      "content": "import { hsvaToHsla } from \"../../src/colorModels/hsl\";\n\ndescribe(\"hsvaToHsla lightness threshold boundary\", () => {\n  it(\"converts HSVA to HSLA correctly when hh equals 100\", () => {\n    expect(hsvaToHsla({ h: 180, s: 40, v: 62.5, a: 0.8 })).toEqual({\n      h: 180,\n      s: 25,\n      l: 50,\n      a: 0.8,\n    });\n    expect(hsvaToHsla({ h: 0, s: 100, v: 100, a: 1 })).toEqual({\n      h: 0,\n      s: 100,\n      l: 50,\n      a: 1,\n    });\n    expect(hsvaToHsla({ h: 120, s: 40, v: 50, a: 1 })).toEqual({\n      h: 120,\n      s: 25,\n      l: 40,\n      a: 1,\n    });\n    expect(hsvaToHsla({ h: 120, s: 50, v: 80, a: 1 })).toEqual({\n      h: 120,\n      s: 50,\n      l: 60,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "264281a9ffb3:f0e45dadafae:66231293f8c9",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "826a0e02d5d2:fe6568d3751a:140bedbf9c3f": {
+    "key": "826a0e02d5d2:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "826a0e02d5d2",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.826a0e02d5d2.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.578Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.079382,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.826a0e02d5d2.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"hslString commaHslaMatcher leading characters\", () => {\n  it(\"rejects comma-separated HSL strings with leading characters before hsl or hsla\", () => {\n    expect(parseHslaString(\"prefix hsl(0, 100%, 50%)\")).toBeNull();\n    expect(parseHslaString(\"foo hsla(0, 100%, 50%, 1)\")).toBeNull();\n    expect(parseHslaString(\"invalidhsl(0, 100%, 50%)\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "826a0e02d5d2:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "8553849fd581:fe6568d3751a:140bedbf9c3f": {
+    "key": "8553849fd581:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "8553849fd581",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.8553849fd581.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.579Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.042207,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.8553849fd581.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"hslString commaHslaMatcher trailing characters\", () => {\n  it(\"rejects comma-separated HSL strings with trailing characters after the closing parenthesis\", () => {\n    expect(parseHslaString(\"hsl(0, 100%, 50%) trailing\")).toBeNull();\n    expect(parseHslaString(\"hsla(0, 100%, 50%, 1)foo\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "8553849fd581:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "6fae711108ec:fe6568d3751a:140bedbf9c3f": {
+    "key": "6fae711108ec:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "6fae711108ec",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.6fae711108ec.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.579Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.095099,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.6fae711108ec.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString hue exponent mutator test\", () => {\n  it(\"parses comma-separated HSL strings with multi-digit scientific notation exponent in hue\", () => {\n    expect(parseHslaString(\"hsl(1e10, 100%, 50%)\")).not.toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "6fae711108ec:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "f2a032da754e:fe6568d3751a:140bedbf9c3f": {
+    "key": "f2a032da754e:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "f2a032da754e",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.f2a032da754e.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 2,
+    "updatedAt": "2026-12-18T06:03:07.579Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.078091,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.f2a032da754e.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"hslString scientific notation hue parsing\", () => {\n  it(\"parses HSL strings with exponential notation hue containing explicit plus or minus signs\", () => {\n    expect(parseHslaString(\"hsl(1e+2, 50%, 50%)\")).not.toBeNull();\n    expect(parseHslaString(\"hsl(1e-1, 50%, 50%)\")).not.toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "f2a032da754e:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "b37571d656e8:fe6568d3751a:140bedbf9c3f": {
+    "key": "b37571d656e8:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "b37571d656e8",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.b37571d656e8.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.580Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.083176,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.b37571d656e8.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString commaHslaMatcher saturation sign support\", () => {\n  it(\"parses comma-separated HSL strings with explicit positive sign in saturation\", () => {\n    expect(parseHslaString(\"hsl(0, +100%, 50%)\")).toEqual({ r: 255, g: 0, b: 0, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "b37571d656e8:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "d056f473f019:fe6568d3751a:140bedbf9c3f": {
+    "key": "d056f473f019:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "d056f473f019",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.d056f473f019.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.580Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.049056,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.d056f473f019.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString saturation decimal mutator test\", () => {\n  it(\"parses comma-separated HSL strings with multi-digit decimals in saturation\", () => {\n    expect(parseHslaString(\"hsl(0, 50.25%, 50%)\")).not.toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "d056f473f019:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "272a66282c82:fe6568d3751a:140bedbf9c3f": {
+    "key": "272a66282c82:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "272a66282c82",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.272a66282c82.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.580Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.060588,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.272a66282c82.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString saturation decimal parsing\", () => {\n  it(\"parses comma-separated HSL strings with decimal saturation values\", () => {\n    expect(parseHslaString(\"hsl(0, 50.5%, 50%)\")).toEqual({\n      r: 191.8875,\n      g: 63.1125,\n      b: 63.1125,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "272a66282c82:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "d7810ea3cdd8:fe6568d3751a:140bedbf9c3f": {
+    "key": "d7810ea3cdd8:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "d7810ea3cdd8",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.d7810ea3cdd8.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.585Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.059917,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.d7810ea3cdd8.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString comma-separated HSL with leading dot and multiple decimal places in saturation\", () => {\n  it(\"parses comma-separated HSL strings with leading dot decimal saturation values having multiple digits\", () => {\n    expect(parseHslaString(\"hsl(0, .25%, 50%)\")).toEqual({\n      r: 127.81875,\n      g: 127.18125,\n      b: 127.18125,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "d7810ea3cdd8:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "d238d355b619:fe6568d3751a:140bedbf9c3f": {
+    "key": "d238d355b619:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "d238d355b619",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.d238d355b619.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.585Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.050385,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.d238d355b619.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString saturation scientific notation\", () => {\n  it(\"parses comma-separated HSL strings with scientific notation exponent without explicit sign in saturation\", () => {\n    expect(parseHslaString(\"hsl(0, 5e1%, 50%)\")).toEqual({\n      r: 191.25,\n      g: 63.75,\n      b: 63.75,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "d238d355b619:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "4f9408af4bbd:fe6568d3751a:140bedbf9c3f": {
+    "key": "4f9408af4bbd:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "4f9408af4bbd",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.4f9408af4bbd.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.586Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.051658,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.4f9408af4bbd.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString saturation exponent parsing\", () => {\n  it(\"parses comma-separated HSL strings with exponential notation including sign in saturation\", () => {\n    expect(parseHslaString(\"hsl(0, 1e+2%, 50%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "4f9408af4bbd:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "1e69c1dac0de:fe6568d3751a:140bedbf9c3f": {
+    "key": "1e69c1dac0de:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "1e69c1dac0de",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.1e69c1dac0de.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.587Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.056171,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.1e69c1dac0de.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString with scientific notation saturation\", () => {\n  it(\"parses comma-separated HSL strings with multi-digit exponent scientific notation in saturation\", () => {\n    expect(parseHslaString(\"hsl(120, 5e10%, 50%)\")).toEqual({\n      r: 0,\n      g: 255,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "1e69c1dac0de:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "0bfc42755661:fe6568d3751a:140bedbf9c3f": {
+    "key": "0bfc42755661:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "0bfc42755661",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.0bfc42755661.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.587Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.058728,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.0bfc42755661.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString commaHslaMatcher scientific notation saturation\", () => {\n  it(\"parses comma-separated HSL strings with scientific notation in saturation containing digit exponents\", () => {\n    expect(parseHslaString(\"hsl(120, 1e2%, 50%)\")).toEqual({\n      r: 0,\n      g: 255,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "0bfc42755661:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "72fd6f24c45a:fe6568d3751a:140bedbf9c3f": {
+    "key": "72fd6f24c45a:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "72fd6f24c45a",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.72fd6f24c45a.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.587Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.055591,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.72fd6f24c45a.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString commaHslaMatcher saturation validation\", () => {\n  it(\"returns null for HSL strings with non-whitespace characters after saturation percentage\", () => {\n    expect(parseHslaString(\"hsl(0, 50%extra, 50%)\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "72fd6f24c45a:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "eddca2c1e3ef:fe6568d3751a:140bedbf9c3f": {
+    "key": "eddca2c1e3ef:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "eddca2c1e3ef",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.eddca2c1e3ef.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.697Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.065653,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.eddca2c1e3ef.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString commaHslaMatcher lightness sign\", () => {\n  it(\"parses comma-separated HSL strings with explicit positive sign in lightness\", () => {\n    expect(parseHslaString(\"hsl(0, 100%, +50%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "eddca2c1e3ef:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "106c0b57b795:fe6568d3751a:140bedbf9c3f": {
+    "key": "106c0b57b795:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "106c0b57b795",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.106c0b57b795.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.697Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.069345,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.106c0b57b795.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString lightness decimal precision in comma syntax\", () => {\n  it(\"parses comma-separated HSL strings with multiple decimal places in lightness\", () => {\n    expect(parseHslaString(\"hsl(0, 0%, 50.25%)\")).toEqual({\n      r: 128.1375,\n      g: 128.1375,\n      b: 128.1375,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "106c0b57b795:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "2f25f3eadf00:fe6568d3751a:140bedbf9c3f": {
+    "key": "2f25f3eadf00:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "2f25f3eadf00",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.2f25f3eadf00.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.698Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.078401,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.2f25f3eadf00.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString commaHslaMatcher lightness decimal\", () => {\n  it(\"parses comma-separated HSL strings with decimal lightness\", () => {\n    expect(parseHslaString(\"hsl(0, 0%, 50.5%)\")).toEqual({\n      r: 128.775,\n      g: 128.775,\n      b: 128.775,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "2f25f3eadf00:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "1c578a6894c2:fe6568d3751a:140bedbf9c3f": {
+    "key": "1c578a6894c2:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "1c578a6894c2",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.1c578a6894c2.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.698Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.098674,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.1c578a6894c2.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString lightness decimal parsing\", () => {\n  it(\"parses comma-separated HSL strings with leading decimal point in lightness with multiple digits\", () => {\n    expect(parseHslaString(\"hsl(0, 50%, .25%)\")).toEqual({\n      r: 0.95625,\n      g: 0.31875,\n      b: 0.31875,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "1c578a6894c2:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "c836ba626121:fe6568d3751a:140bedbf9c3f": {
+    "key": "c836ba626121:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "c836ba626121",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.c836ba626121.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.698Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.057471,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.c836ba626121.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString lightness exponent parsing\", () => {\n  it(\"parses comma-separated HSL strings with exponential notation without explicit sign in lightness percentage\", () => {\n    expect(parseHslaString(\"hsl(0, 100%, 5e1%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "c836ba626121:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "9df6ae21dbd3:fe6568d3751a:140bedbf9c3f": {
+    "key": "9df6ae21dbd3:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "9df6ae21dbd3",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.9df6ae21dbd3.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.699Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.093273,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.9df6ae21dbd3.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString commaHslaMatcher scientific notation lightness\", () => {\n  it(\"parses comma-separated HSL strings with scientific notation lightness containing explicit sign exponent\", () => {\n    expect(parseHslaString(\"hsl(120, 100%, 5e+1%)\")).toEqual({\n      r: 0,\n      g: 255,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "9df6ae21dbd3:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "e5388d8ccdea:fe6568d3751a:140bedbf9c3f": {
+    "key": "e5388d8ccdea:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "e5388d8ccdea",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.e5388d8ccdea.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.699Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.043835,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.e5388d8ccdea.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString commaHslaMatcher lightness scientific notation\", () => {\n  it(\"parses comma-separated HSL strings with multi-digit scientific notation in lightness\", () => {\n    expect(parseHslaString(\"hsl(0, 0%, 1e02%)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "e5388d8ccdea:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "e89ff50f5f64:fe6568d3751a:140bedbf9c3f": {
+    "key": "e89ff50f5f64:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "e89ff50f5f64",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.e89ff50f5f64.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T06:03:07.699Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.041882,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.e89ff50f5f64.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString commaHslaMatcher scientific notation lightness\", () => {\n  it(\"parses comma-separated HSL strings with scientific notation in lightness containing digit exponents\", () => {\n    expect(parseHslaString(\"hsl(0, 100%, 5e1%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "e89ff50f5f64:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  }
+}

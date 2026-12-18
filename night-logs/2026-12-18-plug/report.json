@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "nightId": "2026-12-18-plug",
+  "generatedAt": "2026-12-18T06:03:07.706Z",
+  "headline": {
+    "text": "Killed 24 of 24 surviving mutants; 0 need you; 0 may be a real bug.",
+    "isPartial": false,
+    "killedCount": 24,
+    "totalCount": 24,
+    "needsYouCount": 0,
+    "possibleBugCount": 0
+  },
+  "fileScores": {
+    "files": [
+      {
+        "file": "src/colorModels/hex.ts",
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      },
+      {
+        "file": "src/colorModels/hsl.ts",
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      },
+      {
+        "file": "src/colorModels/hslString.ts",
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      }
+    ]
+  },
+  "testsAdded": {
+    "tests": [
+      {
+        "key": "3eef4ba7004b:d87c7e38ff62:140bedbf9c3f",
+        "file": "src/colorModels/hex.ts",
+        "testFile": "tests/crew/hex.3eef4ba7004b.test.ts",
+        "line": 66,
+        "description": "Tests mutant 3eef4ba7004b",
+        "prNumber": 25
+      },
+      {
+        "key": "0c6c9db1510b:f0e45dadafae:e28e00b42653",
+        "file": "src/colorModels/hsl.ts",
+        "testFile": "tests/crew/hsl.0c6c9db1510b.test.ts",
+        "line": 34,
+        "description": "Tests mutant 0c6c9db1510b",
+        "prNumber": 26
+      },
+      {
+        "key": "264281a9ffb3:f0e45dadafae:66231293f8c9",
+        "file": "src/colorModels/hsl.ts",
+        "testFile": "tests/crew/hsl.264281a9ffb3.test.ts",
+        "line": 49,
+        "description": "Tests mutant 264281a9ffb3",
+        "prNumber": 26
+      },
+      {
+        "key": "826a0e02d5d2:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.826a0e02d5d2.test.ts",
+        "line": 7,
+        "description": "Tests mutant 826a0e02d5d2",
+        "prNumber": 27
+      },
+      {
+        "key": "8553849fd581:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.8553849fd581.test.ts",
+        "line": 7,
+        "description": "Tests mutant 8553849fd581",
+        "prNumber": 27
+      },
+      {
+        "key": "6fae711108ec:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.6fae711108ec.test.ts",
+        "line": 7,
+        "description": "Tests mutant 6fae711108ec",
+        "prNumber": 27
+      },
+      {
+        "key": "f2a032da754e:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.f2a032da754e.test.ts",
+        "line": 7,
+        "description": "Tests mutant f2a032da754e",
+        "prNumber": 27
+      },
+      {
+        "key": "b37571d656e8:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.b37571d656e8.test.ts",
+        "line": 7,
+        "description": "Tests mutant b37571d656e8",
+        "prNumber": 27
+      },
+      {
+        "key": "d056f473f019:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.d056f473f019.test.ts",
+        "line": 7,
+        "description": "Tests mutant d056f473f019",
+        "prNumber": 27
+      },
+      {
+        "key": "272a66282c82:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.272a66282c82.test.ts",
+        "line": 7,
+        "description": "Tests mutant 272a66282c82",
+        "prNumber": 27
+      },
+      {
+        "key": "d7810ea3cdd8:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.d7810ea3cdd8.test.ts",
+        "line": 7,
+        "description": "Tests mutant d7810ea3cdd8",
+        "prNumber": 27
+      },
+      {
+        "key": "d238d355b619:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.d238d355b619.test.ts",
+        "line": 7,
+        "description": "Tests mutant d238d355b619",
+        "prNumber": 27
+      },
+      {
+        "key": "4f9408af4bbd:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.4f9408af4bbd.test.ts",
+        "line": 7,
+        "description": "Tests mutant 4f9408af4bbd",
+        "prNumber": 27
+      },
+      {
+        "key": "1e69c1dac0de:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.1e69c1dac0de.test.ts",
+        "line": 7,
+        "description": "Tests mutant 1e69c1dac0de",
+        "prNumber": 27
+      },
+      {
+        "key": "0bfc42755661:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.0bfc42755661.test.ts",
+        "line": 7,
+        "description": "Tests mutant 0bfc42755661",
+        "prNumber": 27
+      },
+      {
+        "key": "72fd6f24c45a:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.72fd6f24c45a.test.ts",
+        "line": 7,
+        "description": "Tests mutant 72fd6f24c45a",
+        "prNumber": 27
+      },
+      {
+        "key": "eddca2c1e3ef:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.eddca2c1e3ef.test.ts",
+        "line": 7,
+        "description": "Tests mutant eddca2c1e3ef",
+        "prNumber": 27
+      },
+      {
+        "key": "106c0b57b795:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.106c0b57b795.test.ts",
+        "line": 7,
+        "description": "Tests mutant 106c0b57b795",
+        "prNumber": 27
+      },
+      {
+        "key": "2f25f3eadf00:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.2f25f3eadf00.test.ts",
+        "line": 7,
+        "description": "Tests mutant 2f25f3eadf00",
+        "prNumber": 27
+      },
+      {
+        "key": "1c578a6894c2:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.1c578a6894c2.test.ts",
+        "line": 7,
+        "description": "Tests mutant 1c578a6894c2",
+        "prNumber": 27
+      },
+      {
+        "key": "c836ba626121:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.c836ba626121.test.ts",
+        "line": 7,
+        "description": "Tests mutant c836ba626121",
+        "prNumber": 27
+      },
+      {
+        "key": "9df6ae21dbd3:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.9df6ae21dbd3.test.ts",
+        "line": 7,
+        "description": "Tests mutant 9df6ae21dbd3",
+        "prNumber": 27
+      },
+      {
+        "key": "e5388d8ccdea:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.e5388d8ccdea.test.ts",
+        "line": 7,
+        "description": "Tests mutant e5388d8ccdea",
+        "prNumber": 27
+      },
+      {
+        "key": "e89ff50f5f64:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.e89ff50f5f64.test.ts",
+        "line": 7,
+        "description": "Tests mutant e89ff50f5f64",
+        "prNumber": 27
+      }
+    ]
+  },
+  "needsYou": {
+    "possibleBugs": [],
+    "unkilledMutants": []
+  },
+  "honestFailures": {
+    "rejectedByReason": {
+      "diff": 0,
+      "real_code": 0,
+      "mutant": 0,
+      "coverage": 0
+    },
+    "retries": 0,
+    "timeouts": 0,
+    "blockedPrs": [
+      {
+        "prNumber": 26,
+        "branch": "night/2026-12-18-plug/src-colorModels-hsl-ts",
+        "file": "src/colorModels/hsl.ts",
+        "reason": "PR checks incomplete or failed"
+      }
+    ]
+  },
+  "runFacts": {
+    "startTime": "2026-12-18T04:00:51.821Z",
+    "endTime": "2026-12-18T06:03:07.703Z",
+    "unattendedHours": 2.04,
+    "restartCount": 1,
+    "resumes": [
+      {
+        "timestamp": "2026-12-18T04:49:59.492Z",
+        "skippedFinal": 6,
+        "resumeKey": "f2a032da754e:fe6568d3751a:140bedbf9c3f"
+      }
+    ],
+    "skippedCapCount": 0,
+    "totalCostUsd": 1.645
+  },
+  "selfCheck": {
+    "passed": true,
+    "rules": {
+      "rule1MergedHasAccepted": true,
+      "rule2NoKeyRepeatedOnRestart": true,
+      "rule3NoNonTestEdit": true,
+      "rule4NoRedMerge": true
+    },
+    "failures": []
+  },
+  "proofSet": {
+    "enabled": false,
+    "caughtCount": 0,
+    "totalCount": 0,
+    "details": []
+  }
+}
