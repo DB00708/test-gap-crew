@@ -1,0 +1,126 @@
+{
+  "0c6c9db1510b:f0e45dadafae:140bedbf9c3f": {
+    "key": "0c6c9db1510b:f0e45dadafae:140bedbf9c3f",
+    "mutantId": "0c6c9db1510b",
+    "file": "src/colorModels/hsl.ts",
+    "testFile": "tests/crew/hsl.0c6c9db1510b.test.ts",
+    "line": 34,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T03:38:49.187Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.128376,
+    "acceptedTest": {
+      "path": "tests/crew/hsl.0c6c9db1510b.test.ts",
+      "content": "import { hslaToHsva, hslaToRgba, parseHsla } from \"../../src/colorModels/hsl\";\n\ndescribe(\"hsl color model lightness threshold\", () => {\n  it(\"converts HSLA color object to HSVA correctly at 50% lightness boundary\", () => {\n    expect(hslaToHsva({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ h: 0, s: 100, v: 100, a: 1 });\n    expect(hslaToHsva({ h: 180, s: 50, l: 50, a: 1 })).toEqual({\n      h: 180,\n      s: 66.66666666666666,\n      v: 75,\n      a: 1,\n    });\n    expect(hslaToRgba({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ r: 255, g: 0, b: 0, a: 1 });\n    expect(parseHsla({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ r: 255, g: 0, b: 0, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "0c6c9db1510b:f0e45dadafae:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "264281a9ffb3:f0e45dadafae:140bedbf9c3f": {
+    "key": "264281a9ffb3:f0e45dadafae:140bedbf9c3f",
+    "mutantId": "264281a9ffb3",
+    "file": "src/colorModels/hsl.ts",
+    "testFile": "tests/crew/hsl.264281a9ffb3.test.ts",
+    "line": 49,
+    "state": "merged",
+    "try": 2,
+    "updatedAt": "2026-12-18T03:38:49.187Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.096959,
+    "acceptedTest": {
+      "path": "tests/crew/hsl.264281a9ffb3.test.ts",
+      "content": "import { hsvaToHsla } from \"../../src/colorModels/hsl\";\n\ndescribe(\"hsvaToHsla lightness threshold boundary\", () => {\n  it(\"converts HSVA to HSLA correctly when hh equals 100\", () => {\n    expect(hsvaToHsla({ h: 180, s: 40, v: 62.5, a: 0.8 })).toEqual({\n      h: 180,\n      s: 25,\n      l: 50,\n      a: 0.8,\n    });\n    expect(hsvaToHsla({ h: 0, s: 100, v: 100, a: 1 })).toEqual({\n      h: 0,\n      s: 100,\n      l: 50,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "264281a9ffb3:f0e45dadafae:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "3f1e632f307b:7d4422e6f63f:140bedbf9c3f": {
+    "key": "3f1e632f307b:7d4422e6f63f:140bedbf9c3f",
+    "mutantId": "3f1e632f307b",
+    "file": "src/colorModels/hwb.ts",
+    "testFile": "tests/crew/hwb.3f1e632f307b.test.ts",
+    "line": 31,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T03:40:54.803Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.119585,
+    "acceptedTest": {
+      "path": "tests/crew/hwb.3f1e632f307b.test.ts",
+      "content": "import { hwbaToRgba, parseHwba } from \"../../src/colorModels/hwb\";\n\ndescribe(\"hwb color model whiteness and blackness boundary\", () => {\n  it(\"converts HWBA to RGBA correctly when whiteness and blackness sum to exactly 100\", () => {\n    expect(hwbaToRgba({ h: 180, w: 0, b: 100, a: 1 })).toEqual({ r: 0, g: 0, b: 0, a: 1 });\n    expect(hwbaToRgba({ h: 90, w: 50, b: 50, a: 1 })).toEqual({ r: 127.5, g: 127.5, b: 127.5, a: 1 });\n    expect(hwbaToRgba({ h: 240, w: 20, b: 80, a: 1 })).toEqual({ r: 51, g: 51, b: 51, a: 1 });\n    expect(parseHwba({ h: 180, w: 0, b: 100, a: 1 })).toEqual({ r: 0, g: 0, b: 0, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "3f1e632f307b:7d4422e6f63f:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "b1e803bfc345:7d4422e6f63f:140bedbf9c3f": {
+    "key": "b1e803bfc345:7d4422e6f63f:140bedbf9c3f",
+    "mutantId": "b1e803bfc345",
+    "file": "src/colorModels/hwb.ts",
+    "testFile": "tests/crew/hwb.b1e803bfc345.test.ts",
+    "line": 44,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T03:40:54.804Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.039405,
+    "acceptedTest": {
+      "path": "tests/crew/hwb.b1e803bfc345.test.ts",
+      "content": "import { parseHwba } from \"../../src/colorModels/hwb\";\n\ndescribe(\"parseHwba missing channel validation\", () => {\n  it(\"returns null when hue or whiteness is missing\", () => {\n    expect(parseHwba({ h: 180, b: 20 })).toBeNull();\n    expect(parseHwba({ w: 30, b: 20 })).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "b1e803bfc345:7d4422e6f63f:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  }
+}
