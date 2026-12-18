@@ -73,6 +73,7 @@ describe("Gatekeeper Agent", () => {
         mutantId: "m1",
         file: "src/range.ts",
         testFile: "test/range.test.ts",
+        acceptedTest: { path: "test/range.test.ts", content: "test('x', () => expect(1).toBe(1));" },
         state: "accepted",
         updatedAt: new Date().toISOString(),
       });
@@ -114,6 +115,7 @@ describe("Gatekeeper Agent", () => {
         mutantId: "m1",
         file: "src/range.ts",
         testFile: "test/range.test.ts",
+        acceptedTest: { path: "test/range.test.ts", content: "test('x', () => expect(1).toBe(1));" },
         state: "accepted",
         updatedAt: new Date().toISOString(),
       });
@@ -157,6 +159,7 @@ describe("Gatekeeper Agent", () => {
         mutantId: "m1",
         file: "src/range.ts",
         testFile: "test/range.test.ts",
+        acceptedTest: { path: "test/range.test.ts", content: "test('x', () => expect(1).toBe(1));" },
         state: "accepted",
         updatedAt: new Date().toISOString(),
       });
@@ -200,6 +203,7 @@ describe("Gatekeeper Agent", () => {
         mutantId: "m1",
         file: "src/range.ts",
         testFile: "test/range.test.ts",
+        acceptedTest: { path: "test/range.test.ts", content: "test('x', () => expect(1).toBe(1));" },
         state: "accepted",
         updatedAt: new Date().toISOString(),
       });
@@ -251,6 +255,7 @@ describe("Gatekeeper Agent", () => {
         mutantId: "m1",
         file: "src/range.ts",
         testFile: "test/range.test.ts",
+        acceptedTest: { path: "test/range.test.ts", content: "test('x', () => expect(1).toBe(1));" },
         state: "possible_bug",
         updatedAt: new Date().toISOString(),
       });
@@ -326,6 +331,7 @@ describe("Gatekeeper Agent", () => {
         mutantId: "m1",
         file: "src/range.ts",
         testFile: "test/range.test.ts",
+        acceptedTest: { path: "test/range.test.ts", content: "test('x', () => expect(1).toBe(1));" },
         state: "accepted",
         updatedAt: new Date().toISOString(),
       });
@@ -375,6 +381,7 @@ describe("Gatekeeper Agent", () => {
         mutantId: "m1",
         file: "src/range.ts",
         testFile: "test/range.test.ts",
+        acceptedTest: { path: "test/range.test.ts", content: "test('x', () => expect(1).toBe(1));" },
         state: "accepted",
         updatedAt: new Date().toISOString(),
       });
@@ -424,6 +431,7 @@ describe("Gatekeeper Agent", () => {
         mutantId: "m1",
         file: "src/range.ts",
         testFile: "test/range.test.ts",
+        acceptedTest: { path: "test/range.test.ts", content: "test('x', () => expect(1).toBe(1));" },
         state: "accepted",
         updatedAt: new Date().toISOString(),
       });
@@ -472,6 +480,126 @@ describe("Gatekeeper Agent", () => {
 
       assert.strictEqual(fakeGithub.mergedPrNumbers.length, 0, "Must not merge with old SHA");
       assert.strictEqual(records[0]!.result, "waiting");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("two mutants in the same source file are both accepted; Gatekeeper branch gets both test files even after rollbackChanges", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gk-test-two-mutants-"));
+    try {
+      const store = new CheckpointStore(path.join(tmpDir, "store.json"));
+      const runLog = new RunLog({ runsDir: tmpDir, nightId });
+      const config = loadCrewConfig();
+
+      store.set("key1", {
+        key: "key1",
+        mutantId: "m1",
+        file: "src/range.ts",
+        testFile: "tests/crew/range.m1.test.ts",
+        acceptedTest: { path: "tests/crew/range.m1.test.ts", content: "// test 1 content" },
+        state: "accepted",
+        updatedAt: new Date().toISOString(),
+      });
+
+      store.set("key2", {
+        key: "key2",
+        mutantId: "m2",
+        file: "src/range.ts",
+        testFile: "tests/crew/range.m2.test.ts",
+        acceptedTest: { path: "tests/crew/range.m2.test.ts", content: "// test 2 content" },
+        state: "accepted",
+        updatedAt: new Date().toISOString(),
+      });
+
+      fs.rmSync(path.join(tmpDir, "tests/crew"), { recursive: true, force: true });
+
+      const addedFiles: string[] = [];
+      const gitRunner = async (args: string[]) => {
+        if (args[0] === "add") {
+          addedFiles.push(args[1]);
+        }
+        return "";
+      };
+
+      const fakeGithub = new FakeGitHubClient();
+      fakeGithub.checkStatuses.set("sha-100", {
+        completed: true,
+        success: true,
+        ci: "pass",
+        sonarGate: "OK",
+      });
+
+      const records = await runGatekeeper({
+        cwd: tmpDir,
+        nightId,
+        store,
+        runLog,
+        config,
+        githubClient: fakeGithub,
+        gitRunner,
+      });
+
+      assert.strictEqual(records.length, 1);
+      assert.strictEqual(records[0]?.result, "merged");
+      assert.ok(addedFiles.includes("tests/crew/range.m1.test.ts"));
+      assert.ok(addedFiles.includes("tests/crew/range.m2.test.ts"));
+      assert.strictEqual(fs.readFileSync(path.join(tmpDir, "tests/crew/range.m1.test.ts"), "utf-8"), "// test 1 content");
+      assert.strictEqual(fs.readFileSync(path.join(tmpDir, "tests/crew/range.m2.test.ts"), "utf-8"), "// test 2 content");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("a restart after Verifier accepted a key, with test file deleted from disk, still commits that test from store", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "gk-test-restart-store-"));
+    try {
+      const store = new CheckpointStore(path.join(tmpDir, "store.json"));
+      const runLog = new RunLog({ runsDir: tmpDir, nightId });
+      const config = loadCrewConfig();
+
+      store.set("key1", {
+        key: "key1",
+        mutantId: "m1",
+        file: "src/utils.ts",
+        testFile: "tests/crew/utils.m1.test.ts",
+        acceptedTest: { path: "tests/crew/utils.m1.test.ts", content: "// accepted test from store" },
+        state: "accepted",
+        updatedAt: new Date().toISOString(),
+      });
+
+      assert.strictEqual(fs.existsSync(path.join(tmpDir, "tests/crew/utils.m1.test.ts")), false);
+
+      const addedFiles: string[] = [];
+      const gitRunner = async (args: string[]) => {
+        if (args[0] === "add") {
+          addedFiles.push(args[1]);
+        }
+        return "";
+      };
+
+      const fakeGithub = new FakeGitHubClient();
+      fakeGithub.checkStatuses.set("sha-100", {
+        completed: true,
+        success: true,
+        ci: "pass",
+        sonarGate: "OK",
+      });
+
+      const records = await runGatekeeper({
+        cwd: tmpDir,
+        nightId,
+        store,
+        runLog,
+        config,
+        githubClient: fakeGithub,
+        gitRunner,
+      });
+
+      assert.strictEqual(records.length, 1);
+      assert.strictEqual(records[0]?.result, "merged");
+      assert.ok(addedFiles.includes("tests/crew/utils.m1.test.ts"));
+      assert.strictEqual(fs.readFileSync(path.join(tmpDir, "tests/crew/utils.m1.test.ts"), "utf-8"), "// accepted test from store");
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

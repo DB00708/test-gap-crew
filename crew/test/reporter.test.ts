@@ -224,4 +224,87 @@ describe("Reporter Agent", () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it("Rule 2: a correct rerun (second try_started after a kill, no try_finished before it) passes; a real repeat (second try_started after a try_finished) fails", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rep-test-rule2-"));
+    try {
+      const runsDir = path.join(tmpDir, "runs");
+      const store = new CheckpointStore(path.join(tmpDir, "store.json"));
+      const runLogPass = new RunLog({ runsDir, nightId: "pass-night" });
+
+      runLogPass.append({ agent: "writer", event: "try_started", key: "key1", try: 1 });
+      runLogPass.append({ agent: "runner", event: "resumed", detail: { resumeKey: "key1" } });
+      runLogPass.append({ agent: "writer", event: "try_started", key: "key1", try: 1 });
+      runLogPass.append({ agent: "writer", event: "try_finished", key: "key1", try: 1 });
+
+      const reportPass = buildReportData({
+        nightId: "pass-night",
+        cwd: tmpDir,
+        store,
+        runLog: runLogPass,
+      });
+
+      assert.strictEqual(reportPass.selfCheck.rules.rule2NoKeyRepeatedOnRestart, true);
+
+      const runLogFail = new RunLog({ runsDir, nightId: "fail-night" });
+      runLogFail.append({ agent: "writer", event: "try_started", key: "key2", try: 1 });
+      runLogFail.append({ agent: "writer", event: "try_finished", key: "key2", try: 1 });
+      runLogFail.append({ agent: "runner", event: "resumed", detail: { resumeKey: "key2" } });
+      runLogFail.append({ agent: "writer", event: "try_started", key: "key2", try: 1 });
+
+      const reportFail = buildReportData({
+        nightId: "fail-night",
+        cwd: tmpDir,
+        store,
+        runLog: runLogFail,
+      });
+
+      assert.strictEqual(reportFail.selfCheck.rules.rule2NoKeyRepeatedOnRestart, false);
+      assert.strictEqual(reportFail.selfCheck.passed, false);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("Headline: 10 accepted, 3 merged gives Killed 10 of 10", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rep-test-headline-"));
+    try {
+      const runsDir = path.join(tmpDir, "runs");
+      const store = new CheckpointStore(path.join(tmpDir, "store.json"));
+      const runLog = new RunLog({ runsDir, nightId });
+      runLog.append({ agent: "runner", event: "night_ended", detail: { nightId } });
+
+      for (let i = 1; i <= 10; i++) {
+        store.set(`key${i}`, {
+          key: `key${i}`,
+          mutantId: `m${i}`,
+          file: "src/range.ts",
+          testFile: `tests/crew/range.m${i}.test.ts`,
+          state: i <= 3 ? "merged" : "in_pr",
+          verdict: {
+            schemaVersion: 1,
+            key: `key${i}`,
+            try: 1,
+            result: "accepted",
+            runs: { passed: 5, of: 5 },
+            strykerStatus: "Killed",
+          },
+          updatedAt: new Date().toISOString(),
+        });
+      }
+
+      const reportData = buildReportData({
+        nightId,
+        cwd: tmpDir,
+        store,
+        runLog,
+      });
+
+      assert.strictEqual(reportData.headline.killedCount, 10);
+      assert.strictEqual(reportData.headline.totalCount, 10);
+      assert.match(reportData.headline.text, /Killed 10 of 10 surviving mutants/);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });

@@ -85,4 +85,33 @@ describe("runlog", () => {
     const log = new RunLog({ runsDir: tmpDir, nightId: "nonexistent" });
     assert.deepStrictEqual(log.readRecords(), []);
   });
+
+  it("A half-written last log line: restart drops it and resumes. A bad middle line: clear error", () => {
+    const nightId = "2026-12-22";
+    const log = new RunLog({ runsDir: tmpDir, nightId });
+    log.append({ agent: "runner", event: "night_started" });
+    log.append({ agent: "scout", event: "queued", key: "k1", state: "queued" });
+
+    const logPath = log.getLogFilePath();
+    fs.appendFileSync(logPath, '{"schemaVersion":1,"agent":"writer","event":"try_\n', "utf-8");
+
+    const records = log.readRecords();
+    const droppedRecord = records.find((r) => r.agent === "runner" && r.event === "blocked" && r.detail?.reason === "log_line_dropped");
+    assert.ok(droppedRecord, "Must log log_line_dropped record");
+    assert.strictEqual(records.length, 3);
+
+    const badMiddlePath = path.join(tmpDir, "bad-middle", "log.jsonl");
+    fs.mkdirSync(path.dirname(badMiddlePath), { recursive: true });
+    fs.writeFileSync(
+      badMiddlePath,
+      '{"schemaVersion":1,"agent":"runner","event":"night_started"}\n{"invalid_json\n{"schemaVersion":1,"agent":"scout","event":"queued"}\n',
+      "utf-8"
+    );
+
+    const logBadMiddle = new RunLog({ runsDir: tmpDir, nightId: "bad-middle" });
+    assert.throws(
+      () => logBadMiddle.readRecords(),
+      /Corrupted log line at line 2/
+    );
+  });
 });

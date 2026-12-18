@@ -280,8 +280,15 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
 
   // Loop over queued items
   let segmentEndedByDeadline = false;
+  let consecutiveModelFailures = 0;
+  const processedKeysInSegment = new Set<string>();
 
   for (const item of items) {
+    if (processedKeysInSegment.has(item.key)) {
+      continue;
+    }
+    processedKeysInSegment.add(item.key);
+
     if (config.crewStopAfterMinutes) {
       const elapsedMinutes = (getTime() - startTime) / (1000 * 60);
       if (elapsedMinutes >= config.crewStopAfterMinutes) {
@@ -337,6 +344,9 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
 
     const maxTries = config.crewMaxTries || 2;
     let rejectionReason: string | undefined;
+    // A key counts toward model_unavailable only if a try hit a key or credit error and no try did anything else.
+    let sawModelError = false;
+    let sawOtherOutcome = false;
 
     for (let tryNum = 1; tryNum <= maxTries; tryNum++) {
       const checkRecord = store.get(item.key);
@@ -479,6 +489,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
       }
 
       if (writerResult.status === "proposed") {
+        sawOtherOutcome = true;
         store.set(item.key, {
           ...store.get(item.key),
           key: item.key,
@@ -545,6 +556,10 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
             : (rawVerdict?.result as Verdict);
 
         if (verdict.result === "accepted") {
+          const testFilePath = path.resolve(cwd, item.testFile);
+          const acceptedTestContent = fs.existsSync(testFilePath)
+            ? fs.readFileSync(testFilePath, "utf-8")
+            : "";
           runLog.append({
             agent: "verifier",
             event: "verdict",
@@ -559,6 +574,10 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
             mutantId: item.mutantId,
             file: item.file,
             testFile: item.testFile,
+            acceptedTest: {
+              path: item.testFile,
+              content: acceptedTestContent,
+            },
             line: item.line,
             state: "accepted",
             verdict,
@@ -625,6 +644,17 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
         // Writer failed to propose
         rejectionReason =
           writerResult.error || `Writer failed with status ${writerResult.status}`;
+        const errText = String(writerResult.error || writerResult.finalText || "");
+        const isModelErr =
+          writerResult.status === "failed_try" &&
+          /401|403|429|quota|api[\s_-]?key|billing|credit/i.test(errText);
+
+        if (isModelErr) {
+          sawModelError = true;
+        } else {
+          sawOtherOutcome = true;
+        }
+
         if (tryNum === maxTries) {
           store.set(item.key, {
             ...store.get(item.key),
@@ -645,6 +675,55 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
           });
         }
       }
+    }
+
+    if (sawModelError && !sawOtherOutcome) {
+      consecutiveModelFailures++;
+    } else {
+      consecutiveModelFailures = 0;
+    }
+
+    if (consecutiveModelFailures >= 3) {
+      const redactedErr = redactTokens(rejectionReason || "model_unavailable");
+      runLog.append({
+        agent: "runner",
+        event: "blocked",
+        detail: { reason: "model_unavailable", error: redactedErr },
+      });
+
+      const itemIdx = items.indexOf(item);
+      const remainingItems = items.slice(itemIdx + 1);
+      for (const remItem of remainingItems) {
+        const existingRem = store.get(remItem.key);
+        if (!existingRem || !FINAL_STATES.has(existingRem.state as StepState)) {
+          runLog.append({
+            agent: "runner",
+            event: "skipped",
+            key: remItem.key,
+            state: "skipped_cap",
+            detail: { reason: "model_unavailable" },
+          });
+          store.set(remItem.key, {
+            key: remItem.key,
+            mutantId: remItem.mutantId,
+            file: remItem.file,
+            testFile: remItem.testFile,
+            line: remItem.line,
+            state: "skipped_cap",
+            updatedAt: new Date().toISOString(),
+          });
+          await journalStore.save({
+            taskId: `night-${nightId}`,
+            epochId: remItem.key,
+            stepId: "skipped_cap",
+            idempotencyKey: `${remItem.key}:skipped_cap`,
+            stepKind: "compute",
+            status: "succeeded",
+            result: { state: "skipped_cap" },
+          });
+        }
+      }
+      break;
     }
   }
 

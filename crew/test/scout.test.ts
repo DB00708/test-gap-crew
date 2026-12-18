@@ -104,7 +104,8 @@ describe("Scout Agent", () => {
     assert.strictEqual(rangeItem.mutator, "EqualityOperator");
     assert.strictEqual(rangeItem.replacement, "<=");
     assert.strictEqual(rangeItem.status, "Survived");
-    assert.strictEqual(rangeItem.testFile, "tests/crew/range.test.ts");
+    assert.ok(rangeItem.testFile.startsWith("tests/crew/range."), "testFile starts with stem");
+    assert.ok(rangeItem.testFile.endsWith(".test.ts"), "testFile ends with .test.ts");
 
     const utilsItem = items.find((i) => i.file === "src/utils.ts");
     assert.ok(utilsItem);
@@ -343,5 +344,80 @@ describe("Scout Agent", () => {
     );
 
     assert.deepStrictEqual(files, ["src/plugins/lab.ts"]);
+  });
+
+  it("The same key queued twice: processed once", async () => {
+    const dupReportPath = path.join(tmpDir, "reports/mutation/dup-mutation.json");
+    fs.mkdirSync(path.dirname(dupReportPath), { recursive: true });
+    fs.writeFileSync(
+      dupReportPath,
+      JSON.stringify({
+        schemaVersion: "1",
+        files: {
+          "src/utils.ts": {
+            mutants: [
+              {
+                id: "501",
+                mutatorName: "EqualityOperator",
+                replacement: "===",
+                location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+                status: "Survived",
+              },
+              {
+                id: "501",
+                mutatorName: "EqualityOperator",
+                replacement: "===",
+                location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+                status: "Survived",
+              },
+            ],
+          },
+        },
+      }),
+      "utf-8"
+    );
+
+    const items = await runScout({
+      cwd: tmpDir,
+      mutationReportPath: dupReportPath,
+      strykerRunner: async () => {},
+    });
+
+    assert.strictEqual(items.length, 1);
+  });
+
+  it("The Sonar API returns 500: the Scout logs sonar_unavailable and falls back", async () => {
+    const runsDir = path.join(tmpDir, "runs");
+    const runLog = new RunLog({ runsDir, nightId: "test-sonar-500" });
+
+    process.env.SONAR_TOKEN = "mock-token";
+    process.env.SONAR_PROJECT_KEY = "mock-key";
+
+    const fakeFetch500 = async () => ({
+      ok: false,
+      status: 500,
+    });
+
+    let strykerFilesArg: string[] | undefined;
+    const items = await runScout({
+      cwd: tmpDir,
+      runLog,
+      mutationReportPath: reportPath,
+      fetchFn: fakeFetch500 as any,
+      strykerRunner: async (files) => {
+        strykerFilesArg = files;
+      },
+    });
+
+    delete process.env.SONAR_TOKEN;
+    delete process.env.SONAR_PROJECT_KEY;
+
+    assert.strictEqual(items.length, 2);
+    assert.deepStrictEqual(strykerFilesArg, []);
+
+    const records = runLog.readRecords();
+    const sonarRecord = records.find((r) => r.agent === "scout" && r.event === "blocked");
+    assert.ok(sonarRecord);
+    assert.strictEqual(sonarRecord.detail?.reason, "sonar_unavailable");
   });
 });

@@ -72,6 +72,8 @@ export interface SectionHonestFailures {
   blockedPrs: Array<{ prNumber: number; branch: string; file: string; reason?: string }>;
   scoutFailed?: boolean;
   scoutError?: string;
+  modelUnavailable?: boolean;
+  modelError?: string;
 }
 
 export interface SectionRunFacts {
@@ -170,8 +172,14 @@ export function buildReportData(options: ReporterOptions): ReportData {
   const allStoreValues = Object.values(storeRecords) as any[];
   const totalCount = allStoreValues.length;
 
-  const mergedValues = allStoreValues.filter((r) => r.state === "merged" || r.state === "accepted");
-  const killedCount = mergedValues.length;
+  const acceptedValues = allStoreValues.filter(
+    (r) =>
+      r.verdict?.result === "accepted" ||
+      r.state === "accepted" ||
+      r.state === "merged" ||
+      r.state === "in_pr"
+  );
+  const killedCount = acceptedValues.length;
 
   const needsYouValues = allStoreValues.filter((r) => r.state === "needs_you");
   const needsYouCount = needsYouValues.length;
@@ -218,7 +226,7 @@ export function buildReportData(options: ReporterOptions): ReportData {
   }
 
   const testsAdded: SectionTestsAdded = {
-    tests: mergedValues.map((r) => {
+    tests: acceptedValues.map((r) => {
       const srcFile = (r.file || "unknown") as string;
       const pr = prByFile.get(srcFile);
       const desc = (r.writerFinalText || r.verdict?.reason || `Tests mutant ${r.mutantId}`) as string;
@@ -295,12 +303,21 @@ export function buildReportData(options: ReporterOptions): ReportData {
     ? String(scoutFailedRecord.detail.error)
     : undefined;
 
+  const modelUnavailableRecord = logRecords.find(
+    (r) => r.agent === "runner" && r.detail?.reason === "model_unavailable"
+  );
+  const modelUnavailable = Boolean(modelUnavailableRecord);
+  const modelError = modelUnavailableRecord?.detail?.error
+    ? String(modelUnavailableRecord.detail.error)
+    : undefined;
+
   const honestFailures: SectionHonestFailures = {
     rejectedByReason,
     retries,
     timeouts,
     blockedPrs,
     ...(scoutFailed ? { scoutFailed, scoutError } : {}),
+    ...(modelUnavailable ? { modelUnavailable, modelError } : {}),
   };
 
   // 6. Run Facts
@@ -350,22 +367,20 @@ export function buildReportData(options: ReporterOptions): ReportData {
 
   // Rule 2: No key repeated after a restart
   let rule2 = true;
-  const processedAfterResume = new Set<string>();
-  let pastResume = false;
+  const finishedTries = new Set<string>();
+
   for (const r of logRecords) {
-    if (r.event === "resumed") {
-      pastResume = true;
-      continue;
-    }
-    if (pastResume && r.key && (r.event === "try_started" || r.event === "verdict")) {
-      const rec = storeRecords[r.key] as any;
-      if (rec && (rec.state === "merged" || rec.state === "needs_you" || rec.state === "possible_bug")) {
-        if (processedAfterResume.has(r.key)) {
-          rule2 = false;
-          failures.push(`Rule 2 failed: key ${r.key} repeated after restart`);
-        }
-        processedAfterResume.add(r.key);
+    if (r.key && r.event === "try_started") {
+      const tryNum = r.try || 1;
+      const keyTry = `${r.key}:${tryNum}`;
+      if (finishedTries.has(keyTry)) {
+        rule2 = false;
+        failures.push(`Rule 2 failed: key ${r.key} try ${tryNum} repeated after try_finished`);
       }
+    } else if (r.key && r.event === "try_finished") {
+      const tryNum = r.try || 1;
+      const keyTry = `${r.key}:${tryNum}`;
+      finishedTries.add(keyTry);
     }
   }
 
@@ -529,6 +544,11 @@ export function generateReportHtml(data: ReportData): string {
     ${
       data.honestFailures.scoutFailed
         ? `<p class="error"><strong>Scout Failed:</strong> ${escapeHtml(data.honestFailures.scoutError || "Scout step failed")}</p>`
+        : ""
+    }
+    ${
+      data.honestFailures.modelUnavailable
+        ? `<p class="error"><strong>Model Unavailable:</strong> ${escapeHtml(data.honestFailures.modelError || "The model key or credit stopped the night.")}</p>`
         : ""
     }
     <p>Rejected tests by check: Diff: ${data.honestFailures.rejectedByReason.diff || 0}, Real Code: ${

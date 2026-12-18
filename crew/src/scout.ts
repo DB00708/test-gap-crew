@@ -327,6 +327,8 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
   const queuedAt = new Date().toISOString();
   const items: QueueItem[] = [];
 
+  const queuedKeys = new Set<string>();
+
   const files = report.files || {};
   for (const [filePath, fileReport] of Object.entries(files)) {
     const mutants = fileReport.mutants || [];
@@ -334,9 +336,6 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
       if (m.status !== "Survived" && m.status !== "NoCoverage") {
         continue;
       }
-
-      const fileStem = path.basename(filePath, path.extname(filePath));
-      const testFile = `tests/crew/${fileStem}.test.ts`;
 
       const mutator = m.mutatorName || m.mutator || "Unknown";
       const line = m.location?.start?.line ?? 1;
@@ -352,6 +351,9 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
         colEnd,
         replacement
       );
+
+      const fileStem = path.basename(filePath, path.extname(filePath));
+      const testFile = `tests/crew/${fileStem}.${mutantId}.test.ts`;
 
       const fullSrcPath = path.resolve(cwd, filePath);
       const srcContent = fs.existsSync(fullSrcPath)
@@ -373,23 +375,28 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
         fs.existsSync(fullTestPath) ? testContent : "none"
       );
 
-      // Skip keys already in final state in store
+      // Skip keys already in queue
+      if (queuedKeys.has(key)) {
+        continue;
+      }
+
+      // Skip keys already in store
       if (store) {
         const existingByKey = store.get(key);
-        if (existingByKey && FINAL_STATES.has(existingByKey.state as StepState)) {
+        if (existingByKey) {
           continue;
         }
 
         const allStoreItems = Object.values(store.getAll());
         const existingByMutant = allStoreItems.find(
-          (rec) =>
-            rec.mutantId === mutantId &&
-            FINAL_STATES.has(rec.state as StepState)
+          (rec) => rec.mutantId === mutantId
         );
         if (existingByMutant) {
           continue;
         }
       }
+
+      queuedKeys.add(key);
 
       items.push({
         schemaVersion: 1,

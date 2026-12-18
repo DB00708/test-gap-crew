@@ -400,8 +400,15 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
     try {
       await runGit(["checkout", "-B", branch]);
       let addedCount = 0;
+      for (const rec of recs) {
+        if (rec.acceptedTest?.content !== undefined && rec.acceptedTest?.path) {
+          const fullTestPath = path.resolve(cwd, rec.acceptedTest.path);
+          fs.mkdirSync(path.dirname(fullTestPath), { recursive: true });
+          fs.writeFileSync(fullTestPath, rec.acceptedTest.content, "utf-8");
+        }
+      }
       for (const tf of testFiles) {
-        if (fs.existsSync(path.resolve(cwd, tf)) || options.gitRunner) {
+        if (fs.existsSync(path.resolve(cwd, tf))) {
           await runGit(["add", tf]);
           addedCount++;
         }
@@ -601,8 +608,15 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
     try {
       await runGit(["checkout", "-B", branch]);
       let addedCount = 0;
+      for (const rec of possibleBugRecords) {
+        if (rec.acceptedTest?.content !== undefined && rec.acceptedTest?.path) {
+          const fullTestPath = path.resolve(cwd, rec.acceptedTest.path);
+          fs.mkdirSync(path.dirname(fullTestPath), { recursive: true });
+          fs.writeFileSync(fullTestPath, rec.acceptedTest.content, "utf-8");
+        }
+      }
       for (const tf of testFiles) {
-        if (fs.existsSync(path.resolve(cwd, tf)) || options.gitRunner) {
+        if (fs.existsSync(path.resolve(cwd, tf))) {
           await runGit(["add", tf]);
           addedCount++;
         }

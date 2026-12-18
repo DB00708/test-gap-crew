@@ -144,9 +144,8 @@ describe("Pull-the-plug resilience test", () => {
           if (prompt.includes("src/file1.ts")) {
             key1WriterCountOnRestart++;
           }
-          let testFile = "tests/crew/file1.test.ts";
-          if (prompt.includes("src/file2.ts")) testFile = "tests/crew/file2.test.ts";
-          if (prompt.includes("src/file3.ts")) testFile = "tests/crew/file3.test.ts";
+          const match = prompt.match(/Test File Path:\s*([^\s\n]+)/);
+          let testFile = match ? match[1] : "tests/crew/file1.test.ts";
 
           fs.mkdirSync(path.join(tmpDir, path.dirname(testFile)), { recursive: true });
           fs.writeFileSync(
@@ -333,6 +332,146 @@ describe("Pull-the-plug resilience test", () => {
     assert.ok(fs.existsSync(reportHtmlPath), "Report HTML must exist after restart");
 
     const reportData = JSON.parse(fs.readFileSync(reportJsonPath, "utf-8"));
-    assert.strictEqual(reportData.headline.killedCount, 1);
+    assert.strictEqual(reportData.headline.killedCount, 3);
   });
+
+  const eventsToTest = ["queued", "try_started", "try_finished", "verdict", "pr_updated", "merged"] as const;
+
+  for (const targetEvent of eventsToTest) {
+    it(`fault injection: kill after '${targetEvent}' event and restart`, async () => {
+      const faultTmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `plug-fault-${targetEvent}-`));
+      try {
+        const nightId = "night-plug-gk";
+        const reportsDir = path.join(faultTmpDir, "reports/mutation");
+        fs.mkdirSync(reportsDir, { recursive: true });
+        const reportFile = path.join(reportsDir, "mutation.json");
+
+        fs.writeFileSync(
+          reportFile,
+          JSON.stringify({
+            schemaVersion: "1",
+            files: {
+              "src/file1.ts": {
+                mutants: [
+                  {
+                    id: "101",
+                    mutatorName: "EqualityOperator",
+                    replacement: "===",
+                    location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+                    status: "Survived",
+                  },
+                ],
+              },
+            },
+          }),
+          "utf-8"
+        );
+
+        let childScript = path.resolve("test/fixtures/night-gatekeeper-child.mjs");
+        if (!fs.existsSync(childScript)) {
+          childScript = path.resolve("crew/test/fixtures/night-gatekeeper-child.mjs");
+        }
+
+        const child = fork(childScript, [faultTmpDir], {
+          env: {
+            ...process.env,
+            FAKE_GK_DELAY_MS: "200",
+            FAKE_VERIFIER_DELAY_MS: "200",
+          },
+          stdio: ["ignore", "pipe", "pipe", "ipc"],
+        });
+
+        const logPath = path.join(faultTmpDir, "runs", nightId, "log.jsonl");
+
+        let eventFound = false;
+        for (let attempts = 0; attempts < 100; attempts++) {
+          await new Promise((r) => setTimeout(r, 100));
+          if (fs.existsSync(logPath)) {
+            try {
+              const lines = fs.readFileSync(logPath, "utf-8").split("\n").filter(Boolean);
+              for (const line of lines) {
+                const rec = JSON.parse(line);
+                if (rec.event === targetEvent) {
+                  eventFound = true;
+                  break;
+                }
+              }
+            } catch {}
+          }
+          if (eventFound) break;
+        }
+
+        child.kill("SIGKILL");
+        await new Promise((r) => child.on("exit", r));
+
+        const store = new CheckpointStore(path.join(faultTmpDir, "runs", nightId, "store.json"));
+        const runLog = new RunLog({ runsDir: path.join(faultTmpDir, "runs"), nightId });
+
+        const writerOptions = {
+          runner: {
+            run: async (options: any) => {
+              const prompt = options.profile?.args?.[1] || "";
+              const match = prompt.match(/Test File Path:\s*([^\s\n]+)/);
+              const tf = match ? match[1] : "tests/crew/file1.test.ts";
+              fs.mkdirSync(path.join(faultTmpDir, path.dirname(tf)), { recursive: true });
+              fs.writeFileSync(
+                path.join(faultTmpDir, tf),
+                "test('1', () => expect(1).toBe(1));",
+                "utf-8"
+              );
+              return {
+                exitCode: 0,
+                stdout: JSON.stringify({
+                  outcome: { status: "completed" },
+                  exit_code: 0,
+                  session_id: "ses_restart_fault",
+                  usage: { turn: { estimated_usd_micros: 50000 } },
+                }),
+                stderr: "",
+                timedOut: false,
+                status: "completed",
+              };
+            },
+          } as any,
+        };
+
+        const verifierOptions = {
+          gitRunner: async () => "",
+          jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
+          strykerRunner: async () => ({ status: "Killed" }),
+          coverageMeasurer: async () => 100,
+        };
+
+        const fakeGithub = {
+          findOpenPullRequest: async () => ({ number: 300, headSha: "sha300", state: "open" }),
+          createPullRequest: async () => ({ number: 300, headSha: "sha300", state: "open" }),
+          getCheckStatus: async () => ({ completed: true, success: true, ci: "pass" as const, sonarGate: "OK" as const }),
+          mergePullRequest: async () => true,
+        };
+
+        await runNight({
+          nightId,
+          cwd: faultTmpDir,
+          store,
+          runLog,
+          scoutOptions: { mutationReportPath: reportFile, strykerRunner: async () => {} },
+          writerOptions,
+          verifierOptions,
+          githubClient: fakeGithub,
+          gatekeeperOptions: { gitRunner: async () => "", maxWaitMs: 10, pollIntervalMs: 0 },
+        });
+
+        const { buildReportData } = await import("../src/reporter.js");
+        const reportData = buildReportData({ nightId, cwd: faultTmpDir, store, runLog });
+        assert.strictEqual(reportData.selfCheck.rules.rule2NoKeyRepeatedOnRestart, true, `Rule 2 must pass for targetEvent ${targetEvent}`);
+
+        const FINAL_STATES = new Set(["merged", "needs_you", "possible_bug", "pr_blocked", "skipped_cap", "accepted"]);
+        for (const item of Object.values(store.getAll())) {
+          assert.ok(FINAL_STATES.has(item.state), `Item ${item.key} must be in final state, was ${item.state}`);
+        }
+      } finally {
+        fs.rmSync(faultTmpDir, { recursive: true, force: true });
+      }
+    });
+  }
 });
