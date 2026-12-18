@@ -1,0 +1,17 @@
+{
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "session_id": "sess_8922e91d222cf3ef",
+  "usage": {
+    "input_tokens": 23999159,
+    "output_tokens": 83237,
+    "reasoning_output_tokens": 51850,
+    "cached_input_tokens": 22465197,
+    "estimated_usd_micros": 3147325,
+    "priced_provider_calls": 147
+  },
+  "final_text": "I have fixed the report errors, implemented the missing PRD failure cases, ensured accepted tests are preserved across restarts/verifications, and added unit tests covering all required scenarios.\n\n### Summary of Changes\n\n1. **Bug 1: Mutant Test Isolation & Store Persistence**\n   - **`crew/src/scout.ts`**: Updated test file naming from `tests/crew/<stem>.test.ts` to `tests/crew/<stem>.<mutantId>.test.ts`.\n   - **`crew/src/night.ts`**: Populated `acceptedTest: { path: item.testFile, content }` in `CheckpointStore` upon test acceptance.\n   - **`crew/src/gatekeeper.ts`**: Ensured Gatekeeper writes `acceptedTest.content` to disk prior to staging/adding test files, preventing uncommitted accepted tests from being deleted by `rollbackChanges`.\n\n2. **Bug 2: Restart Repeat Rule Fix**\n   - **`crew/src/reporter.ts`**: Updated Rule 2 self-check logic so a key only fails Rule 2 if two `try_started` log events exist for the same key and try, where the first already logged a `try_finished` event.\n\n3. **Bug 3: Headline Kill Count**\n   - **`crew/src/reporter.ts`**: Updated headline metrics to count all keys with an `accepted` verdict as killed regardless of merge status, and listed all accepted tests with their PR information.\n\n4. **Missing Failure Case 4: Model Unavailable**\n   - **`crew/src/night.ts`**: Tracked consecutive model failures (key/credit errors matching `401|403|429|quota|api_key|billing|credit`). When 3 consecutive keys fail every try with a model error, writing stops, a `runner` event with `reason: \"model_unavailable\"` is logged with redacted errors, and remaining keys are marked `skipped_cap`.\n   - **`crew/src/reporter.ts`**: Added model unavailable reporting to the Honest Failures section.\n\n5. **Missing Failure Case 5: Unparseable Log Lines**\n   - **`crew/src/runlog.ts`**: Updated `RunLog.readRecords()` to drop a half-written last log line while appending a `log_line_dropped` runner record, while throwing an explicit line-number error for corrupted middle lines.\n\n6. **Missing Failure Case 6: Queue & Store Key Deduplication**\n   - **`crew/src/scout.ts` & `crew/src/night.ts`**: Enforced that Scout and the night runner deduplicate queue items and skip keys already present in the queue or store.\n\n7. **Documentation & Unit Tests**\n   - **`crew/README.md`**: Added a dedicated *Failure Cases Handling* section detailing each failure case.\n   - **`crew/test/*`**: Added comprehensive unit test coverage for each failure case and scenario (100 total passing tests)."
+}

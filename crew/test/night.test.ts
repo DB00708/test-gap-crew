@@ -51,24 +51,24 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
         run: async (options: any) => {
           writerCalls++;
           const prompt = options.profile?.args?.[1] || "";
+          const match = prompt.match(/Test File Path:\s*([^\s\n]+)/);
+          const tf = match ? match[1] : "tests/crew/file1.test.ts";
+          fs.mkdirSync(path.join(tmpDir, path.dirname(tf)), { recursive: true });
           if (prompt.includes("src/file1.ts")) {
-            fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
             fs.writeFileSync(
-              path.join(tmpDir, "tests/crew/file1.test.ts"),
+              path.join(tmpDir, tf),
               "test('1', () => expect(1).toBe(1));",
               "utf-8"
             );
           } else if (prompt.includes("src/file2.ts")) {
-            fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
             fs.writeFileSync(
-              path.join(tmpDir, "tests/crew/file2.test.ts"),
+              path.join(tmpDir, tf),
               "test('2', () => expect(2).toBe(2));",
               "utf-8"
             );
           } else if (prompt.includes("src/file3.ts")) {
-            fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
             fs.writeFileSync(
-              path.join(tmpDir, "tests/crew/file3.test.ts"),
+              path.join(tmpDir, tf),
               "test('3', () => expect(3).toBe(3));",
               "utf-8"
             );
@@ -90,7 +90,7 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     };
 
     const verifierOptions = {
-      gitRunner: async () => "M tests/crew/file1.test.ts",
+      gitRunner: async () => "",
       jestRunner: async (testFile: string) => {
         if (testFile.includes("file1")) {
           return { code: 0, stdout: "PASS", stderr: "" };
@@ -322,9 +322,12 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     const writerOptions = {
       runner: {
         run: async (options: any) => {
-          fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
+          const prompt = options.profile?.args?.[1] || "";
+          const match = prompt.match(/Test File Path:\s*([^\s\n]+)/);
+          const tf = match ? match[1] : "tests/crew/file1.test.ts";
+          fs.mkdirSync(path.join(tmpDir, path.dirname(tf)), { recursive: true });
           fs.writeFileSync(
-            path.join(tmpDir, "tests/crew/file1.test.ts"),
+            path.join(tmpDir, tf),
             "test('1', () => expect(1).toBe(1));",
             "utf-8"
           );
@@ -345,7 +348,7 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     };
 
     const verifierOptions = {
-      gitRunner: async () => "M tests/crew/file1.test.ts",
+      gitRunner: async () => "",
       jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
       strykerRunner: async () => ({ status: "Killed" }),
       coverageMeasurer: async () => 100,
@@ -561,10 +564,13 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
 
     const writerOptions = {
       runner: {
-        run: async () => {
-          fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
+        run: async (options: any) => {
+          const prompt = options.profile?.args?.[1] || "";
+          const match = prompt.match(/Test File Path:\s*([^\s\n]+)/);
+          const tf = match ? match[1] : "tests/crew/file1.test.ts";
+          fs.mkdirSync(path.join(tmpDir, path.dirname(tf)), { recursive: true });
           fs.writeFileSync(
-            path.join(tmpDir, "tests/crew/file1.test.ts"),
+            path.join(tmpDir, tf),
             "test('1', () => expect(1).toBe(1));",
             "utf-8"
           );
@@ -585,7 +591,7 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     };
 
     const verifierOptions = {
-      gitRunner: async () => "M tests/crew/file1.test.ts",
+      gitRunner: async () => "",
       jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
       strykerRunner: async () => ({ status: "Killed" }),
       coverageMeasurer: async () => 100,
@@ -638,11 +644,13 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     assert.strictEqual(storeItems.length, 1);
     const item = storeItems[0];
     assert.strictEqual(item?.file, "src/file1.ts");
-    assert.strictEqual(item?.testFile, "tests/crew/file1.test.ts");
+    const testFileStr = String(item?.testFile || "");
+    assert.ok(testFileStr.startsWith("tests/crew/file1."), "testFile starts with stem");
+    assert.ok(testFileStr.endsWith(".test.ts"), "testFile ends with .test.ts");
 
     const addCall = gitCalls.find((c) => c.args[0] === "add");
     assert.ok(addCall, "git add must be called");
-    assert.strictEqual(addCall.args[1], "tests/crew/file1.test.ts");
+    assert.strictEqual(addCall.args[1], testFileStr);
 
     const checkoutCall = gitCalls.find((c) => c.args[0] === "checkout" && c.args[1] === "-B");
     assert.ok(checkoutCall, "git checkout -B must be called");
@@ -704,12 +712,15 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
       runner: {
         run: async (options: any) => {
           const prompt = options.profile?.args?.[1] || "";
+          const match = prompt.match(/Test File Path:\s*([^\s\n]+)/);
+          const targetTf = match ? match[1] : null;
           for (let i = 1; i <= 5; i++) {
             if (prompt.includes(`src/file${i}.ts`)) {
               writtenKeys.push(`file${i}`);
-              fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
+              const tf = targetTf || `tests/crew/file${i}.test.ts`;
+              fs.mkdirSync(path.join(tmpDir, path.dirname(tf)), { recursive: true });
               fs.writeFileSync(
-                path.join(tmpDir, `tests/crew/file${i}.test.ts`),
+                path.join(tmpDir, tf),
                 "test('1', () => expect(1).toBe(1));",
                 "utf-8"
               );
@@ -735,7 +746,7 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     };
 
     const verifierOptions = {
-      gitRunner: async () => "M tests/crew/file1.test.ts",
+      gitRunner: async () => "",
       jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
       strykerRunner: async () => ({ status: "Killed" }),
       coverageMeasurer: async () => 100,
@@ -837,10 +848,13 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
 
     const writerOptions = {
       runner: {
-        run: async () => {
-          fs.mkdirSync(path.join(tmpDir, "tests/crew"), { recursive: true });
+        run: async (options: any) => {
+          const prompt = options.profile?.args?.[1] || "";
+          const match = prompt.match(/Test File Path:\s*([^\s\n]+)/);
+          const tf = match ? match[1] : "tests/crew/file1.test.ts";
+          fs.mkdirSync(path.join(tmpDir, path.dirname(tf)), { recursive: true });
           fs.writeFileSync(
-            path.join(tmpDir, "tests/crew/file1.test.ts"),
+            path.join(tmpDir, tf),
             "test('1', () => expect(1).toBe(1));",
             "utf-8"
           );
@@ -1068,5 +1082,134 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     } finally {
       process.exitCode = oldExitCode;
     }
+  });
+
+  it("Three keys in a row fail with a 429 error: the night stops writing, the rest are skipped_cap, the report says why", async () => {
+    const nightId = "night-429-test";
+    const config = loadCrewConfig();
+    const runsDir = path.join(tmpDir, "runs");
+    const nightDir = path.join(runsDir, nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const store = new CheckpointStore(path.join(nightDir, "store.json"));
+    const runLog = new RunLog({ runsDir, nightId });
+
+    const reportPath = path.join(tmpDir, "reports/mutation/mutation.json");
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+
+    const filesObj: Record<string, any> = {};
+    for (let i = 1; i <= 5; i++) {
+      filesObj[`src/file${i}.ts`] = {
+        mutants: [
+          {
+            id: `${i}`,
+            mutatorName: "EqualityOperator",
+            replacement: "===",
+            location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+            status: "Survived",
+          },
+        ],
+      };
+    }
+    fs.writeFileSync(reportPath, JSON.stringify({ schemaVersion: "1", files: filesObj }), "utf-8");
+
+    let writerCalls = 0;
+    const writerOptions = {
+      runner: {
+        run: async (options: any) => {
+          writerCalls++;
+          return {
+            exitCode: 1,
+            stdout: JSON.stringify({
+              outcome: { status: "failed" },
+              exit_code: 1,
+              exit_classification: "failed",
+              final_text: "429 Too Many Requests: Rate limit exceeded or quota exhausted",
+            }),
+            stderr: "429 Too Many Requests",
+            timedOut: false,
+            status: "failed",
+          };
+        },
+      } as any,
+    };
+
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
+      writerOptions,
+    });
+
+    const records = runLog.readRecords();
+    const blockedRecord = records.find((r) => r.agent === "runner" && r.event === "blocked");
+    assert.ok(blockedRecord, "Runner must log blocked event");
+    assert.strictEqual(blockedRecord.detail?.reason, "model_unavailable");
+
+    const storeValues = Object.values(store.getAll());
+    const skippedCapItems = storeValues.filter((r) => r.state === "skipped_cap");
+    assert.ok(skippedCapItems.length >= 2, "Remaining keys must be marked skipped_cap");
+
+    const reportJsonPath = path.join(tmpDir, "reports", nightId, "report.json");
+    assert.ok(fs.existsSync(reportJsonPath));
+    const reportData = JSON.parse(fs.readFileSync(reportJsonPath, "utf-8"));
+    assert.strictEqual(reportData.honestFailures.modelUnavailable, true);
+  });
+
+  it("A $1 cost cap: once the logged cost passes $1, the remaining keys are skipped_cap", async () => {
+    const nightId = "night-cost-1usd-test";
+    const config = loadCrewConfig({ CREW_COST_CAP_USD: "1.0" });
+    const runsDir = path.join(tmpDir, "runs");
+    const nightDir = path.join(runsDir, nightId);
+    fs.mkdirSync(nightDir, { recursive: true });
+
+    const store = new CheckpointStore(path.join(nightDir, "store.json"));
+    const runLog = new RunLog({ runsDir, nightId });
+
+    runLog.append({
+      agent: "writer",
+      event: "try_finished",
+      key: "key0",
+      costUsd: 1.50,
+    });
+
+    const reportPath = path.join(tmpDir, "reports/mutation/mutation.json");
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+    fs.writeFileSync(
+      reportPath,
+      JSON.stringify({
+        schemaVersion: "1",
+        files: {
+          "src/file1.ts": {
+            mutants: [
+              {
+                id: "1",
+                mutatorName: "EqualityOperator",
+                replacement: "===",
+                location: { start: { line: 10, column: 1 }, end: { line: 10, column: 5 } },
+                status: "Survived",
+              },
+            ],
+          },
+        },
+      }),
+      "utf-8"
+    );
+
+    await runNight({
+      nightId,
+      cwd: tmpDir,
+      config,
+      store,
+      runLog,
+      scoutOptions: { mutationReportPath: reportPath, strykerRunner: async () => {} },
+    });
+
+    const storeValues = Object.values(store.getAll());
+    assert.strictEqual(storeValues.length, 1);
+    assert.strictEqual(storeValues[0].state, "skipped_cap");
   });
 });

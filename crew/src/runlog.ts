@@ -130,7 +130,33 @@ export class RunLog {
       .split("\n")
       .filter((line: string) => line.trim().length > 0);
 
-    return lines.map((line: string) => JSON.parse(line) as StepRecord);
+    const records: StepRecord[] = [];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const isLast = i === lines.length - 1;
+      try {
+        records.push(JSON.parse(line) as StepRecord);
+      } catch (err) {
+        if (isLast) {
+          const validLines = lines.slice(0, i);
+          fs.writeFileSync(
+            this.logFilePath,
+            validLines.length > 0 ? validLines.join("\n") + "\n" : "",
+            "utf-8"
+          );
+          const droppedRecord = this.append({
+            agent: "runner",
+            event: "blocked",
+            detail: { reason: "log_line_dropped" },
+          });
+          records.push(droppedRecord);
+        } else {
+          throw new Error(`Corrupted log line at line ${i + 1}`);
+        }
+      }
+    }
+
+    return records;
   }
 
   public getLogFilePath(): string {

@@ -8,7 +8,7 @@ const nightId = "night-plug-gk";
 const reportPath = path.join(tmpDir, "reports/mutation/mutation.json");
 
 const verifierOptions = {
-  gitRunner: async () => " M tests/crew/file1.test.ts",
+  gitRunner: async () => "",
   jestRunner: async () => ({ code: 0, stdout: "PASS", stderr: "" }),
   strykerRunner: async () => ({ status: "Killed" }),
   coverageMeasurer: async () => 100,
@@ -17,7 +17,9 @@ const verifierOptions = {
 const writerOptions = {
   runner: {
     run: async (options) => {
-      const testFile = "tests/crew/file1.test.ts";
+      const prompt = options.profile?.args?.[1] || "";
+      const match = prompt.match(/Test File Path:\s*([^\s\n]+)/);
+      let testFile = match ? match[1] : "tests/crew/file1.test.ts";
 
       fs.mkdirSync(path.join(tmpDir, path.dirname(testFile)), { recursive: true });
       fs.writeFileSync(
@@ -47,7 +49,7 @@ const delayMs = process.env.FAKE_GK_DELAY_MS
   : 3000;
 
 const githubClient = {
-  findOpenPullRequest: async () => null,
+  findOpenPullRequest: async () => ({ number: 200, headSha: "sha200", state: "open" }),
   createPullRequest: async (branch, title, body) => {
     return { number: 200, headSha: "sha200", state: "open" };
   },
@@ -79,7 +81,7 @@ runNight({
   writerOptions,
   verifierOptions,
   githubClient,
-  gatekeeperOptions: { gitRunner: async () => "" },
+  gatekeeperOptions: { gitRunner: async () => "", maxWaitMs: 10, pollIntervalMs: 0 },
   reporterOptions,
 }).catch((err) => {
   console.error("Child night failed:", err);

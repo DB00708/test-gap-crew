@@ -12,7 +12,7 @@ const delayMs = process.env.FAKE_VERIFIER_DELAY_MS
   : 0;
 
 const verifierOptions = {
-  gitRunner: async () => " M tests/crew/file1.test.ts",
+  gitRunner: async () => "",
   jestRunner: async (testFile) => {
     if (testFile.includes("file2") && delayMs > 0) {
       await new Promise((r) => setTimeout(r, delayMs));
@@ -27,9 +27,8 @@ const writerOptions = {
   runner: {
     run: async (options) => {
       const prompt = options.profile?.args?.[1] || "";
-      let testFile = "tests/crew/file1.test.ts";
-      if (prompt.includes("src/file2.ts")) testFile = "tests/crew/file2.test.ts";
-      if (prompt.includes("src/file3.ts")) testFile = "tests/crew/file3.test.ts";
+      const match = prompt.match(/Test File Path:\s*([^\s\n]+)/);
+      let testFile = match ? match[1] : "tests/crew/file1.test.ts";
 
       fs.mkdirSync(path.join(tmpDir, path.dirname(testFile)), { recursive: true });
       fs.writeFileSync(

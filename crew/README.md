@@ -70,6 +70,18 @@ After the night shift workflow completes:
 - **Step Summary**: View the morning report headline and run facts directly in `$GITHUB_STEP_SUMMARY` on the GitHub Actions run summary page.
 - **Log Branch**: The full run logs (`store.json`, `runlog.jsonl`, `omega-journal.json`, `report.json`, and `report.html`) are automatically committed and pushed to branch `night-logs/<night_id>-<run_number>` under `night-logs/<night_id>/`.
 
+## Failure Cases Handling
+
+- **Accepted tests deleted before commit**: Each mutant receives its own test file (`tests/crew/<stem>.<mutantId>.test.ts`), and accepted test content is stored in CheckpointStore to commit even if disk files are wiped by rollback.
+- **Restart repeat self-check error**: Rule 2 flags a repeat only when two `try_started` events for the same try exist and the first already had `try_finished`.
+- **Headline kill undercounting**: Headline counts every key with an `accepted` verdict as killed, whether merged or unmerged.
+- **Model key or credit unavailable**: After 3 consecutive keys fail every try with key/credit errors (e.g. 401, 403, 429, quota), writing stops, a `runner` `model_unavailable` event is logged, remaining keys are marked `skipped_cap`, and the report states why.
+- **Half-written last log line**: `RunLog.readRecords` drops an unparseable last line, logs `log_line_dropped`, and resumes; unparseable middle lines throw a clear line-number error.
+- **Duplicate key queued**: Scout skips keys already in queue or store, and the night runner ignores duplicate queue entries.
+- **Sonar API unavailable**: Logs `sonar_unavailable` and falls back to mutating source files.
+- **PR check stays red**: The PR remains unmerged and the key is marked `pr_blocked`.
+- **Cost cap reached**: Once logged spending passes `CREW_COST_CAP_USD` (e.g. $1), remaining keys are marked `skipped_cap`.
+
 ## Gatekeeper Required Checks
 
 The Gatekeeper fails closed and only merges PRs when all required checks present on the head commit are completed with a `success` conclusion.
