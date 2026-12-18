@@ -100,7 +100,8 @@ describe("Pull-the-plug resilience test", () => {
     let key1Finished = false;
     let key2Started = false;
 
-    for (let attempts = 0; attempts < 50; attempts++) {
+    // A busy CI runner can take several seconds to finish key 1, so wait up to 30 s.
+    for (let attempts = 0; attempts < 300; attempts++) {
       await new Promise((resolve) => setTimeout(resolve, 100));
       if (fs.existsSync(logFilePath)) {
         const content = fs.readFileSync(logFilePath, "utf-8");
