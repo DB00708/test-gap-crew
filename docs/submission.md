@@ -14,7 +14,7 @@
 - **Run Log Locations**:
   - **Proof night (`2026-12-18-proof`)**: Branch `night-logs/2026-12-18-proof-7` (`night-logs/2026-12-18-proof/omega-journal.json`, `night-logs/2026-12-18-proof/report.html`, `night-logs/2026-12-18-proof/report.json`). 4 of 4 surviving mutants killed, crew PRs 19 and 20 merged, self-check passed, $0.38 cost.
   - **Pull-the-plug night (`2026-12-18-plug`)**: Branch `night-logs/2026-12-18-plug-8` (`night-logs/2026-12-18-plug/omega-journal.json`, `night-logs/2026-12-18-plug/report.html`, `night-logs/2026-12-18-plug/report.json`). `kill -9` at 2026-12-18T04:49:58Z after 6 verdicts; restart logged `resumed` with `skippedFinal: 6`; Rule 2 passed (no key repeated); 24 of 24 killed; crew PRs 25, 26 and 27; $1.65 cost.
-  - **Official night (`2026-12-18-official`)**: Branch `night-logs/2026-12-18-official-9` (`night-logs/2026-12-18-official/omega-journal.json`, `night-logs/2026-12-18-official/report.html`, `night-logs/2026-12-18-official/report.json`). Started 2026-12-18 around 06:11 UTC, 2 chained segments of 200 minutes, $20 cap. Mutants killed: TBD (official night). Crew PRs merged: TBD (official night). Total cost: TBD (official night).
+  - **Official night (`2026-12-18-official`)**: Branch `night-logs/2026-12-18-official-9` (`night-logs/2026-12-18-official/omega-journal.json`, `night-logs/2026-12-18-official/report.html`, `night-logs/2026-12-18-official/report.json`). Started 2026-12-18 around 06:11 UTC, 2 chained segments of 200 minutes, $20 cap. Ran 7.07 hours unattended (06:11 to 13:15 UTC) across 2 chained segments, with 1 resume that skipped 55 finished steps. Killed 94 of 95 surviving mutants; the 1 left is a timeout that may be an equivalent mutant. Self-check passed on all 4 rules. Crew PRs 30 to 37 merged (8 files). Total cost $6.96.
 
 ---
 
@@ -45,5 +45,5 @@
 ## What Does Not Work Yet or Was Left Out
 
 - **Red Check Resolution**: One crew PR (26) was held by a red check caused by a slow unit test, requiring PR 28 to fix the issue and trigger a green re-run before merging.
-- **Official Night Metrics**: Final counts for mutants killed, PRs merged, and exact cost for the official night are TBD (official night).
+- **One mutant left**: on the official night, 1 of 95 mutants in `src/colorModels/hslString.ts` timed out instead of being killed, and the report marks it as needing a person.
 - **Scope Limits**: Current agent focus is restricted to unit test mutation coverage for `colord`; integration test setups across external databases or services were left out.
