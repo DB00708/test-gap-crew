@@ -321,7 +321,7 @@ export function buildReportData(options: ReporterOptions): ReportData {
   };
 
   // 6. Run Facts
-  const timestamps = logRecords.map((r) => new Date(r.ts).getTime()).filter((t) => !isNaN(t));
+  const timestamps = logRecords.map((r) => new Date(r.ts).getTime()).filter((t) => !Number.isNaN(t));
   const startTime = timestamps.length > 0 ? new Date(Math.min(...timestamps)).toISOString() : new Date().toISOString();
   const endTime = timestamps.length > 0 ? new Date(Math.max(...timestamps)).toISOString() : new Date().toISOString();
   const durationMs = Math.max(0, new Date(endTime).getTime() - new Date(startTime).getTime());

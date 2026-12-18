@@ -5,7 +5,7 @@ import {
   Sandbox,
 } from "@future-agi/omega-core";
 import { execFileSync } from "child_process";
-import { createHash } from "crypto";
+import { createHash, randomBytes } from "crypto";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
@@ -185,7 +185,7 @@ export async function runWriter(
 
   const resultFilePath = path.join(
     os.tmpdir(),
-    `tirion-result-${Date.now()}-${Math.random().toString(36).substring(2)}.json`
+    `tirion-result-${Date.now()}-${randomBytes(8).toString("hex")}.json`
   );
 
   const profile = createShellSubagentProfile({
@@ -266,10 +266,11 @@ export async function runWriter(
         }
       }
       if (!rawJson && subagentResult.stdout) {
-        const match = subagentResult.stdout.match(/\{[\s\S]*\}/);
-        if (match) {
+        const firstBrace = subagentResult.stdout.indexOf("{");
+        const lastBrace = subagentResult.stdout.lastIndexOf("}");
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
           try {
-            rawJson = JSON.parse(match[0]) as TirionResultJson;
+            rawJson = JSON.parse(subagentResult.stdout.substring(firstBrace, lastBrace + 1)) as TirionResultJson;
           } catch {
             // ignore parse error
           }
