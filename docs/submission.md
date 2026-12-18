@@ -12,9 +12,9 @@
 - **Repository Link**: https://github.com/DB00708/test-gap-crew
 - **SonarQube Link**: https://sonarcloud.io/project/overview?id=DB00708_test-gap-crew (Quality gate on `main` is checked on every PR by the `SonarCloud Code Analysis` check)
 - **Run Log Locations**:
-  - **Proof night (`2026-12-18-proof`)**: Branch `night-logs/2026-12-18-proof-7` (`omega-journal.json`, `reports/2026-12-18-proof/report.html`, `reports/2026-12-18-proof/report.json`). 4 of 4 surviving mutants killed, crew PRs 19 and 20 merged, self-check passed, $0.38 cost.
-  - **Pull-the-plug night (`2026-12-18-plug`)**: Branch `night-logs/2026-12-18-plug-8` (`omega-journal.json`, `reports/2026-12-18-plug/report.html`, `reports/2026-12-18-plug/report.json`). `kill -9` at 2026-12-18T04:49:58Z after 6 verdicts; restart logged `resumed` with `skippedFinal: 6`; Rule 2 passed (no key repeated); 24 of 24 killed; crew PRs 25, 26 and 27; $1.65 cost.
-  - **Official night (`2026-12-18-official`)**: Branch `night-logs/2026-12-18-official-1` (`omega-journal.json`, `reports/2026-12-18-official/report.html`, `reports/2026-12-18-official/report.json`). Started 2026-12-18 around 06:11 UTC, 2 chained segments of 200 minutes, $20 cap. Mutants killed: TBD (official night). Crew PRs merged: TBD (official night). Total cost: TBD (official night).
+  - **Proof night (`2026-12-18-proof`)**: Branch `night-logs/2026-12-18-proof-7` (`night-logs/2026-12-18-proof/omega-journal.json`, `night-logs/2026-12-18-proof/report.html`, `night-logs/2026-12-18-proof/report.json`). 4 of 4 surviving mutants killed, crew PRs 19 and 20 merged, self-check passed, $0.38 cost.
+  - **Pull-the-plug night (`2026-12-18-plug`)**: Branch `night-logs/2026-12-18-plug-8` (`night-logs/2026-12-18-plug/omega-journal.json`, `night-logs/2026-12-18-plug/report.html`, `night-logs/2026-12-18-plug/report.json`). `kill -9` at 2026-12-18T04:49:58Z after 6 verdicts; restart logged `resumed` with `skippedFinal: 6`; Rule 2 passed (no key repeated); 24 of 24 killed; crew PRs 25, 26 and 27; $1.65 cost.
+  - **Official night (`2026-12-18-official`)**: Branch `night-logs/2026-12-18-official-9` (`night-logs/2026-12-18-official/omega-journal.json`, `night-logs/2026-12-18-official/report.html`, `night-logs/2026-12-18-official/report.json`). Started 2026-12-18 around 06:11 UTC, 2 chained segments of 200 minutes, $20 cap. Mutants killed: TBD (official night). Crew PRs merged: TBD (official night). Total cost: TBD (official night).
 
 ---
 
