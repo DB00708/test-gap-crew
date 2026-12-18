@@ -23,5 +23,19 @@ describe("hsl color model lightness threshold", () => {
     });
     expect(hslaToRgba({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ r: 255, g: 0, b: 0, a: 1 });
     expect(parseHsla({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+
+    let count = 0;
+    const l = {
+      valueOf() {
+        count++;
+        return count === 1 ? 50 : 0;
+      },
+    } as unknown as number;
+    expect(hslaToHsva({ h: 0, s: 100, l, a: 1 })).toEqual({
+      h: 0,
+      s: 200,
+      v: 100,
+      a: 1,
+    });
   });
 });
