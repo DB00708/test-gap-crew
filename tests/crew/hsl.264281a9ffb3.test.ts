@@ -14,5 +14,17 @@ describe("hsvaToHsla lightness threshold boundary", () => {
       l: 50,
       a: 1,
     });
+    expect(hsvaToHsla({ h: 120, s: 40, v: 50, a: 1 })).toEqual({
+      h: 120,
+      s: 25,
+      l: 40,
+      a: 1,
+    });
+    expect(hsvaToHsla({ h: 120, s: 50, v: 80, a: 1 })).toEqual({
+      h: 120,
+      s: 50,
+      l: 60,
+      a: 1,
+    });
   });
 });
