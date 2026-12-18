@@ -41,10 +41,32 @@ jobs:
         with:
           node-version: "22.18"
 
+      # Tirion's installer asks GitHub's API without a token, and a busy runner network can hit the
+      # anonymous rate limit (HTTP 403). Keep the installed binary in the Actions cache and retry the install.
+      - name: Restore Tirion from cache
+        id: tirion-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.tirion-bin
+          key: tirion-0.4.0-${{ runner.os }}-${{ runner.arch }}
+
       - name: Install Tirion
+        if: steps.tirion-cache.outputs.cache-hit != 'true'
         run: |
-          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --version 0.4.0
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export TIRION_INSTALL_DIR="$HOME/.tirion-bin"
+          for attempt in 1 2 3 4; do
+            if curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --version 0.4.0; then
+              exit 0
+            fi
+            echo "Tirion install failed (attempt $attempt); waiting before the next try"
+            sleep $((attempt * 60))
+          done
+          exit 1
+
+      - name: Put Tirion on the PATH
+        run: |
+          echo "$HOME/.tirion-bin" >> "$GITHUB_PATH"
+          "$HOME/.tirion-bin/tirion" --version
 
       - name: Store the model key
         env:
@@ -163,5 +185,6 @@ jobs:
             git diff --name-only "$GITHUB_SHA" HEAD -- .github/workflows
             exit 1
           fi
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$branch"
+          # A re-run of this workflow reuses the run number, so replace the branch an earlier attempt pushed.
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$branch"
           echo "- Branch: \`$branch\`" >> "$GITHUB_STEP_SUMMARY"
