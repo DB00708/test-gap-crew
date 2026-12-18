@@ -76,19 +76,6 @@ runs:
           --bearer-token-env-var SONAR_TOKEN --http-header "SONARQUBE_ORG=$SONAR_ORGANIZATION"
         printf 'Bearer %s' "$SONAR_TOKEN" | tirion mcp secret set sonarqube --header Authorization
         tirion mcp test sonarqube
-        # Unattended runs refuse network calls unless consent is stated up front.
-        # Allow the Sonar MCP tools, and network only to Sonar's API host.
-        settings="${TIRION_SETTINGS_PATH:-}"
-        if [ -z "$settings" ]; then
-          settings=$(find "$HOME" -name user-settings.toml -path '*config*' 2>/dev/null | head -1)
-        fi
-        test -n "$settings" || { echo "::error::Could not find Tirion's user-settings.toml"; exit 1; }
-        if grep -q '^\[permissions\]' "$settings"; then
-          echo "::error::$settings already has a [permissions] table; merge the Sonar rules by hand"
-          exit 1
-        fi
-        printf '\n[permissions]\nallow = ["MCP(mcp__sonarqube__*)", "Net(api.sonarcloud.io)"]\nunattended_network_consent = ["api.sonarcloud.io"]\n' >> "$settings"
-        tirion config validate --strict
 
     - name: Install dependencies
       shell: bash

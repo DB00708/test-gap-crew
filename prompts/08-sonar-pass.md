@@ -2,6 +2,8 @@
 
 You have an MCP server named `sonarqube`. It connects to SonarQube Cloud for organization `db00708`, project `DB00708_test-gap-crew`. Use its tools for every Sonar fact in this task. Do not guess Sonar data.
 
+If a `sonarqube` tool call fails, stop: write the exact error in `docs/sonar-pass.md`, change no code, and end. Never write an issue, rule key or number that a tool did not return. Never add type stub files (`*.d.ts`) or `!` non-null assertions to silence the compiler.
+
 ## Steps
 
 1. Use the `sonarqube` tools to read:
