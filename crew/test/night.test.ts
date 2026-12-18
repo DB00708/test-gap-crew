@@ -650,12 +650,12 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
 
     const addCall = gitCalls.find((c) => c.args[0] === "add");
     assert.ok(addCall, "git add must be called");
-    assert.strictEqual(addCall.args[1], testFileStr);
+    assert.strictEqual(addCall!.args[1], testFileStr);
 
     const checkoutCall = gitCalls.find((c) => c.args[0] === "checkout" && c.args[1] === "-B");
     assert.ok(checkoutCall, "git checkout -B must be called");
-    assert.strictEqual(checkoutCall.args[2], "night/night-accepted-file-test/src-file1-ts");
-    assert.ok(!checkoutCall.args[2].includes("unknown"));
+    assert.strictEqual(checkoutCall!.args[2], "night/night-accepted-file-test/src-file1-ts");
+    assert.ok(!checkoutCall!.args[2].includes("unknown"));
   });
 
   it("with CREW_STOP_AFTER_MINUTES and a fake clock, segment 1 stops after 2 of 5 keys and exits 0; segment 2 finishes other 3 keys; Scout ran once; no key written twice", async () => {
@@ -779,7 +779,7 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     const logRecordsSeg1 = runLog.readRecords();
     const seg1Ended = logRecordsSeg1.find((r) => r.event === "segment_ended");
     assert.ok(seg1Ended, "Segment 1 should log segment_ended event");
-    assert.strictEqual(seg1Ended.detail?.reason, "deadline");
+    assert.strictEqual(seg1Ended!.detail?.reason, "deadline");
 
     const seg1Report = JSON.parse(fs.readFileSync(path.join(tmpDir, "reports", nightId, "report.json"), "utf-8"));
     assert.strictEqual(seg1Report.headline.isPartial, true, "Segment 1 report must be partial");
@@ -909,7 +909,7 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     );
     assert.ok(prBlockedRecord, "log.jsonl must contain a pr_blocked record for Gatekeeper failure");
     assert.ok(
-      String(prBlockedRecord.detail?.message || "").includes("GitHub API error"),
+      String(prBlockedRecord!.detail?.message || "").includes("GitHub API error"),
       "pr_blocked record detail message should explain failure"
     );
 
@@ -1147,7 +1147,7 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
     const records = runLog.readRecords();
     const blockedRecord = records.find((r) => r.agent === "runner" && r.event === "blocked");
     assert.ok(blockedRecord, "Runner must log blocked event");
-    assert.strictEqual(blockedRecord.detail?.reason, "model_unavailable");
+    assert.strictEqual(blockedRecord!.detail?.reason, "model_unavailable");
 
     const storeValues = Object.values(store.getAll());
     const skippedCapItems = storeValues.filter((r) => r.state === "skipped_cap");

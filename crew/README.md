@@ -90,3 +90,7 @@ The Gatekeeper fails closed and only merges PRs when all required checks present
 - Override with environment variable `CREW_REQUIRED_CHECKS` (e.g. `CREW_REQUIRED_CHECKS="Build and Test"` to make Sonar check optional).
 - `SonarCloud Code Analysis` is the quality gate check; `SonarQube Cloud Scan` runs the scan only and is not counted as the gate result.
 
+## Decision log
+
+- The PRD's machine-sleep case does not apply: the night runs on GitHub Actions runners, and a long night is split into chained jobs that resume from the Omega journal. The pull-the-plug test covers a killed runner.
+

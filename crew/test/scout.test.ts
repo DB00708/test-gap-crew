@@ -98,19 +98,19 @@ describe("Scout Agent", () => {
 
     const rangeItem = items.find((i) => i.file === "src/range.ts");
     assert.ok(rangeItem);
-    assert.strictEqual(rangeItem.mutantId.length, 12);
-    assert.strictEqual(rangeItem.strykerId, "412");
-    assert.strictEqual(rangeItem.line, 14);
-    assert.strictEqual(rangeItem.mutator, "EqualityOperator");
-    assert.strictEqual(rangeItem.replacement, "<=");
-    assert.strictEqual(rangeItem.status, "Survived");
-    assert.ok(rangeItem.testFile.startsWith("tests/crew/range."), "testFile starts with stem");
-    assert.ok(rangeItem.testFile.endsWith(".test.ts"), "testFile ends with .test.ts");
+    assert.strictEqual(rangeItem!.mutantId.length, 12);
+    assert.strictEqual(rangeItem!.strykerId, "412");
+    assert.strictEqual(rangeItem!.line, 14);
+    assert.strictEqual(rangeItem!.mutator, "EqualityOperator");
+    assert.strictEqual(rangeItem!.replacement, "<=");
+    assert.strictEqual(rangeItem!.status, "Survived");
+    assert.ok(rangeItem!.testFile.startsWith("tests/crew/range."), "testFile starts with stem");
+    assert.ok(rangeItem!.testFile.endsWith(".test.ts"), "testFile ends with .test.ts");
 
     const utilsItem = items.find((i) => i.file === "src/utils.ts");
     assert.ok(utilsItem);
-    assert.strictEqual(utilsItem.strykerId, "501");
-    assert.strictEqual(utilsItem.status, "NoCoverage");
+    assert.strictEqual(utilsItem!.strykerId, "501");
+    assert.strictEqual(utilsItem!.status, "NoCoverage");
   });
 
   it("skips keys already in a final state in the store", async () => {
@@ -168,7 +168,7 @@ describe("Scout Agent", () => {
       (r) => r.agent === "scout" && r.event === "blocked"
     );
     assert.ok(sonarRecord);
-    assert.strictEqual(sonarRecord.detail?.reason, "sonar_unavailable");
+    assert.strictEqual(sonarRecord!.detail?.reason, "sonar_unavailable");
   });
 
   it("fetches uncovered files from SonarQube web API when credentials are set", async () => {
@@ -320,7 +320,7 @@ describe("Scout Agent", () => {
       (r) => r.agent === "scout" && r.event === "blocked"
     );
     assert.ok(sonarRecord);
-    assert.strictEqual(sonarRecord.detail?.reason, "sonar_no_gaps");
+    assert.strictEqual(sonarRecord!.detail?.reason, "sonar_no_gaps");
   });
 
   it("respects CREW_SCOUT_MAX_FILES limit", async () => {
@@ -418,6 +418,6 @@ describe("Scout Agent", () => {
     const records = runLog.readRecords();
     const sonarRecord = records.find((r) => r.agent === "scout" && r.event === "blocked");
     assert.ok(sonarRecord);
-    assert.strictEqual(sonarRecord.detail?.reason, "sonar_unavailable");
+    assert.strictEqual(sonarRecord!.detail?.reason, "sonar_unavailable");
   });
 });

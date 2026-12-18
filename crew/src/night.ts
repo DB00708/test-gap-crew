@@ -261,7 +261,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     ],
   });
 
-  const scoutStep = scoutEpoch.steps.find((s) => s.stepId === "scout");
+  const scoutStep = scoutEpoch.steps.find((s: any) => s.stepId === "scout");
   if (!scoutStep || scoutStep.status === "failed" || !scoutStep.result) {
     return failNightOnScout(scoutStep?.error || "Scout step failed");
   }
@@ -450,7 +450,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
         });
 
         const writerStep = writerEpoch.steps.find(
-          (s) => s.stepId === `writer-try-${tryNum}`
+          (s: any) => s.stepId === `writer-try-${tryNum}`
         );
 
         if (!writerStep || writerStep.status === "failed" || !writerStep.result) {
@@ -524,7 +524,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
         });
 
         const verifyStep = verifierEpoch.steps.find(
-          (s) => s.stepId === `verify-try-${tryNum}`
+          (s: any) => s.stepId === `verify-try-${tryNum}`
         );
 
         if (!verifyStep || verifyStep.status === "failed" || !verifyStep.result) {
@@ -776,7 +776,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
   });
 
   const gatekeeperStep = gatekeeperEpoch.steps.find(
-    (s) => s.stepId === `gatekeeper-${segmentIndex}`
+    (s: any) => s.stepId === `gatekeeper-${segmentIndex}`
   );
   if (gatekeeperStep?.result) {
     const rawGk = gatekeeperStep.result as any;

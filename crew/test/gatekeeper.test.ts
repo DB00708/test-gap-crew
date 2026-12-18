@@ -356,13 +356,13 @@ describe("Gatekeeper Agent", () => {
 
       const pushCall = gitCalls.find((c) => c.args[0] === "push");
       assert.ok(pushCall, "git push must be called");
-      assert.ok(!pushCall.args.some((a) => a.includes(secretToken)), "push arguments must not contain token");
+      assert.ok(!pushCall!.args.some((a) => a.includes(secretToken)), "push arguments must not contain token");
 
-      assert.ok(pushCall.env, "push call must have extra environment");
-      assert.strictEqual(pushCall.env.GIT_CONFIG_COUNT, "1");
-      assert.strictEqual(pushCall.env.GIT_CONFIG_KEY_0, "http.https://github.com/.extraheader");
+      assert.ok(pushCall!.env, "push call must have extra environment");
+      assert.strictEqual(pushCall!.env!.GIT_CONFIG_COUNT, "1");
+      assert.strictEqual(pushCall!.env!.GIT_CONFIG_KEY_0, "http.https://github.com/.extraheader");
       const expectedB64 = Buffer.from(`x-access-token:${secretToken}`).toString("base64");
-      assert.strictEqual(pushCall.env.GIT_CONFIG_VALUE_0, `AUTHORIZATION: basic ${expectedB64}`);
+      assert.strictEqual(pushCall!.env!.GIT_CONFIG_VALUE_0, `AUTHORIZATION: basic ${expectedB64}`);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

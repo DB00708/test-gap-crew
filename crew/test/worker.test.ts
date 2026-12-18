@@ -85,7 +85,7 @@ describe("CrewWorker with fake-tirion", () => {
     for (const item of items) {
       const rec = store.get(item.key);
       assert.ok(rec);
-      assert.strictEqual(rec.writerStatus, "proposed");
+      assert.strictEqual(rec!.writerStatus, "proposed");
     }
 
     const records1 = runLog.readRecords();
@@ -274,7 +274,7 @@ describe("CrewWorker with fake-tirion", () => {
     for (const item of items) {
       const rec = store2.get(item.key);
       assert.ok(rec);
-      assert.strictEqual(rec.writerStatus, "proposed");
+      assert.strictEqual(rec!.writerStatus, "proposed");
     }
   });
 
@@ -312,7 +312,7 @@ describe("CrewWorker with fake-tirion", () => {
 
     const rec = store.get(items[0].key);
     assert.ok(rec);
-    assert.strictEqual(rec.state, "skipped_cap");
+    assert.strictEqual(rec!.state, "skipped_cap");
   });
 
   it("retries once on exit 75 lost connection", async () => {
@@ -368,7 +368,7 @@ describe("CrewWorker with fake-tirion", () => {
 
     const rec = store.get(items[0].key);
     assert.ok(rec);
-    assert.strictEqual(rec.state, "needs_you");
+    assert.strictEqual(rec!.state, "needs_you");
 
     const records = runLog.readRecords();
     const tryFinished = records.filter((r) => r.event === "try_finished");
