@@ -1,0 +1,80 @@
+[
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/hslString.ts",
+    "branch": "night/2026-12-18-official/src-colorModels-hslString-ts",
+    "prNumber": 0,
+    "keys": [
+      "b9e710f75c29:fe6568d3751a:140bedbf9c3f",
+      "61fae5518110:fe6568d3751a:140bedbf9c3f",
+      "800d8f3f9b5c:fe6568d3751a:140bedbf9c3f",
+      "7e02f0bcbc4a:fe6568d3751a:140bedbf9c3f",
+      "d9ec559d39ad:fe6568d3751a:140bedbf9c3f",
+      "7332a1b2ffb5:fe6568d3751a:140bedbf9c3f",
+      "f88523837923:fe6568d3751a:140bedbf9c3f",
+      "5d675ef5a862:fe6568d3751a:140bedbf9c3f",
+      "33676b8a8155:fe6568d3751a:140bedbf9c3f",
+      "8d9d5b6fc7d9:fe6568d3751a:140bedbf9c3f",
+      "7dae3eb1984f:fe6568d3751a:140bedbf9c3f",
+      "b332bb225854:fe6568d3751a:140bedbf9c3f",
+      "e622f598c5f2:fe6568d3751a:140bedbf9c3f",
+      "938f0771e4dd:fe6568d3751a:140bedbf9c3f",
+      "7fbd47130af3:fe6568d3751a:140bedbf9c3f",
+      "aa8554ac182f:fe6568d3751a:140bedbf9c3f",
+      "6bcbe5c2cd93:fe6568d3751a:140bedbf9c3f",
+      "a43885b4ff78:fe6568d3751a:140bedbf9c3f",
+      "b4c083d389d5:fe6568d3751a:140bedbf9c3f",
+      "fa1c0e56efdb:fe6568d3751a:140bedbf9c3f",
+      "1688386b5c53:fe6568d3751a:140bedbf9c3f",
+      "7d243482cc3a:fe6568d3751a:140bedbf9c3f"
+    ],
+    "checks": {
+      "ci": "pending",
+      "sonarGate": "pending"
+    },
+    "result": "blocked"
+  },
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/hsv.ts",
+    "branch": "night/2026-12-18-official/src-colorModels-hsv-ts",
+    "prNumber": 36,
+    "keys": [
+      "8de865be99b4:a39d611e68e9:140bedbf9c3f",
+      "fcf9d699f2e0:a39d611e68e9:140bedbf9c3f"
+    ],
+    "checks": {
+      "ci": "pass",
+      "sonarGate": "OK"
+    },
+    "result": "merged"
+  },
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/hwbString.ts",
+    "branch": "night/2026-12-18-official/src-colorModels-hwbString-ts",
+    "prNumber": 37,
+    "keys": [
+      "2463ab6fae7f:c35b37099129:140bedbf9c3f",
+      "f2db820c4481:c35b37099129:140bedbf9c3f",
+      "1d4f9bb052c9:c35b37099129:140bedbf9c3f",
+      "d616a2eb41b0:c35b37099129:140bedbf9c3f",
+      "b7f4539a8a37:c35b37099129:140bedbf9c3f",
+      "7b61415f1f03:c35b37099129:140bedbf9c3f",
+      "d43556d2b4e7:c35b37099129:140bedbf9c3f",
+      "d7143dbdad13:c35b37099129:140bedbf9c3f",
+      "abe0235a82e9:c35b37099129:140bedbf9c3f",
+      "5ae90ac109cc:c35b37099129:140bedbf9c3f",
+      "89c8c8215446:c35b37099129:140bedbf9c3f",
+      "0ec05159c64e:c35b37099129:140bedbf9c3f",
+      "9831e35337d1:c35b37099129:140bedbf9c3f",
+      "b08ba06950e1:c35b37099129:140bedbf9c3f",
+      "22a694b81783:c35b37099129:140bedbf9c3f"
+    ],
+    "checks": {
+      "ci": "pass",
+      "sonarGate": "OK"
+    },
+    "result": "merged"
+  }
+]

@@ -1,0 +1,2943 @@
+{
+  "0a2b86ce5fa5:cc896cd65a26:140bedbf9c3f": {
+    "key": "0a2b86ce5fa5:cc896cd65a26:140bedbf9c3f",
+    "mutantId": "0a2b86ce5fa5",
+    "file": "src/colord.ts",
+    "testFile": "tests/crew/colord.0a2b86ce5fa5.test.ts",
+    "line": 55,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:36:46.799Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.085416,
+    "acceptedTest": {
+      "path": "tests/crew/colord.0a2b86ce5fa5.test.ts",
+      "content": "import { colord } from \"../../src\";\n\ndescribe(\"colord isDark exact threshold\", () => {\n  it(\"returns false for a color with brightness equal to 0.5\", () => {\n    expect(colord({ r: 90, g: 150, b: 110 }).isDark()).toBe(false);\n    expect(colord({ r: 127.5, g: 127.5, b: 127.5 }).isDark()).toBe(false);\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "0a2b86ce5fa5:cc896cd65a26:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "1ce7e59da67e:cc896cd65a26:140bedbf9c3f": {
+    "key": "1ce7e59da67e:cc896cd65a26:140bedbf9c3f",
+    "mutantId": "1ce7e59da67e",
+    "file": "src/colord.ts",
+    "testFile": "tests/crew/colord.1ce7e59da67e.test.ts",
+    "line": 63,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:36:46.801Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.045751,
+    "acceptedTest": {
+      "path": "tests/crew/colord.1ce7e59da67e.test.ts",
+      "content": "import { colord } from \"../../src\";\n\ndescribe(\"colord isLight exact threshold\", () => {\n  it(\"returns true for a color with brightness equal to 0.5\", () => {\n    expect(colord({ r: 127.5, g: 127.5, b: 127.5 }).isLight()).toBe(true);\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "1ce7e59da67e:cc896cd65a26:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "b81469627d51:18fe18cc5a52:140bedbf9c3f": {
+    "key": "b81469627d51:18fe18cc5a52:140bedbf9c3f",
+    "mutantId": "b81469627d51",
+    "file": "src/colorModels/cmyk.ts",
+    "testFile": "tests/crew/cmyk.b81469627d51.test.ts",
+    "line": 68,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:38:53.223Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.063625,
+    "acceptedTest": {
+      "path": "tests/crew/cmyk.b81469627d51.test.ts",
+      "content": "import { parseCmyka } from \"../../src/colorModels/cmyk\";\n\ndescribe(\"parseCmyka missing channel validation\", () => {\n  it(\"returns null when any required CMYK channel is missing\", () => {\n    expect(parseCmyka({ m: 0, y: 0, k: 0 })).toBeNull();\n    expect(parseCmyka({ c: 0, y: 0, k: 0 })).toBeNull();\n    expect(parseCmyka({ c: 0, m: 0, k: 0 })).toBeNull();\n    expect(parseCmyka({ c: 0, m: 0, y: 0 })).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "b81469627d51:18fe18cc5a52:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "9b4c9cc8e7ac:18fe18cc5a52:140bedbf9c3f": {
+    "key": "9b4c9cc8e7ac:18fe18cc5a52:140bedbf9c3f",
+    "mutantId": "9b4c9cc8e7ac",
+    "file": "src/colorModels/cmyk.ts",
+    "testFile": "tests/crew/cmyk.9b4c9cc8e7ac.test.ts",
+    "line": 68,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:38:53.224Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.042323,
+    "acceptedTest": {
+      "path": "tests/crew/cmyk.9b4c9cc8e7ac.test.ts",
+      "content": "import { parseCmyka } from \"../../src/colorModels/cmyk\";\n\ndescribe(\"parseCmyka\", () => {\n  it(\"returns null when required CMYK channels are missing\", () => {\n    expect(parseCmyka({ m: 0, y: 0, k: 0 })).toBeNull();\n    expect(parseCmyka({ c: 0, y: 0, k: 0 })).toBeNull();\n    expect(parseCmyka({ c: 0, m: 0, k: 0 })).toBeNull();\n    expect(parseCmyka({ c: 0, m: 0, y: 0 })).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "9b4c9cc8e7ac:18fe18cc5a52:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "ae3d5ad9f343:18fe18cc5a52:140bedbf9c3f": {
+    "key": "ae3d5ad9f343:18fe18cc5a52:140bedbf9c3f",
+    "mutantId": "ae3d5ad9f343",
+    "file": "src/colorModels/cmyk.ts",
+    "testFile": "tests/crew/cmyk.ae3d5ad9f343.test.ts",
+    "line": 68,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:38:53.225Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.050513,
+    "acceptedTest": {
+      "path": "tests/crew/cmyk.ae3d5ad9f343.test.ts",
+      "content": "import { parseCmyka } from \"../../src/colorModels/cmyk\";\n\ndescribe(\"parseCmyka\", () => {\n  it(\"returns null when a color component is missing even if k is present\", () => {\n    expect(parseCmyka({ m: 10, y: 10, k: 10 } as any)).toBeNull();\n    expect(parseCmyka({ c: 10, y: 10, k: 10 } as any)).toBeNull();\n    expect(parseCmyka({ c: 10, m: 10, k: 10 } as any)).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "ae3d5ad9f343:18fe18cc5a52:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "a8327496b698:18fe18cc5a52:140bedbf9c3f": {
+    "key": "a8327496b698:18fe18cc5a52:140bedbf9c3f",
+    "mutantId": "a8327496b698",
+    "file": "src/colorModels/cmyk.ts",
+    "testFile": "tests/crew/cmyk.a8327496b698.test.ts",
+    "line": 68,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:38:53.226Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.075106,
+    "acceptedTest": {
+      "path": "tests/crew/cmyk.a8327496b698.test.ts",
+      "content": "import { parseCmyka } from \"../../src/colorModels/cmyk\";\n\ndescribe(\"parseCmyka\", () => {\n  it(\"returns null if any required CMYK channel is missing\", () => {\n    expect(parseCmyka({ m: 0, y: 0, k: 0 })).toBeNull();\n    expect(parseCmyka({ c: 0, y: 0, k: 0 })).toBeNull();\n    expect(parseCmyka({ c: 0, m: 0, k: 0 })).toBeNull();\n    expect(parseCmyka({ c: 0, m: 0, y: 0 })).toBeNull();\n    expect(parseCmyka({})).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "a8327496b698:18fe18cc5a52:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "e3f5ebf4f194:18fe18cc5a52:140bedbf9c3f": {
+    "key": "e3f5ebf4f194:18fe18cc5a52:140bedbf9c3f",
+    "mutantId": "e3f5ebf4f194",
+    "file": "src/colorModels/cmyk.ts",
+    "testFile": "tests/crew/cmyk.e3f5ebf4f194.test.ts",
+    "line": 68,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:38:53.226Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.04451,
+    "acceptedTest": {
+      "path": "tests/crew/cmyk.e3f5ebf4f194.test.ts",
+      "content": "import { parseCmyka } from \"../../src/colorModels/cmyk\";\n\ndescribe(\"parseCmyka\", () => {\n  it(\"returns null when cyan or magenta channel is missing\", () => {\n    expect(parseCmyka({ m: 10, y: 20, k: 30 })).toBeNull();\n    expect(parseCmyka({ c: 10, y: 20, k: 30 })).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "e3f5ebf4f194:18fe18cc5a52:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "60f1ea44d26a:7ccad2e9f986:140bedbf9c3f": {
+    "key": "60f1ea44d26a:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "60f1ea44d26a",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.60f1ea44d26a.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.327Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.08977,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.60f1ea44d26a.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString mutant test\", () => {\n  it(\"parses CMYK strings with multiple decimal digits in the cyan component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0.25% 0% 0% 0%)\")).toEqual({\n      r: 254,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "60f1ea44d26a:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "61ba32452baa:7ccad2e9f986:140bedbf9c3f": {
+    "key": "61ba32452baa:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "61ba32452baa",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.61ba32452baa.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.328Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.064885,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.61ba32452baa.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString mutant test\", () => {\n  it(\"parses CMYK strings with decimals lacking leading zero and multiple digits in cyan component\", () => {\n    expect(parseCmykaString(\"device-cmyk(.25 0 0 0)\")).toEqual({\n      r: 191,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "61ba32452baa:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "8db116be7387:7ccad2e9f986:140bedbf9c3f": {
+    "key": "8db116be7387:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "8db116be7387",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.8db116be7387.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.329Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.06528,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.8db116be7387.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString mutant test\", () => {\n  it(\"parses CMYK strings with leading decimal point without integer part in cyan component\", () => {\n    expect(parseCmykaString(\"device-cmyk(.5% 0% 0% 0%)\")).toEqual({\n      r: 254,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "8db116be7387:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "e2a29cf9e03f:7ccad2e9f986:140bedbf9c3f": {
+    "key": "e2a29cf9e03f:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "e2a29cf9e03f",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.e2a29cf9e03f.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.330Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.042386,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.e2a29cf9e03f.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString mutant test e2a29cf9e03f\", () => {\n  it(\"parses scientific notation in cyan component without explicit sign in exponent\", () => {\n    expect(parseCmykaString(\"device-cmyk(1e1% 0% 0% 0%)\")).toEqual({\n      r: 230,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "e2a29cf9e03f:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "35b6772d39e5:7ccad2e9f986:140bedbf9c3f": {
+    "key": "35b6772d39e5:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "35b6772d39e5",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.35b6772d39e5.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.331Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.051309,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.35b6772d39e5.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString scientific notation\", () => {\n  it(\"parses CMYK strings with scientific notation exponents containing explicit sign\", () => {\n    expect(parseCmykaString(\"device-cmyk(1e+2% 0% 0% 0%)\")).toEqual({\n      r: 0,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n    expect(parseCmykaString(\"device-cmyk(1000e-1% 0% 0% 0%)\")).toEqual({\n      r: 0,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "35b6772d39e5:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "22b566259df0:7ccad2e9f986:140bedbf9c3f": {
+    "key": "22b566259df0:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "22b566259df0",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.22b566259df0.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.332Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.053045,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.22b566259df0.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString cyan scientific notation\", () => {\n  it(\"parses CMYK strings with scientific notation in the cyan component\", () => {\n    expect(parseCmykaString(\"device-cmyk(1e2% 0% 0% 0%)\")).toEqual({\n      r: 0,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "22b566259df0:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "ec379c05ae31:7ccad2e9f986:140bedbf9c3f": {
+    "key": "ec379c05ae31:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "ec379c05ae31",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.ec379c05ae31.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.333Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.053515,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.ec379c05ae31.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString cyan multi-digit scientific notation exponent\", () => {\n  it(\"parses CMYK strings with multi-digit scientific notation exponents in cyan\", () => {\n    expect(parseCmykaString(\"device-cmyk(1e10% 0% 0% 0%)\")).toEqual({\n      r: 0,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "ec379c05ae31:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "61fe020aa685:7ccad2e9f986:140bedbf9c3f": {
+    "key": "61fe020aa685:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "61fe020aa685",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.61fe020aa685.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.334Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.042267,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.61fe020aa685.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString mutant tests\", () => {\n  it(\"parses CMYK strings with multiple whitespace characters between the first and second color components\", () => {\n    expect(parseCmykaString(\"device-cmyk(0%  100% 100% 0%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "61fe020aa685:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "c7957c6151e4:7ccad2e9f986:140bedbf9c3f": {
+    "key": "c7957c6151e4:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "c7957c6151e4",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.c7957c6151e4.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.335Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.04982,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.c7957c6151e4.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString\", () => {\n  it(\"parses CMYK strings with explicit signs on the magenta component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% +100% 100% 0%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "c7957c6151e4:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "3c68caa4ffea:7ccad2e9f986:140bedbf9c3f": {
+    "key": "3c68caa4ffea:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "3c68caa4ffea",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.3c68caa4ffea.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.336Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.050814,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.3c68caa4ffea.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString mutant tests\", () => {\n  it(\"returns null when the magenta component has a dot followed by non-digits\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% .a% 0% 0%)\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "3c68caa4ffea:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "ccaf0456c510:7ccad2e9f986:140bedbf9c3f": {
+    "key": "ccaf0456c510:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "ccaf0456c510",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.ccaf0456c510.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.337Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.082581,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.ccaf0456c510.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString\", () => {\n  it(\"parses CMYK strings with multi-digit decimals starting with a dot in the magenta component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% .50% 0% 0%)\")).toEqual({\n      r: 255,\n      g: 254,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "ccaf0456c510:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "fb7b5f463570:7ccad2e9f986:140bedbf9c3f": {
+    "key": "fb7b5f463570:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "fb7b5f463570",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.fb7b5f463570.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.338Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.057771,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.fb7b5f463570.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString regex parsing\", () => {\n  it(\"parses CMYK strings with scientific exponent notation without explicit sign in magenta component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 1e2% 0% 0%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "fb7b5f463570:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "6376eec6e5dc:7ccad2e9f986:140bedbf9c3f": {
+    "key": "6376eec6e5dc:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "6376eec6e5dc",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.6376eec6e5dc.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.339Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.100011,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.6376eec6e5dc.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString magenta scientific notation\", () => {\n  it(\"parses CMYK strings with multi-digit exponents in scientific notation for the magenta component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 1e10% 0% 0%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "6376eec6e5dc:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "58db4cefebd8:7ccad2e9f986:140bedbf9c3f": {
+    "key": "58db4cefebd8:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "58db4cefebd8",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.58db4cefebd8.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.340Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.046659,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.58db4cefebd8.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString multiple spaces between magenta and yellow\", () => {\n  it(\"parses CMYK strings with multiple spaces between magenta and yellow components\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0%  0% 0%)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "58db4cefebd8:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "23f95f0ca413:7ccad2e9f986:140bedbf9c3f": {
+    "key": "23f95f0ca413:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "23f95f0ca413",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.23f95f0ca413.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 2,
+    "updatedAt": "2026-12-18T09:40:59.341Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.038963,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.23f95f0ca413.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString parse yellow component with explicit sign\", () => {\n  it(\"parses CMYK strings with an explicit plus sign in the yellow component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% +50% 0%)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 128,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "23f95f0ca413:7ccad2e9f986:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "aaf8d6c5e7c0:7ccad2e9f986:140bedbf9c3f": {
+    "key": "aaf8d6c5e7c0:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "aaf8d6c5e7c0",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.aaf8d6c5e7c0.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.342Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.055848,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.aaf8d6c5e7c0.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString mutant aaf8d6c5e7c0\", () => {\n  it(\"parses yellow component with multiple digits after decimal point and no leading integer\", () => {\n    expect(parseCmykaString(\"device-cmyk(0 0 .50 0)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 128,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "aaf8d6c5e7c0:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "54f76e3de128:7ccad2e9f986:140bedbf9c3f": {
+    "key": "54f76e3de128:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "54f76e3de128",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.54f76e3de128.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.343Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.070281,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.54f76e3de128.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString yellow component leading decimal point\", () => {\n  it(\"parses CMYK strings with a leading decimal point in the yellow component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% .5% 0%)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 254,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "54f76e3de128:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "aa852859e238:7ccad2e9f986:140bedbf9c3f": {
+    "key": "aa852859e238:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "aa852859e238",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.aa852859e238.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.344Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.068149,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.aa852859e238.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString yellow scientific notation with explicit sign\", () => {\n  it(\"parses CMYK strings with scientific notation exponents containing explicit sign in the yellow component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 1e+2% 0%)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 0,\n      a: 1,\n    });\n    expect(parseCmykaString(\"device-cmyk(0% 0% 1000e-1% 0%)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "aa852859e238:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "d8d0fdfa3686:7ccad2e9f986:140bedbf9c3f": {
+    "key": "d8d0fdfa3686:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "d8d0fdfa3686",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.d8d0fdfa3686.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.345Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.056642,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.d8d0fdfa3686.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString yellow scientific notation exponent\", () => {\n  it(\"parses CMYK strings with yellow component exponents having multiple digits\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 1e10% 0%)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "d8d0fdfa3686:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "6fa622f8ccbd:7ccad2e9f986:140bedbf9c3f": {
+    "key": "6fa622f8ccbd:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "6fa622f8ccbd",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.6fa622f8ccbd.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.346Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.047855,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.6fa622f8ccbd.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString\", () => {\n  it(\"parses CMYK strings with multiple spaces between yellow and key components\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0%  0%)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "6fa622f8ccbd:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "bddb35d71c4d:7ccad2e9f986:140bedbf9c3f": {
+    "key": "bddb35d71c4d:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "bddb35d71c4d",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.bddb35d71c4d.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.347Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.059302,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.bddb35d71c4d.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString key component with plus sign\", () => {\n  it(\"parses CMYK strings with explicit plus sign in key component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% +0%)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "bddb35d71c4d:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "d3ef441a9edd:7ccad2e9f986:140bedbf9c3f": {
+    "key": "d3ef441a9edd:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "d3ef441a9edd",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.d3ef441a9edd.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.348Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.088988,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.d3ef441a9edd.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString black component decimal starting with a dot\", () => {\n  it(\"parses CMYK strings with multi-digit decimals starting with a dot for the black component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% .50)\")).toEqual({\n      r: 128,\n      g: 128,\n      b: 128,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "d3ef441a9edd:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "a9e105e32156:7ccad2e9f986:140bedbf9c3f": {
+    "key": "a9e105e32156:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "a9e105e32156",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.a9e105e32156.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.349Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.062969,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.a9e105e32156.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString\", () => {\n  it(\"parses CMYK strings with a decimal value lacking a leading zero in the key component and rejects invalid decimal formats\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% .5%)\")).toEqual({ r: 254, g: 254, b: 254, a: 1 });\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% .abc%)\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "a9e105e32156:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "44c5a2edf77e:7ccad2e9f986:140bedbf9c3f": {
+    "key": "44c5a2edf77e:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "44c5a2edf77e",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.44c5a2edf77e.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.350Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.044849,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.44c5a2edf77e.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString key scientific notation without sign\", () => {\n  it(\"parses CMYK strings with scientific notation without exponent sign in key component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 1e2%)\")).toEqual({\n      r: 0,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "44c5a2edf77e:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "f1169d616804:7ccad2e9f986:140bedbf9c3f": {
+    "key": "f1169d616804:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "f1169d616804",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.f1169d616804.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.351Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.056518,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.f1169d616804.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString scientific notation in black component\", () => {\n  it(\"parses CMYK strings with scientific notation containing sign in the black component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 1e+2%)\")).toEqual({\n      r: 0,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 1e-1%)\")).not.toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "f1169d616804:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "99c20e7e469e:7ccad2e9f986:140bedbf9c3f": {
+    "key": "99c20e7e469e:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "99c20e7e469e",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.99c20e7e469e.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.352Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.057965,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.99c20e7e469e.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString scientific notation multi-digit exponent for black component\", () => {\n  it(\"parses CMYK strings with scientific notation multi-digit exponents in the black component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 1e10%)\")).toEqual({\n      r: 0,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 1000e-10%)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "99c20e7e469e:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "628eaec4266b:7ccad2e9f986:140bedbf9c3f": {
+    "key": "628eaec4266b:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "628eaec4266b",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.628eaec4266b.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.352Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.056844,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.628eaec4266b.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString mutant test\", () => {\n  it(\"parses CMYK strings with scientific notation exponent in the key component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 1e1%)\")).toEqual({\n      r: 230,\n      g: 230,\n      b: 230,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "628eaec4266b:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "8919b711a4f9:7ccad2e9f986:140bedbf9c3f": {
+    "key": "8919b711a4f9:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "8919b711a4f9",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.8919b711a4f9.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.353Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.055323,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.8919b711a4f9.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString parse alpha without space after slash\", () => {\n  it(\"parses CMYK strings with alpha value when there is no space after the slash\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 100% 100% 0%/0.5)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 0.5,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "8919b711a4f9:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "5955461d0039:7ccad2e9f986:140bedbf9c3f": {
+    "key": "5955461d0039:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "5955461d0039",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.5955461d0039.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.354Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.054215,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.5955461d0039.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString parse alpha with explicit plus sign\", () => {\n  it(\"parses CMYK string with explicit plus sign in alpha component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 0% / +0.5)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 255,\n      a: 0.5,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "5955461d0039:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "ef8a97c61288:7ccad2e9f986:140bedbf9c3f": {
+    "key": "ef8a97c61288:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "ef8a97c61288",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.ef8a97c61288.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.355Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.059155,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.ef8a97c61288.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString regex decimal alpha parsing\", () => {\n  it(\"parses CMYK strings with multi-digit fractional alpha values starting with a decimal point\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 100% 100% 0% / .25)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 0.25,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "ef8a97c61288:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "ee3adcb919fc:7ccad2e9f986:140bedbf9c3f": {
+    "key": "ee3adcb919fc:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "ee3adcb919fc",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.ee3adcb919fc.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.356Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.056895,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.ee3adcb919fc.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString mutant test ee3adcb919fc\", () => {\n  it(\"parses device-cmyk string with leading dot decimal alpha component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 0% / .5)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 255,\n      a: 0.5,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "ee3adcb919fc:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "50b6627c67a2:7ccad2e9f986:140bedbf9c3f": {
+    "key": "50b6627c67a2:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "50b6627c67a2",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.50b6627c67a2.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.357Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.050665,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.50b6627c67a2.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString alpha scientific notation\", () => {\n  it(\"parses CMYK strings with scientific notation exponents containing explicit sign in alpha component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 0% / 5e-1)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 255,\n      a: 0.5,\n    });\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 0% / 1e+0)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "50b6627c67a2:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "fef86bcb3ab6:7ccad2e9f986:140bedbf9c3f": {
+    "key": "fef86bcb3ab6:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "fef86bcb3ab6",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.fef86bcb3ab6.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.358Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.04311,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.fef86bcb3ab6.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString alpha multi-digit scientific notation\", () => {\n  it(\"parses CMYK strings with multi-digit scientific notation exponents in alpha component\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 0% / 5e-01)\")).toEqual({\n      r: 255,\n      g: 255,\n      b: 255,\n      a: 0.5,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "fef86bcb3ab6:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "f0747ca04048:7ccad2e9f986:140bedbf9c3f": {
+    "key": "f0747ca04048:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "f0747ca04048",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.f0747ca04048.test.ts",
+    "line": 4,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.359Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.061283,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.f0747ca04048.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString parse invalid alpha trailing characters\", () => {\n  it(\"returns null when alpha component has non-whitespace trailing characters\", () => {\n    expect(parseCmykaString(\"device-cmyk(0% 0% 0% 0% / 1foo)\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "f0747ca04048:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "1b1afcdaf02a:7ccad2e9f986:140bedbf9c3f": {
+    "key": "1b1afcdaf02a:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "1b1afcdaf02a",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.1b1afcdaf02a.test.ts",
+    "line": 16,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.360Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.047621,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.1b1afcdaf02a.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"cmykString mutant tests\", () => {\n  it(\"parses cyan non-percentage value by multiplying by 100\", () => {\n    expect(parseCmykaString(\"device-cmyk(0.5 0 0 0)\")).toEqual({\n      r: 128,\n      g: 255,\n      b: 255,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "1b1afcdaf02a:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "cbe748970ba1:7ccad2e9f986:140bedbf9c3f": {
+    "key": "cbe748970ba1:7ccad2e9f986:140bedbf9c3f",
+    "mutantId": "cbe748970ba1",
+    "file": "src/colorModels/cmykString.ts",
+    "testFile": "tests/crew/cmykString.cbe748970ba1.test.ts",
+    "line": 19,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:40:59.361Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.064057,
+    "acceptedTest": {
+      "path": "tests/crew/cmykString.cbe748970ba1.test.ts",
+      "content": "import { parseCmykaString } from \"../../src/colorModels/cmykString\";\n\ndescribe(\"parseCmykaString key number component\", () => {\n  it(\"parses CMYK strings where key is specified as a number without percentage\", () => {\n    expect(parseCmykaString(\"device-cmyk(0 0 0 0.5)\")).toEqual({\n      r: 128,\n      g: 128,\n      b: 128,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "cbe748970ba1:7ccad2e9f986:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "3eef4ba7004b:d87c7e38ff62:afe60db006de": {
+    "key": "3eef4ba7004b:d87c7e38ff62:afe60db006de",
+    "mutantId": "3eef4ba7004b",
+    "file": "src/colorModels/hex.ts",
+    "testFile": "tests/crew/hex.3eef4ba7004b.test.ts",
+    "line": 66,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:45:05.957Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.14484,
+    "acceptedTest": {
+      "path": "tests/crew/hex.3eef4ba7004b.test.ts",
+      "content": "import { parseHex, rgbaToHex } from \"../../src/colorModels/hex\";\n\ndescribe(\"hex color model byte formatting and bounds\", () => {\n  it(\"converts RGBA object to hexadecimal string for boundary byte values\", () => {\n    expect(rgbaToHex({ r: 0, g: 15, b: 16, a: 1 })).toBe(\"#000f10\");\n    expect(rgbaToHex({ r: 255, g: 255, b: 255, a: 1 })).toBe(\"#ffffff\");\n    expect(rgbaToHex({ r: 255, g: 255, b: 255, a: 0 })).toBe(\"#ffffff00\");\n    expect(rgbaToHex({ r: 255, g: 255, b: 255, a: 0.5 })).toBe(\"#ffffff80\");\n    expect(rgbaToHex({ r: 256, g: 256, b: 256, a: 1 })).toBe(\"#ffffff\");\n    expect(rgbaToHex({ r: -10, g: 0, b: 255, a: 1 })).toBe(\"#0000ff\");\n    expect(parseHex(\"#000f10\")).toEqual({ r: 0, g: 15, b: 16, a: 1 });\n  });\n\n  it(\"formats every byte from 0 to 255 correctly into hex strings\", () => {\n    for (let i = 0; i < 256; i++) {\n      const hex = i.toString(16).padStart(2, \"0\");\n      expect(rgbaToHex({ r: i, g: i, b: i, a: 1 })).toBe(`#${hex}${hex}${hex}`);\n    }\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "3eef4ba7004b:d87c7e38ff62:afe60db006de",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "0c6c9db1510b:f0e45dadafae:e86d2f8d692e": {
+    "key": "0c6c9db1510b:f0e45dadafae:e86d2f8d692e",
+    "mutantId": "0c6c9db1510b",
+    "file": "src/colorModels/hsl.ts",
+    "testFile": "tests/crew/hsl.0c6c9db1510b.test.ts",
+    "line": 34,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:47:11.595Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.15318,
+    "acceptedTest": {
+      "path": "tests/crew/hsl.0c6c9db1510b.test.ts",
+      "content": "import { hslaToHsva, hslaToRgba, parseHsla } from \"../../src/colorModels/hsl\";\n\ndescribe(\"hsl color model lightness threshold\", () => {\n  it(\"converts HSLA color object to HSVA correctly at 50% lightness boundary\", () => {\n    expect(hslaToHsva({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ h: 0, s: 100, v: 100, a: 1 });\n    expect(hslaToHsva({ h: 180, s: 50, l: 50, a: 1 })).toEqual({\n      h: 180,\n      s: 66.66666666666666,\n      v: 75,\n      a: 1,\n    });\n    expect(hslaToHsva({ h: 120, s: 50, l: 40, a: 1 })).toEqual({\n      h: 120,\n      s: 66.66666666666666,\n      v: 60,\n      a: 1,\n    });\n    expect(hslaToHsva({ h: 120, s: 50, l: 60, a: 1 })).toEqual({\n      h: 120,\n      s: 50,\n      v: 80,\n      a: 1,\n    });\n    expect(hslaToRgba({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ r: 255, g: 0, b: 0, a: 1 });\n    expect(parseHsla({ h: 0, s: 100, l: 50, a: 1 })).toEqual({ r: 255, g: 0, b: 0, a: 1 });\n\n    let count = 0;\n    const l = {\n      valueOf() {\n        count++;\n        return count === 1 ? 50 : 0;\n      },\n    } as unknown as number;\n    expect(hslaToHsva({ h: 0, s: 100, l, a: 1 })).toEqual({\n      h: 0,\n      s: 200,\n      v: 100,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "0c6c9db1510b:f0e45dadafae:e86d2f8d692e",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "264281a9ffb3:f0e45dadafae:a4d56b41003a": {
+    "key": "264281a9ffb3:f0e45dadafae:a4d56b41003a",
+    "mutantId": "264281a9ffb3",
+    "file": "src/colorModels/hsl.ts",
+    "testFile": "tests/crew/hsl.264281a9ffb3.test.ts",
+    "line": 49,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:47:11.596Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.175339,
+    "acceptedTest": {
+      "path": "tests/crew/hsl.264281a9ffb3.test.ts",
+      "content": "import { hsvaToHsla } from \"../../src/colorModels/hsl\";\n\ndescribe(\"hsvaToHsla lightness threshold boundary\", () => {\n  it(\"converts HSVA to HSLA correctly when hh equals 100 at the 50% lightness boundary\", () => {\n    expect(hsvaToHsla({ h: 180, s: 40, v: 62.5, a: 0.8 })).toEqual({\n      h: 180,\n      s: 25,\n      l: 50,\n      a: 0.8,\n    });\n    expect(hsvaToHsla({ h: 0, s: 100, v: 100, a: 1 })).toEqual({\n      h: 0,\n      s: 100,\n      l: 50,\n      a: 1,\n    });\n    expect(hsvaToHsla({ h: 120, s: 40, v: 50, a: 1 })).toEqual({\n      h: 120,\n      s: 25,\n      l: 40,\n      a: 1,\n    });\n    expect(hsvaToHsla({ h: 120, s: 50, v: 80, a: 1 })).toEqual({\n      h: 120,\n      s: 50,\n      l: 60,\n      a: 1,\n    });\n    expect(hsvaToHsla({ h: 0, s: 0, v: 50, a: 1 })).toEqual({\n      h: 0,\n      s: 0,\n      l: 50,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "264281a9ffb3:f0e45dadafae:a4d56b41003a",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "d38e30fe7881:fe6568d3751a:140bedbf9c3f": {
+    "key": "d38e30fe7881:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "d38e30fe7881",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.d38e30fe7881.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:49:17.528Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.050778,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.d38e30fe7881.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString commaHslaMatcher alpha sign mutator test\", () => {\n  it(\"parses comma-separated HSLA strings with explicit plus sign in alpha value\", () => {\n    expect(parseHslaString(\"hsla(0, 100%, 50%, +0.5)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 0.5,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "d38e30fe7881:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "36089036f9ea:fe6568d3751a:140bedbf9c3f": {
+    "key": "36089036f9ea:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "36089036f9ea",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.36089036f9ea.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:49:17.530Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.078386,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.36089036f9ea.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString commaHslaMatcher alpha multi-digit percentage\", () => {\n  it(\"parses comma-separated HSLA strings with multi-digit percentage alpha values\", () => {\n    expect(parseHslaString(\"hsla(0, 0%, 0%, 50%)\")).toEqual({\n      r: 0,\n      g: 0,\n      b: 0,\n      a: 0.5,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "36089036f9ea:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "13bef88cefb2:fe6568d3751a:140bedbf9c3f": {
+    "key": "13bef88cefb2:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "13bef88cefb2",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.13bef88cefb2.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:49:17.531Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.092017,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.13bef88cefb2.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString alpha exponential notation parsing\", () => {\n  it(\"parses comma-separated HSL strings with alpha specified in exponential notation without an explicit sign\", () => {\n    expect(parseHslaString(\"hsla(0, 100%, 50%, 1e0)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "13bef88cefb2:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "ee8f413263a1:fe6568d3751a:140bedbf9c3f": {
+    "key": "ee8f413263a1:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "ee8f413263a1",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.ee8f413263a1.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:49:17.533Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.048516,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.ee8f413263a1.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString\", () => {\n  it(\"parses comma-separated HSL strings with exponential notation containing multi-digit exponents in alpha\", () => {\n    expect(parseHslaString(\"hsla(0, 100%, 50%, 1e-01)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 0.1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "ee8f413263a1:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "fc94d0cad0e0:fe6568d3751a:140bedbf9c3f": {
+    "key": "fc94d0cad0e0:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "fc94d0cad0e0",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.fc94d0cad0e0.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:49:17.533Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.12492,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.fc94d0cad0e0.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString\", () => {\n  it(\"rejects comma-separated HSL strings with non-whitespace trailing characters in alpha\", () => {\n    expect(parseHslaString(\"hsla(0, 100%, 50%, 0.5foo)\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "fc94d0cad0e0:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "2397ba97ee30:fe6568d3751a:140bedbf9c3f": {
+    "key": "2397ba97ee30:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "2397ba97ee30",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.2397ba97ee30.test.ts",
+    "line": 12,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:49:17.534Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.062309,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.2397ba97ee30.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString space-separated syntax\", () => {\n  it(\"returns null when HSL string has leading characters before hsl\", () => {\n    expect(parseHslaString(\"invalid hsl(0 100% 50%)\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "2397ba97ee30:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "05f9a3a5d9a1:fe6568d3751a:140bedbf9c3f": {
+    "key": "05f9a3a5d9a1:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "05f9a3a5d9a1",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.05f9a3a5d9a1.test.ts",
+    "line": 12,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T09:49:17.534Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.042043,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.05f9a3a5d9a1.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString space syntax end anchor\", () => {\n  it(\"returns null when space-separated HSL string has trailing characters\", () => {\n    expect(parseHslaString(\"hsl(0 0% 0%)invalid\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "05f9a3a5d9a1:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "f9b2ee902c64:fe6568d3751a:140bedbf9c3f": {
+    "key": "f9b2ee902c64:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "f9b2ee902c64",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.f9b2ee902c64.test.ts",
+    "line": 12,
+    "state": "merged",
+    "try": 2,
+    "updatedAt": "2026-12-18T09:49:17.535Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.146527,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.f9b2ee902c64.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher hue with positive sign\", () => {\n  it(\"parses space-separated HSL strings with a positive sign in hue\", () => {\n    expect(parseHslaString(\"hsl(+120 100% 50%)\")).toEqual({\n      r: 0,\n      g: 255,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "f9b2ee902c64:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "fb8ebf4333ca:fe6568d3751a:140bedbf9c3f": {
+    "key": "fb8ebf4333ca:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "fb8ebf4333ca",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.fb8ebf4333ca.test.ts",
+    "line": 12,
+    "state": "merged",
+    "try": 2,
+    "updatedAt": "2026-12-18T09:49:17.536Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.13014,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.fb8ebf4333ca.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher hue exponent\", () => {\n  it(\"parses space-separated HSL strings with multi-digit scientific notation hue exponent\", () => {\n    expect(parseHslaString(\"hsl(1e10 50% 50%)\")).toEqual({\n      r: 148.75,\n      g: 63.75,\n      b: 191.25,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "fb8ebf4333ca:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "b9e710f75c29:fe6568d3751a:140bedbf9c3f": {
+    "key": "b9e710f75c29:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "b9e710f75c29",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.b9e710f75c29.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.051Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.054488,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.b9e710f75c29.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher explicit positive sign saturation\", () => {\n  it(\"parses space-separated HSL strings with explicit plus sign in saturation\", () => {\n    expect(parseHslaString(\"hsl(120 +100% 50%)\")).toEqual({\n      r: 0,\n      g: 255,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "b9e710f75c29:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "61fae5518110:fe6568d3751a:140bedbf9c3f": {
+    "key": "61fae5518110:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "61fae5518110",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.61fae5518110.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.052Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.053364,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.61fae5518110.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher multiple spaces after hue unit\", () => {\n  it(\"parses space-separated HSL strings with multiple spaces after the hue unit\", () => {\n    expect(parseHslaString(\"hsl(120deg  100% 50%)\")).toEqual({\n      r: 0,\n      g: 255,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "61fae5518110:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "800d8f3f9b5c:fe6568d3751a:140bedbf9c3f": {
+    "key": "800d8f3f9b5c:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "800d8f3f9b5c",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.800d8f3f9b5c.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.052Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.048217,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.800d8f3f9b5c.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher saturation multiple decimal digits\", () => {\n  it(\"parses space-separated HSL strings with multiple decimal places in saturation\", () => {\n    expect(parseHslaString(\"hsl(0 50.25% 50%)\")).toEqual({\n      r: 191.56875,\n      g: 63.43125,\n      b: 63.43125,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "800d8f3f9b5c:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "7e02f0bcbc4a:fe6568d3751a:140bedbf9c3f": {
+    "key": "7e02f0bcbc4a:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "7e02f0bcbc4a",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.7e02f0bcbc4a.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 2,
+    "updatedAt": "2026-12-18T13:11:37.053Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.069162,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.7e02f0bcbc4a.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher saturation fractional value\", () => {\n  it(\"parses HSL string with fractional saturation starting with a decimal point and multiple digits\", () => {\n    expect(parseHslaString(\"hsl(0 .12% 50%)\")).not.toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "7e02f0bcbc4a:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "d9ec559d39ad:fe6568d3751a:140bedbf9c3f": {
+    "key": "d9ec559d39ad:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "d9ec559d39ad",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.d9ec559d39ad.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.053Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.056493,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.d9ec559d39ad.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString saturation scientific notation in space syntax\", () => {\n  it(\"parses space-separated HSL strings with explicit sign in exponent saturation\", () => {\n    expect(parseHslaString(\"hsl(0 1e+2% 50%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "d9ec559d39ad:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "7332a1b2ffb5:fe6568d3751a:140bedbf9c3f": {
+    "key": "7332a1b2ffb5:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "7332a1b2ffb5",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.7332a1b2ffb5.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.056Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.046124,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.7332a1b2ffb5.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher saturation scientific notation exponent\", () => {\n  it(\"parses space-separated HSL string with multi-digit exponent in saturation scientific notation\", () => {\n    expect(parseHslaString(\"hsl(0 1e-10% 50%)\")).not.toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "7332a1b2ffb5:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "f88523837923:fe6568d3751a:140bedbf9c3f": {
+    "key": "f88523837923:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "f88523837923",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.f88523837923.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.057Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.048416,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.f88523837923.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher multiple spaces between saturation and lightness\", () => {\n  it(\"parses space-separated HSL strings with multiple spaces between saturation and lightness\", () => {\n    expect(parseHslaString(\"hsl(0 100%  50%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "f88523837923:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "5d675ef5a862:fe6568d3751a:140bedbf9c3f": {
+    "key": "5d675ef5a862:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "5d675ef5a862",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.5d675ef5a862.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 2,
+    "updatedAt": "2026-12-18T13:11:37.058Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.147276,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.5d675ef5a862.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString lightness decimal precision in space syntax\", () => {\n  it(\"parses space-separated HSL strings with multiple decimal places in lightness\", () => {\n    expect(parseHslaString(\"hsl(0 0% 50.25%)\")).toEqual({\n      r: 128.1375,\n      g: 128.1375,\n      b: 128.1375,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "5d675ef5a862:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "33676b8a8155:fe6568d3751a:140bedbf9c3f": {
+    "key": "33676b8a8155:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "33676b8a8155",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.33676b8a8155.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.059Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.076444,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.33676b8a8155.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher lightness sign\", () => {\n  it(\"parses space-separated HSL strings with explicit positive sign in lightness\", () => {\n    expect(parseHslaString(\"hsl(0 100% +50%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "33676b8a8155:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "8d9d5b6fc7d9:fe6568d3751a:140bedbf9c3f": {
+    "key": "8d9d5b6fc7d9:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "8d9d5b6fc7d9",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.8d9d5b6fc7d9.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.060Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.064684,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.8d9d5b6fc7d9.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher lightness decimal\", () => {\n  it(\"parses space-separated HSL strings with leading dot and multiple decimal digits in lightness\", () => {\n    expect(parseHslaString(\"hsl(0 0% .50%)\")).toEqual({\n      r: 1.275,\n      g: 1.275,\n      b: 1.275,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "8d9d5b6fc7d9:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "699f09c75aac:fe6568d3751a:140bedbf9c3f": {
+    "key": "699f09c75aac:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "699f09c75aac",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.699f09c75aac.test.ts",
+    "line": 12,
+    "state": "needs_you",
+    "try": 2,
+    "updatedAt": "2026-12-18T11:09:29.428Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.087949,
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "699f09c75aac:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "rejected",
+      "failedCheck": "mutant",
+      "reason": "Target mutant was not killed (status: Timeout)",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Timeout"
+    }
+  },
+  "7dae3eb1984f:fe6568d3751a:140bedbf9c3f": {
+    "key": "7dae3eb1984f:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "7dae3eb1984f",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.7dae3eb1984f.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.060Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.047779,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.7dae3eb1984f.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString lightness exponent in space syntax\", () => {\n  it(\"parses space-separated HSL strings with multi-digit scientific notation exponent in lightness\", () => {\n    expect(parseHslaString(\"hsl(0 100% 1e10%)\")).toEqual({ r: 255, g: 255, b: 255, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "7dae3eb1984f:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "b332bb225854:fe6568d3751a:140bedbf9c3f": {
+    "key": "b332bb225854:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "b332bb225854",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.b332bb225854.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.061Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.07085,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.b332bb225854.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher alpha sign support\", () => {\n  it(\"parses space-separated HSL strings with explicit positive sign in alpha\", () => {\n    expect(parseHslaString(\"hsl(0 0% 0% / +0.5)\")).toEqual({ r: 0, g: 0, b: 0, a: 0.5 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "b332bb225854:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "e622f598c5f2:fe6568d3751a:140bedbf9c3f": {
+    "key": "e622f598c5f2:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "e622f598c5f2",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.e622f598c5f2.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.062Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.05214,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.e622f598c5f2.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString space-separated HSL alpha with multiple decimal places\", () => {\n  it(\"parses space-separated HSL strings with alpha values containing multiple decimal digits\", () => {\n    expect(parseHslaString(\"hsl(0 100% 50% / 0.25)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 0.25,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "e622f598c5f2:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "938f0771e4dd:fe6568d3751a:140bedbf9c3f": {
+    "key": "938f0771e4dd:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "938f0771e4dd",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.938f0771e4dd.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.062Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.052665,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.938f0771e4dd.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher alpha decimal without leading zero\", () => {\n  it(\"parses space-separated HSL strings with alpha values that start with a decimal point and have multiple digits\", () => {\n    expect(parseHslaString(\"hsl(0 0% 0% / .25)\")).toEqual({\n      r: 0,\n      g: 0,\n      b: 0,\n      a: 0.25,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "938f0771e4dd:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "7fbd47130af3:fe6568d3751a:140bedbf9c3f": {
+    "key": "7fbd47130af3:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "7fbd47130af3",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.7fbd47130af3.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.063Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.09683,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.7fbd47130af3.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher scientific notation alpha without sign\", () => {\n  it(\"parses space-separated HSL strings with scientific notation in alpha using exponent without explicit sign\", () => {\n    expect(parseHslaString(\"hsl(0 0% 0% / 5e1%)\")).toEqual({\n      r: 0,\n      g: 0,\n      b: 0,\n      a: 0.5,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "7fbd47130af3:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "aa8554ac182f:fe6568d3751a:140bedbf9c3f": {
+    "key": "aa8554ac182f:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "aa8554ac182f",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.aa8554ac182f.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 2,
+    "updatedAt": "2026-12-18T13:11:37.063Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.121348,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.aa8554ac182f.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher alpha scientific notation\", () => {\n  it(\"parses whitespace-separated HSL strings with signed scientific notation in alpha\", () => {\n    expect(parseHslaString(\"hsl(0 100% 50% / 5e-1)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 0.5,\n    });\n    expect(parseHslaString(\"hsl(0 100% 50% / 1e+0)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "aa8554ac182f:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "6bcbe5c2cd93:fe6568d3751a:140bedbf9c3f": {
+    "key": "6bcbe5c2cd93:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "6bcbe5c2cd93",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.6bcbe5c2cd93.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.064Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.07203,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.6bcbe5c2cd93.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString alpha exponential notation with multi-digit exponent in space syntax\", () => {\n  it(\"parses space-separated HSL strings with multi-digit scientific exponent in alpha component\", () => {\n    expect(parseHslaString(\"hsl(0 0% 0% / 1e-01)\")).toEqual({\n      r: 0,\n      g: 0,\n      b: 0,\n      a: 0.1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "6bcbe5c2cd93:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "a43885b4ff78:fe6568d3751a:140bedbf9c3f": {
+    "key": "a43885b4ff78:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "a43885b4ff78",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.a43885b4ff78.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.064Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.061574,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.a43885b4ff78.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher scientific notation alpha\", () => {\n  it(\"parses space-separated HSL strings with scientific notation in alpha value\", () => {\n    expect(parseHslaString(\"hsl(0 100% 50% / 5e-1)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 0.5,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "a43885b4ff78:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "b4c083d389d5:fe6568d3751a:140bedbf9c3f": {
+    "key": "b4c083d389d5:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "b4c083d389d5",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.b4c083d389d5.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.065Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.079194,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.b4c083d389d5.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher alpha none keyword\", () => {\n  it(\"parses space-separated HSL strings with none as alpha value\", () => {\n    expect(parseHslaString(\"hsl(0 100% 50% / none)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 0,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "b4c083d389d5:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "fa1c0e56efdb:fe6568d3751a:140bedbf9c3f": {
+    "key": "fa1c0e56efdb:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "fa1c0e56efdb",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.fa1c0e56efdb.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.066Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.085068,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.fa1c0e56efdb.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher alpha none keyword\", () => {\n  it(\"parses space-separated HSL strings with none as alpha value and rejects none%\", () => {\n    expect(parseHslaString(\"hsl(0 100% 50% / none)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 0,\n    });\n    expect(parseHslaString(\"hsl(0 100% 50% / none%)\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "fa1c0e56efdb:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "1688386b5c53:fe6568d3751a:140bedbf9c3f": {
+    "key": "1688386b5c53:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "1688386b5c53",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.1688386b5c53.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:11:37.066Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.082683,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.1688386b5c53.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString alpha keyword none in space syntax\", () => {\n  it(\"parses space-separated HSL strings with alpha set to none\", () => {\n    expect(parseHslaString(\"hsl(0 0% 0% / none)\")).toEqual({\n      r: 0,\n      g: 0,\n      b: 0,\n      a: 0,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "1688386b5c53:fe6568d3751a:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "7d243482cc3a:fe6568d3751a:140bedbf9c3f": {
+    "key": "7d243482cc3a:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "7d243482cc3a",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.7d243482cc3a.test.ts",
+    "line": 12,
+    "state": "pr_blocked",
+    "try": 2,
+    "updatedAt": "2026-12-18T13:11:37.067Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.0888,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.7d243482cc3a.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher alpha validation\", () => {\n  it(\"returns null for space-separated HSL strings with non-whitespace characters after alpha value\", () => {\n    expect(parseHslaString(\"hsl(0 100% 50% / 1extra)\")).toBeNull();\n    expect(parseHslaString(\"hsl(0 100% 50% / 50%extra)\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "7d243482cc3a:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "8de865be99b4:a39d611e68e9:140bedbf9c3f": {
+    "key": "8de865be99b4:a39d611e68e9:140bedbf9c3f",
+    "mutantId": "8de865be99b4",
+    "file": "src/colorModels/hsv.ts",
+    "testFile": "tests/crew/hsv.8de865be99b4.test.ts",
+    "line": 20,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:13:43.064Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.059291,
+    "acceptedTest": {
+      "path": "tests/crew/hsv.8de865be99b4.test.ts",
+      "content": "import { parseHsva } from \"../../src/colorModels/hsv\";\n\ndescribe(\"parseHsva missing channel validation\", () => {\n  it(\"returns null when hue or saturation is missing\", () => {\n    expect(parseHsva({ h: 180, v: 50 })).toBeNull();\n    expect(parseHsva({ s: 50, v: 50 })).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "8de865be99b4:a39d611e68e9:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "fcf9d699f2e0:a39d611e68e9:140bedbf9c3f": {
+    "key": "fcf9d699f2e0:a39d611e68e9:140bedbf9c3f",
+    "mutantId": "fcf9d699f2e0",
+    "file": "src/colorModels/hsv.ts",
+    "testFile": "tests/crew/hsv.fcf9d699f2e0.test.ts",
+    "line": 65,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:13:43.065Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.144954,
+    "acceptedTest": {
+      "path": "tests/crew/hsv.fcf9d699f2e0.test.ts",
+      "content": "import { hsvaToRgba } from \"../../src/colorModels/hsv\";\n\ndescribe(\"hsvaToRgba channel normalizes negative zero\", () => {\n  it(\"ensures RGB channels return positive zero rather than negative zero\", () => {\n    const result = hsvaToRgba({ h: 0, s: 0, v: -0, a: 1 });\n    expect(result.r).toBe(0);\n    expect(result.g).toBe(0);\n    expect(result.b).toBe(0);\n    expect(Object.is(result.r, 0)).toBe(true);\n    expect(Object.is(result.g, 0)).toBe(true);\n    expect(Object.is(result.b, 0)).toBe(true);\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "fcf9d699f2e0:a39d611e68e9:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "2463ab6fae7f:c35b37099129:140bedbf9c3f": {
+    "key": "2463ab6fae7f:c35b37099129:140bedbf9c3f",
+    "mutantId": "2463ab6fae7f",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.2463ab6fae7f.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.298Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.053225,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.2463ab6fae7f.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString start anchor validation\", () => {\n  it(\"rejects HWB strings with leading characters before hwb\", () => {\n    expect(parseHwbaString(\"prefix hwb(0 0% 0%)\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "2463ab6fae7f:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "f2db820c4481:c35b37099129:140bedbf9c3f": {
+    "key": "f2db820c4481:c35b37099129:140bedbf9c3f",
+    "mutantId": "f2db820c4481",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.f2db820c4481.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.299Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.042949,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.f2db820c4481.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString end anchor validation\", () => {\n  it(\"rejects HWB strings with trailing characters after closing parenthesis\", () => {\n    expect(parseHwbaString(\"hwb(0 0% 0%) extra\")).toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "f2db820c4481:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "1d4f9bb052c9:c35b37099129:140bedbf9c3f": {
+    "key": "1d4f9bb052c9:c35b37099129:140bedbf9c3f",
+    "mutantId": "1d4f9bb052c9",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.1d4f9bb052c9.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.300Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.059958,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.1d4f9bb052c9.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString exponential hue parsing\", () => {\n  it(\"parses HWB strings with scientific notation containing signs in hue\", () => {\n    expect(parseHwbaString(\"hwb(1e+2 0% 0%)\")).toEqual(parseHwbaString(\"hwb(100 0% 0%)\"));\n    expect(parseHwbaString(\"hwb(1e-1 0% 0%)\")).toEqual(parseHwbaString(\"hwb(0.1 0% 0%)\"));\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "1d4f9bb052c9:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "d616a2eb41b0:c35b37099129:140bedbf9c3f": {
+    "key": "d616a2eb41b0:c35b37099129:140bedbf9c3f",
+    "mutantId": "d616a2eb41b0",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.d616a2eb41b0.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.301Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.054994,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.d616a2eb41b0.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString multi-digit exponential hue parsing\", () => {\n  it(\"parses HWB strings with multi-digit exponents in scientific notation hue\", () => {\n    expect(parseHwbaString(\"hwb(1e10 0% 0%)\")).not.toBeNull();\n    expect(parseHwbaString(\"hwb(1e10 0% 0%)\")).toEqual(parseHwbaString(\"hwb(10000000000 0% 0%)\"));\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "d616a2eb41b0:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "b7f4539a8a37:c35b37099129:140bedbf9c3f": {
+    "key": "b7f4539a8a37:c35b37099129:140bedbf9c3f",
+    "mutantId": "b7f4539a8a37",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.b7f4539a8a37.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.302Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.051868,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.b7f4539a8a37.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString whitespace after hue\", () => {\n  it(\"parses HWB strings with multiple spaces between hue and whiteness\", () => {\n    expect(parseHwbaString(\"hwb(0   0% 0%)\")).toEqual({ r: 255, g: 0, b: 0, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "b7f4539a8a37:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "7b61415f1f03:c35b37099129:140bedbf9c3f": {
+    "key": "7b61415f1f03:c35b37099129:140bedbf9c3f",
+    "mutantId": "7b61415f1f03",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.7b61415f1f03.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.302Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.078093,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.7b61415f1f03.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString signed whiteness parsing\", () => {\n  it(\"parses HWB strings with explicit leading signs in the whiteness component\", () => {\n    expect(parseHwbaString(\"hwb(0 +20% 30%)\")).toEqual(parseHwbaString(\"hwb(0 20% 30%)\"));\n    expect(parseHwbaString(\"hwb(0 +20% 30%)\")).toEqual({ r: 178.5, g: 51, b: 51, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "7b61415f1f03:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "d43556d2b4e7:c35b37099129:140bedbf9c3f": {
+    "key": "d43556d2b4e7:c35b37099129:140bedbf9c3f",
+    "mutantId": "d43556d2b4e7",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.d43556d2b4e7.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.303Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.051949,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.d43556d2b4e7.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString whiteness decimal parsing\", () => {\n  it(\"parses HWB strings with multi-digit decimal whiteness values\", () => {\n    expect(parseHwbaString(\"hwb(0 12.34% 0%)\")).not.toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "d43556d2b4e7:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "d7143dbdad13:c35b37099129:140bedbf9c3f": {
+    "key": "d7143dbdad13:c35b37099129:140bedbf9c3f",
+    "mutantId": "d7143dbdad13",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.d7143dbdad13.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.303Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.051562,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.d7143dbdad13.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString whiteness leading decimal parsing\", () => {\n  it(\"parses HWB strings with whiteness values having leading decimal points and multiple digits\", () => {\n    expect(parseHwbaString(\"hwb(0 .25% 0%)\")).toEqual(parseHwbaString(\"hwb(0 0.25% 0%)\"));\n    expect(parseHwbaString(\"hwb(0 .25% 0%)\")).not.toBeNull();\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "d7143dbdad13:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "abe0235a82e9:c35b37099129:140bedbf9c3f": {
+    "key": "abe0235a82e9:c35b37099129:140bedbf9c3f",
+    "mutantId": "abe0235a82e9",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.abe0235a82e9.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.305Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.061407,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.abe0235a82e9.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString decimal without leading zero\", () => {\n  it(\"parses HWB strings with decimal whiteness without a leading zero\", () => {\n    expect(parseHwbaString(\"hwb(0 .5% 0%)\")).toEqual({ r: 255, g: 1.275, b: 1.275, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "abe0235a82e9:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "5ae90ac109cc:c35b37099129:140bedbf9c3f": {
+    "key": "5ae90ac109cc:c35b37099129:140bedbf9c3f",
+    "mutantId": "5ae90ac109cc",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.5ae90ac109cc.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.305Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.047379,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.5ae90ac109cc.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString whiteness exponential parsing\", () => {\n  it(\"parses HWB strings with scientific notation containing signs in whiteness\", () => {\n    expect(parseHwbaString(\"hwb(0 1e+1% 0%)\")).toEqual(parseHwbaString(\"hwb(0 10% 0%)\"));\n    expect(parseHwbaString(\"hwb(0 1e-1% 0%)\")).toEqual(parseHwbaString(\"hwb(0 0.1% 0%)\"));\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "5ae90ac109cc:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "89c8c8215446:c35b37099129:140bedbf9c3f": {
+    "key": "89c8c8215446:c35b37099129:140bedbf9c3f",
+    "mutantId": "89c8c8215446",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.89c8c8215446.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.306Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.066187,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.89c8c8215446.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString scientific notation in whiteness\", () => {\n  it(\"parses HWB strings with multi-digit exponent scientific notation in whiteness\", () => {\n    expect(parseHwbaString(\"hwb(0 1e10% 0%)\")).toEqual({ r: 255, g: 255, b: 255, a: 1 });\n    expect(parseHwbaString(\"hwb(0 1e+10% 0%)\")).toEqual({ r: 255, g: 255, b: 255, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "89c8c8215446:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "0ec05159c64e:c35b37099129:140bedbf9c3f": {
+    "key": "0ec05159c64e:c35b37099129:140bedbf9c3f",
+    "mutantId": "0ec05159c64e",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.0ec05159c64e.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.306Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.048721,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.0ec05159c64e.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString whitespace parsing\", () => {\n  it(\"parses HWB strings with multiple spaces between whiteness and blackness\", () => {\n    expect(parseHwbaString(\"hwb(0 20%  30%)\")).toEqual(parseHwbaString(\"hwb(0 20% 30%)\"));\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "0ec05159c64e:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "9831e35337d1:c35b37099129:140bedbf9c3f": {
+    "key": "9831e35337d1:c35b37099129:140bedbf9c3f",
+    "mutantId": "9831e35337d1",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.9831e35337d1.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.307Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.063734,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.9831e35337d1.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString signed blackness parsing\", () => {\n  it(\"parses HWB strings with negative blackness values\", () => {\n    expect(parseHwbaString(\"hwb(0 20% -10%)\")).toEqual({ r: 255, g: 51, b: 51, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "9831e35337d1:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "b08ba06950e1:c35b37099129:140bedbf9c3f": {
+    "key": "b08ba06950e1:c35b37099129:140bedbf9c3f",
+    "mutantId": "b08ba06950e1",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.b08ba06950e1.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.307Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.093164,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.b08ba06950e1.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString blackness multiple decimal digits parsing\", () => {\n  it(\"parses HWB strings with multiple decimal digits in blackness value\", () => {\n    expect(parseHwbaString(\"hwb(0 0% 20.12%)\")).toEqual({ r: 203.694, g: 0, b: 0, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "b08ba06950e1:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "22a694b81783:c35b37099129:140bedbf9c3f": {
+    "key": "22a694b81783:c35b37099129:140bedbf9c3f",
+    "mutantId": "22a694b81783",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.22a694b81783.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-18T13:15:49.308Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.065055,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.22a694b81783.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString regex parsing\", () => {\n  it(\"parses HWB strings with decimal blackness values starting with a leading dot and multiple decimal digits\", () => {\n    expect(parseHwbaString(\"hwb(0 20% .25%)\")).toEqual({ r: 254.3625, g: 51, b: 51, a: 1 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "22a694b81783:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  }
+}
