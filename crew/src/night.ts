@@ -344,7 +344,9 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
 
     const maxTries = config.crewMaxTries || 2;
     let rejectionReason: string | undefined;
-    let itemEndedWithModelFailure = true;
+    // A key counts toward model_unavailable only if a try hit a key or credit error and no try did anything else.
+    let sawModelError = false;
+    let sawOtherOutcome = false;
 
     for (let tryNum = 1; tryNum <= maxTries; tryNum++) {
       const checkRecord = store.get(item.key);
@@ -487,7 +489,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
       }
 
       if (writerResult.status === "proposed") {
-        itemEndedWithModelFailure = false;
+        sawOtherOutcome = true;
         store.set(item.key, {
           ...store.get(item.key),
           key: item.key,
@@ -647,8 +649,10 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
           writerResult.status === "failed_try" &&
           /401|403|429|quota|api[\s_-]?key|billing|credit/i.test(errText);
 
-        if (!isModelErr) {
-          itemEndedWithModelFailure = false;
+        if (isModelErr) {
+          sawModelError = true;
+        } else {
+          sawOtherOutcome = true;
         }
 
         if (tryNum === maxTries) {
@@ -673,7 +677,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
       }
     }
 
-    if (itemEndedWithModelFailure) {
+    if (sawModelError && !sawOtherOutcome) {
       consecutiveModelFailures++;
     } else {
       consecutiveModelFailures = 0;
