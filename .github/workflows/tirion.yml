@@ -105,6 +105,11 @@ jobs:
           TIMEOUT_S: ${{ inputs.timeout_s }}
         run: |
           test -f "$PROMPT_FILE" || { echo "::error::No prompt file at $PROMPT_FILE"; exit 1; }
+          # Unattended runs refuse network calls unless consent is stated up front, and an MCP call
+          # names no host, so a host-scoped flag does not cover the Sonar tools (Tirion runs 19-21).
+          # This job's environment holds no GitHub or Sonar token (the Sonar token sits in Tirion's
+          # protected store), so the build run gets open network. The night's Writer keeps no network,
+          # because its environment holds the GitHub token.
           set +e
           tirion --prompt "@$PROMPT_FILE" \
             --format result-json \
@@ -113,7 +118,7 @@ jobs:
             --build-provider-profile "$PROVIDER" \
             --build-base-model "$MODEL" \
             --prompt-permission-mode allow-and-record \
-            --allow-network=registry.npmjs.org \
+            --allow-network \
             > "$RUNNER_TEMP/tirion-stdout.json" 2> "$RUNNER_TEMP/tirion-stderr.log"
           code=$?
           set -e

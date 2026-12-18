@@ -1,0 +1,17 @@
+{
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "session_id": "sess_8f1f84855282df02",
+  "usage": {
+    "input_tokens": 1264281,
+    "output_tokens": 14524,
+    "reasoning_output_tokens": 11156,
+    "cached_input_tokens": 1164342,
+    "estimated_usd_micros": 216706,
+    "priced_provider_calls": 29
+  },
+  "final_text": "### Changed Files\n\n- `crew/src/reporter.ts`: Replaced `isNaN` with `Number.isNaN` (`typescript:S7773`).\n- `crew/src/writer.ts`: Replaced `Math.random()` with `crypto.randomBytes` (`typescript:S2245`) and replaced regex backtracking with `indexOf`/`lastIndexOf` parsing (`typescript:S8786`).\n- `docs/sonar-pass.md`: Documented SonarQube Cloud metrics, quality gate status, tool calls, and resolution details for all 18 open issues.\n- `crew/README.md`: Added the PRD machine-sleep architecture note under a new \"Decision Log\" section."
+}
