@@ -92,22 +92,6 @@ jobs:
             --bearer-token-env-var SONAR_TOKEN --http-header "SONARQUBE_ORG=$SONAR_ORGANIZATION"
           printf 'Bearer %s' "$SONAR_TOKEN" | tirion mcp secret set sonarqube --header Authorization
           tirion mcp test sonarqube
-          # Unattended runs refuse network calls unless consent is stated up front, and an MCP call
-          # names no host, so a host list does not cover it (tested in Tirion run 20). This job's
-          # environment holds no GitHub or Sonar token (the Sonar token sits in Tirion's protected
-          # store), so allow network here. The night's Writer keeps the default (no network),
-          # because its environment holds the GitHub token.
-          settings="${TIRION_SETTINGS_PATH:-}"
-          if [ -z "$settings" ]; then
-            settings=$(find "$HOME" -name user-settings.toml -path '*config*' 2>/dev/null | head -1)
-          fi
-          test -n "$settings" || { echo "::error::Could not find Tirion's user-settings.toml"; exit 1; }
-          if grep -q '^\[permissions\]' "$settings"; then
-            echo "::error::$settings already has a [permissions] table; merge the Sonar rules by hand"
-            exit 1
-          fi
-          printf '\n[permissions]\nallow = ["MCP(mcp__sonarqube__*)", "Net(api.sonarcloud.io)"]\nunattended_network_consent = "allow"\n' >> "$settings"
-          tirion config validate --strict
 
       - name: Install colord dependencies
         run: npm ci
@@ -121,6 +105,11 @@ jobs:
           TIMEOUT_S: ${{ inputs.timeout_s }}
         run: |
           test -f "$PROMPT_FILE" || { echo "::error::No prompt file at $PROMPT_FILE"; exit 1; }
+          # Unattended runs refuse network calls unless consent is stated up front, and an MCP call
+          # names no host, so a host-scoped flag does not cover the Sonar tools (Tirion runs 19-21).
+          # This job's environment holds no GitHub or Sonar token (the Sonar token sits in Tirion's
+          # protected store), so the build run gets open network. The night's Writer keeps no network,
+          # because its environment holds the GitHub token.
           set +e
           tirion --prompt "@$PROMPT_FILE" \
             --format result-json \
@@ -129,7 +118,7 @@ jobs:
             --build-provider-profile "$PROVIDER" \
             --build-base-model "$MODEL" \
             --prompt-permission-mode allow-and-record \
-            --allow-network=registry.npmjs.org \
+            --allow-network \
             > "$RUNNER_TEMP/tirion-stdout.json" 2> "$RUNNER_TEMP/tirion-stderr.log"
           code=$?
           set -e
