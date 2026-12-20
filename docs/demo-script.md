@@ -9,7 +9,8 @@ Total Duration: 2 minutes 50 seconds (5 parts)
 - **What is on screen**: The morning summary report (`report.html`) displaying surviving Stryker mutants and test coverage gaps in the `colord` library.
 - **Exact place to open**: `night-logs/2026-12-18-official/report.html` on log branch `night-logs/2026-12-18-official-9`
 - **Voice-over**:
-  > A surviving mutant is a bug that existing unit tests miss. Here in the morning report from the official night, we see the uncovered code gaps flagged for automated remediation.
+  > A surviving mutant is a bug that existing unit tests miss. The report also scores a proof set: 5 real past bugs from colord's history, undone in a scratch copy; today the crew's tests catch 2 of them.
+  > Here in the morning report from the official night, we see the uncovered code gaps flagged for automated remediation.
 
 ---
 
