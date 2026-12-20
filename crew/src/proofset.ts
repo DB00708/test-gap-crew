@@ -75,7 +75,12 @@ export const defaultJestRunner: JestRunner = async (cwd: string, args: string[])
 
     const content = fs.readFileSync(tmpFile, "utf-8");
     const json = JSON.parse(content);
-    const numFailedTests = typeof json.numFailedTests === "number" ? json.numFailedTests : 0;
+    // A suite that fails to compile or load fails no single test, so count those suites too.
+    const failedSuites =
+      (typeof json.numRuntimeErrorTestSuites === "number" ? json.numRuntimeErrorTestSuites : 0) ||
+      (json.success === false && !json.numFailedTests ? 1 : 0);
+    const numFailedTests =
+      (typeof json.numFailedTests === "number" ? json.numFailedTests : 0) + failedSuites;
     const numTotalTests = typeof json.numTotalTests === "number" ? json.numTotalTests : 0;
     return { numFailedTests, numTotalTests };
   } finally {
@@ -208,7 +213,7 @@ export async function runProofSet(options: {
         continue;
       }
 
-      const modifiedContent = originalContent.replace(bug.find, bug.replace);
+      const modifiedContent = originalContent.replace(bug.find, () => bug.replace);
       fs.writeFileSync(targetFile, modifiedContent, "utf-8");
 
       let caughtByCrew = false;
