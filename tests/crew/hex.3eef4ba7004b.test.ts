@@ -17,4 +17,11 @@ describe("hex color model byte formatting and bounds", () => {
       expect(rgbaToHex({ r: i, g: i, b: i, a: 1 })).toBe(`#${hex}${hex}${hex}`);
     }
   });
+
+  it("formats alpha bytes from 0 to 255 into 2-digit hex representations", () => {
+    for (let i = 0; i < 255; i++) {
+      const hex = i.toString(16).padStart(2, "0");
+      expect(rgbaToHex({ r: 0, g: 0, b: 0, a: i / 255 })).toBe(`#000000${hex}`);
+    }
+  });
 });
