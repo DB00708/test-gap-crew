@@ -158,31 +158,15 @@ describe("defaultJestRunner with a fake npx", () => {
   });
 });
 
-describe("reporter reads the proof set file the night writes", () => {
-  let dir: string;
-  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
-
-  test("uses runs/<night>/proof-set-result.json when present", () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "proofset-report-"));
-    const nightDir = path.join(dir, "runs", "n1");
-    fs.mkdirSync(nightDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(nightDir, "proof-set-result.json"),
-      JSON.stringify({ enabled: true, caughtCount: 2, totalCount: 5, caughtByOriginalCount: 5, baselineCrewPassed: true, details: [] })
-    );
-    const data = buildReportData({ nightId: "n1", cwd: dir });
-    assert.strictEqual(data.proofSet.enabled, true);
-    assert.strictEqual(data.proofSet.caughtCount, 2);
-    assert.strictEqual(data.proofSet.totalCount, 5);
-  });
-
-  test("a broken proof set file leaves the section disabled", () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "proofset-report-"));
-    const nightDir = path.join(dir, "runs", "n1");
-    fs.mkdirSync(nightDir, { recursive: true });
-    fs.writeFileSync(path.join(nightDir, "proof-set-result.json"), "{not json");
-    const data = buildReportData({ nightId: "n1", cwd: dir });
-    assert.strictEqual(data.proofSet.enabled, false);
+describe("reporter without a proof set result", () => {
+  test("leaves the section disabled", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "proofset-report-"));
+    try {
+      const data = buildReportData({ nightId: "n1", cwd: dir });
+      assert.strictEqual(data.proofSet.enabled, false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

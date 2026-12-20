@@ -442,33 +442,8 @@ export function buildReportData(options: ReporterOptions): ReportData {
       details: options.proofSetResult.details || [],
       error: (options.proofSetResult as any).error,
     };
-  } else {
-    // Only the fixed file the night writes is read; no path comes from outside.
-    const defaultResultPath = path.join(runsDir, "proof-set-result.json");
-    const resultPath = fs.existsSync(defaultResultPath) ? defaultResultPath : undefined;
-
-    if (resultPath) {
-      try {
-        const parsed = JSON.parse(fs.readFileSync(resultPath, "utf-8")) as ProofSetResult;
-        proofSet = {
-          enabled: parsed.enabled,
-          caughtCount: parsed.caughtCount,
-          totalCount: parsed.totalCount,
-          caughtByOriginalCount: parsed.caughtByOriginalCount,
-          baselineCrewPassed: parsed.baselineCrewPassed,
-          details: parsed.details,
-        };
-      } catch (err: any) {
-        proofSet = {
-          enabled: false,
-          caughtCount: 0,
-          totalCount: 0,
-          details: [],
-          error: String(err?.message || err),
-        };
-      }
-    }
   }
+  // The night passes the proof set result in; the reporter reads no proof set file.
 
   return {
     schemaVersion: 1,
