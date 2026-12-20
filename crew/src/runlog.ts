@@ -21,7 +21,8 @@ export type EventType =
   | "resumed"
   | "night_started"
   | "night_ended"
-  | "segment_ended";
+  | "segment_ended"
+  | "proof_set_failed";
 
 export type StepState =
   | "queued"

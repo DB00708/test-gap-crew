@@ -1,0 +1,40 @@
+{
+  "description": "Real past bug fixes from colord's CHANGELOG, undone one at a time in a scratch copy. A bug counts as caught when at least one test in tests/crew fails on the scratch copy.",
+  "bugs": [
+    {
+      "id": "cmyk-parse-half-up",
+      "changelog": "2.14.0: parsing CMYK colors rounds a channel that is exactly half up, so device-cmyk(0% 0% 0% 90%) is #1a1a1a and not #191919",
+      "file": "src/colorModels/cmyk.ts",
+      "find": "round(round(255 * (1 - percent / 100) * (1 - cmyka.k / 100), 9));",
+      "replace": "round(255 * (1 - percent / 100) * (1 - cmyka.k / 100));"
+    },
+    {
+      "id": "to-cmyk-half-up",
+      "changelog": "2.14.0: toCmyk() and toCmykString() round a percent that is exactly half up, so #050808 is c: 38, not c: 37",
+      "file": "src/colorModels/cmyk.ts",
+      "find": "const channel = (value: number) => (max ? round(round((100 * (max - value)) / max, 9)) : 0);",
+      "replace": "const channel = (value: number) => (max ? round((1 - value / 255 - (1 - max / 255)) / (max / 255) * 100) : 0);"
+    },
+    {
+      "id": "hex-alpha-exact",
+      "changelog": "2.11.0: read the alpha byte of a HEX color exactly, so #cc88 no longer comes back as #cccc8887",
+      "file": "src/helpers.ts",
+      "find": "  const short = Math.round(alpha * 100) / 100;\n  return Math.round(short * 255) === alpha * 255 ? short : Math.round(alpha * 1000) / 1000;",
+      "replace": "  return Math.round(alpha * 100) / 100;"
+    },
+    {
+      "id": "hwb-over-100-gray",
+      "changelog": "2.10.0: normalize HWB whiteness + blackness over 100% to gray",
+      "file": "src/colorModels/hwb.ts",
+      "find": "  if (hwba.w + hwba.b >= 100) {\n    return hsvaToRgba({ h: 0, s: 0, v: (hwba.w / (hwba.w + hwba.b)) * 100, a: hwba.a });\n  }\n",
+      "replace": ""
+    },
+    {
+      "id": "hue-below-360",
+      "changelog": "2.9.5: keep the hue within [0, 360) in every color model",
+      "file": "src/helpers.ts",
+      "find": "return round(digits ? degrees : degrees + 1e-9, digits) % 360;",
+      "replace": "return round(digits ? degrees : degrees + 1e-9, digits);"
+    }
+  ]
+}

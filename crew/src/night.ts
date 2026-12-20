@@ -12,6 +12,8 @@ import { runScout, ScoutOptions } from "./scout.js";
 import { verifyTest, VerifierOptions, Verdict } from "./verifier.js";
 import { runGatekeeper, GatekeeperOptions, GitHubClient, PrRecord } from "./gatekeeper.js";
 import { runReporter, ReporterOptions } from "./reporter.js";
+import { runProofSet, ProofSetResult, JestRunner, GIT_BIN } from "./proofset.js";
+import { execFileSync } from "child_process";
 import * as fs from "fs";
 
 function redactTokens(text: string): string {
@@ -51,6 +53,9 @@ export interface NightOptions {
   verifierOptions?: VerifierOptions;
   gatekeeperOptions?: Partial<GatekeeperOptions>;
   reporterOptions?: Partial<ReporterOptions>;
+  proofSetOptions?: { bugsFile?: string; runJest?: JestRunner };
+  proofSetRef?: string;
+  runProofSetFn?: typeof runProofSet;
   githubClient?: GitHubClient;
   now?: () => number;
 }
@@ -800,6 +805,70 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
     });
   }
 
+  // Durable step: Proof set (run before reporter on the last segment)
+  let proofSetResult: ProofSetResult | undefined = undefined;
+
+  const bugsPath = options.proofSetOptions?.bugsFile || path.join(cwd, "proof-set", "bugs.json");
+  const isLastSegment = !segmentEndedByDeadline;
+  const proofSetEnabled =
+    isLastSegment && fs.existsSync(bugsPath) && process.env.CREW_PROOF_SET !== "0";
+
+  if (proofSetEnabled) {
+    const proofSetEpoch = await runOmegaDurableTaskEpoch({
+      taskId: `night-${nightId}`,
+      epochId: `epoch-proof-set-${segmentIndex}`,
+      journal: journalStore,
+      takeOverStepIds: [`proof-set-${segmentIndex}`],
+      steps: [
+        {
+          stepId: `proof-set-${segmentIndex}`,
+          stepKind: "activity",
+          handler: async () => {
+            try {
+              try {
+                execFileSync(GIT_BIN, ["fetch", "origin", "main"], { cwd, stdio: "ignore" });
+              } catch {
+                // Ignore fetch failure (e.g. offline or no origin remote)
+              }
+
+              const runnerFn = options.runProofSetFn || runProofSet;
+              const ref = options.proofSetRef || process.env.PROOF_SET_REF || "origin/main";
+              const psResult = await runnerFn({
+                repoRoot: cwd,
+                bugsFile: bugsPath,
+                ref,
+                ...(options.proofSetOptions || {}),
+              });
+              return { result: toJson(psResult) };
+            } catch (err: any) {
+              const errMsg = String(err?.message || err);
+              runLog.append({
+                agent: "runner",
+                event: "proof_set_failed",
+                detail: { error: errMsg },
+              });
+              return { result: toJson({ error: errMsg }) };
+            }
+          },
+        },
+      ],
+    });
+
+    const psStep = proofSetEpoch.steps.find((s) => s.stepId === `proof-set-${segmentIndex}`);
+    if (psStep?.result) {
+      const rawPs = psStep.result as any;
+      const psObj = (rawPs?.result ?? rawPs) as any;
+      if (psObj && psObj.enabled === true) {
+        proofSetResult = psObj as ProofSetResult;
+      } else if (psObj && psObj.error) {
+        proofSetResult = {
+          enabled: false,
+          error: psObj.error,
+        } as any;
+      }
+    }
+  }
+
   // Omega durable step 3: Reporter
   await runOmegaDurableTaskEpoch({
     taskId: `night-${nightId}`,
@@ -817,6 +886,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
             runLog,
             store,
             prRecords,
+            ...(proofSetResult ? { proofSetResult } : {}),
             ...options.reporterOptions,
           });
           return { result: toJson(reportData) };
