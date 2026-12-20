@@ -443,13 +443,9 @@ export function buildReportData(options: ReporterOptions): ReportData {
       error: (options.proofSetResult as any).error,
     };
   } else {
-    const envResultPath = process.env.CREW_PROOF_SET_RESULT;
+    // Only the fixed file the night writes is read; no path comes from outside.
     const defaultResultPath = path.join(runsDir, "proof-set-result.json");
-    const resultPath = envResultPath && fs.existsSync(envResultPath)
-      ? envResultPath
-      : fs.existsSync(defaultResultPath)
-      ? defaultResultPath
-      : undefined;
+    const resultPath = fs.existsSync(defaultResultPath) ? defaultResultPath : undefined;
 
     if (resultPath) {
       try {

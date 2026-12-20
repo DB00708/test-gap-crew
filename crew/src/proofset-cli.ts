@@ -3,29 +3,44 @@ import * as fs from "fs";
 import * as path from "path";
 import { runProofSet } from "./proofset.js";
 
-async function main() {
-  const cwd = process.cwd();
-  const ref = process.env.PROOF_SET_REF || "HEAD";
-  const outFile = process.env.PROOF_SET_OUT || "proof-set-result.json";
+export interface ProofSetCliOptions {
+  cwd: string;
+  ref: string;
+  /** File name for the result; it is always written inside cwd. */
+  outName: string;
+  run?: typeof runProofSet;
+  log?: (line: string) => void;
+}
 
+/** Runs the proof set and returns the exit code: 0 when it ran (even with misses), 1 when it failed. */
+export async function runProofSetCli(options: ProofSetCliOptions): Promise<number> {
+  const run = options.run || runProofSet;
+  const log = options.log || ((line: string) => console.log(line));
   try {
-    const result = await runProofSet({ repoRoot: cwd, ref });
-    const outPath = path.isAbsolute(outFile) ? outFile : path.join(cwd, outFile);
+    const result = await run({ repoRoot: options.cwd, ref: options.ref });
+    // Only a plain file name is used, so the result cannot be written outside cwd.
+    const outPath = path.join(options.cwd, path.basename(options.outName));
     fs.writeFileSync(outPath, JSON.stringify(result, null, 2), "utf-8");
 
     for (const b of result.details) {
-      if (b.status === "error") {
-        console.log(`${b.id}: error${b.error ? ` (${b.error})` : ""}`);
-      } else {
-        console.log(`${b.id}: ${b.status}`);
-      }
+      const reason = b.status === "error" && b.error ? ` (${b.error})` : "";
+      log(`${b.id}: ${b.status}${reason}`);
     }
-    console.log(`Proof set: caught ${result.caughtCount} of ${result.totalCount}`);
-    process.exit(0);
-  } catch (err: any) {
-    console.error(`Proof set run failed: ${err?.message || err}`);
-    process.exit(1);
+    log(`Proof set: caught ${result.caughtCount} of ${result.totalCount}`);
+    return 0;
+  } catch (err: unknown) {
+    log(`Proof set run failed: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
   }
 }
 
-main();
+const invokedDirectly = (process.argv[1] || "").endsWith("proofset-cli.js");
+if (invokedDirectly) {
+  runProofSetCli({
+    cwd: process.cwd(),
+    ref: process.env.PROOF_SET_REF || "HEAD",
+    outName: process.env.PROOF_SET_OUT || "proof-set-result.json",
+  })
+    .then((code) => process.exit(code))
+    .catch(() => process.exit(1));
+}
