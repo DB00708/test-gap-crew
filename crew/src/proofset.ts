@@ -3,6 +3,9 @@ import * as path from "path";
 import * as os from "os";
 import { execFileSync } from "child_process";
 
+/** git by absolute path, so a writable directory early in PATH cannot swap it. */
+export const GIT_BIN = fs.existsSync("/usr/bin/git") ? "/usr/bin/git" : "git";
+
 export interface ProofSetBugResult {
   id: string;
   changelog: string;
@@ -123,7 +126,7 @@ export async function runProofSet(options: {
 
   try {
     // Create git worktree
-    execFileSync("git", ["worktree", "add", "--detach", scratchDir, ref], {
+    execFileSync(GIT_BIN, ["worktree", "add", "--detach", scratchDir, ref], {
       cwd: repoRoot,
       stdio: "ignore",
     });
@@ -294,7 +297,7 @@ export async function runProofSet(options: {
     }
 
     try {
-      execFileSync("git", ["worktree", "remove", "--force", scratchDir], {
+      execFileSync(GIT_BIN, ["worktree", "remove", "--force", scratchDir], {
         cwd: repoRoot,
         stdio: "ignore",
       });

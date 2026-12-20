@@ -12,7 +12,7 @@ import { runScout, ScoutOptions } from "./scout.js";
 import { verifyTest, VerifierOptions, Verdict } from "./verifier.js";
 import { runGatekeeper, GatekeeperOptions, GitHubClient, PrRecord } from "./gatekeeper.js";
 import { runReporter, ReporterOptions } from "./reporter.js";
-import { runProofSet, ProofSetResult, JestRunner } from "./proofset.js";
+import { runProofSet, ProofSetResult, JestRunner, GIT_BIN } from "./proofset.js";
 import { execFileSync } from "child_process";
 import * as fs from "fs";
 
@@ -826,7 +826,7 @@ export async function runNight(options: NightOptions = {}): Promise<void> {
           handler: async () => {
             try {
               try {
-                execFileSync("git", ["fetch", "origin", "main"], { cwd, stdio: "ignore" });
+                execFileSync(GIT_BIN, ["fetch", "origin", "main"], { cwd, stdio: "ignore" });
               } catch {
                 // Ignore fetch failure (e.g. offline or no origin remote)
               }
