@@ -3,6 +3,7 @@ import * as path from "path";
 import { RunLog } from "./runlog.js";
 import { CheckpointStore } from "./store.js";
 import { PrRecord } from "./gatekeeper.js";
+import { ProofSetResult, ProofSetBugResult } from "./proofset.js";
 
 /** Scout errors carry raw command output; escape it before it goes into the HTML report. */
 function escapeHtml(text: string): string {
@@ -101,7 +102,10 @@ export interface SectionProofSet {
   enabled: boolean;
   caughtCount: number;
   totalCount: number;
-  details: string[];
+  details: (string | ProofSetBugResult)[];
+  caughtByOriginalCount?: number;
+  baselineCrewPassed?: boolean;
+  error?: string;
 }
 
 export interface ReportData {
@@ -128,6 +132,7 @@ export interface ReporterOptions {
   mutationJsonPath?: string;
   webhookUrl?: string;
   webhookSender?: (url: string, payload: any) => Promise<void>;
+  proofSetResult?: ProofSetResult;
 }
 
 export async function defaultWebhookSender(url: string, payload: any): Promise<void> {
@@ -420,12 +425,54 @@ export function buildReportData(options: ReporterOptions): ReportData {
   };
 
   // 8. Proof set
-  const proofSet: SectionProofSet = {
+  let proofSet: SectionProofSet = {
     enabled: false,
     caughtCount: 0,
     totalCount: 0,
     details: [],
   };
+
+  if (options.proofSetResult) {
+    proofSet = {
+      enabled: options.proofSetResult.enabled,
+      caughtCount: options.proofSetResult.caughtCount || 0,
+      totalCount: options.proofSetResult.totalCount || 0,
+      caughtByOriginalCount: options.proofSetResult.caughtByOriginalCount,
+      baselineCrewPassed: options.proofSetResult.baselineCrewPassed,
+      details: options.proofSetResult.details || [],
+      error: (options.proofSetResult as any).error,
+    };
+  } else {
+    const envResultPath = process.env.CREW_PROOF_SET_RESULT;
+    const defaultResultPath = path.join(runsDir, "proof-set-result.json");
+    const resultPath = envResultPath && fs.existsSync(envResultPath)
+      ? envResultPath
+      : fs.existsSync(defaultResultPath)
+      ? defaultResultPath
+      : undefined;
+
+    if (resultPath) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(resultPath, "utf-8")) as ProofSetResult;
+        proofSet = {
+          enabled: parsed.enabled,
+          caughtCount: parsed.caughtCount,
+          totalCount: parsed.totalCount,
+          caughtByOriginalCount: parsed.caughtByOriginalCount,
+          baselineCrewPassed: parsed.baselineCrewPassed,
+          details: parsed.details,
+        };
+      } catch (err: any) {
+        proofSet = {
+          enabled: false,
+          caughtCount: 0,
+          totalCount: 0,
+          details: [],
+          error: String(err?.message || err),
+        };
+      }
+    }
+  }
 
   return {
     schemaVersion: 1,
@@ -583,7 +630,31 @@ export function generateReportHtml(data: ReportData): string {
   <!-- Section 8: Proof set -->
   <section id="section-8">
     <h2>8. Proof Set</h2>
-    <p>${data.proofSet.enabled ? `Caught ${data.proofSet.caughtCount} of ${data.proofSet.totalCount}` : "Proof set disabled."}</p>
+    ${
+      data.proofSet.enabled
+        ? `<p>Caught ${data.proofSet.caughtCount} of ${data.proofSet.totalCount}</p>
+    <table>
+      <thead>
+        <tr><th>Bug ID</th><th>Changelog</th><th>Caught by Crew Tests</th><th>Caught by Original Tests</th></tr>
+      </thead>
+      <tbody>
+        ${data.proofSet.details
+          .map((d: any) => {
+            if (typeof d === "string") {
+              return `<tr><td>${escapeHtml(d)}</td><td></td><td>N/A</td><td>N/A</td></tr>`;
+            }
+            return `<tr>
+          <td>${escapeHtml(d.id)}</td>
+          <td>${escapeHtml(d.changelog)}</td>
+          <td>${d.caughtByCrew ? "Yes" : "No"}</td>
+          <td>${d.caughtByOriginal ? "Yes" : "No"}</td>
+        </tr>`;
+          })
+          .join("\n")}
+      </tbody>
+    </table>`
+        : `<p>Proof set disabled.${data.proofSet.error ? ` Error: ${escapeHtml(data.proofSet.error)}` : ""}</p>`
+    }
   </section>
 
   <p class="footer-light">Night shift over. ${data.headline.killedCount} bugs can't sneak past anymore.</p>

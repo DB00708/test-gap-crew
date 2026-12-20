@@ -1,0 +1,17 @@
+{
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "session_id": "sess_7988f23186fda746",
+  "usage": {
+    "input_tokens": 4195530,
+    "output_tokens": 41744,
+    "reasoning_output_tokens": 24460,
+    "cached_input_tokens": 3975673,
+    "estimated_usd_micros": 1239154,
+    "priced_provider_calls": 62
+  },
+  "final_text": "Implemented Proof set evaluation according to PRD rule R10.\n\n### Changed Files\n- `crew/src/proofset.ts`: Added `runProofSet`, interfaces (`ProofSetBugResult`, `ProofSetResult`), and `defaultJestRunner` which applies bugs one by one in a scratch worktree copy and restores modified files byte-for-byte.\n- `crew/src/proofset-cli.ts`: Added CLI executable script running `runProofSet` on `process.cwd()` and writing output to `PROOF_SET_OUT`.\n- `crew/src/reporter.ts`: Updated `buildReportData` and `generateReportHtml` to display proof set results (status table with bug ID, changelog, crew test outcome, and original test outcome) when present.\n- `crew/src/night.ts`: Added durable Omega task step `proof-set-<segmentIndex>` before the reporter step of the last segment to run proof set evaluation against `origin/main` and pass results to the reporter.\n- `crew/src/runlog.ts`: Added `proof_set_failed` event type for logging proof set runner errors without failing the night shift.\n- `crew/test/proofset.test.ts`: Added comprehensive unit test suite covering bug status scoring, `find` occurrence errors, baseline failures, byte-for-byte file restoration, reporter output, and night shift runner integration.\n- `crew/README.md`: Added \"Proof set\" documentation detailing what it measures and CLI execution instructions."
+}

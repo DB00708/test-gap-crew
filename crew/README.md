@@ -26,6 +26,20 @@ Note: Do not run `npm run night` or `npm run spike` in CI as they require the re
 4. **Reporter Step**: Reads `RunLog`, `CheckpointStore`, and PR records to write the morning report HTML and JSON files under `reports/<night-id>/`, and optionally sends a digest to `CREW_DIGEST_WEBHOOK`.
 5. **Recovery**: If the process is killed (`SIGKILL` or reboot), Omega's journal recovery plan and `RunLog` replay skip finished steps (including Scout, Writer, Verifier, and Gatekeeper) and resume at the first unfinished step without duplicate PRs or merges.
 
+## Proof set
+
+The Proof set measures how many undone real past bug fixes from colord's CHANGELOG (defined in `proof-set/bugs.json`) are caught by the crew's test suite. Each bug is applied one at a time to a detached git worktree scratch copy of the repository. The crew tests are run to check if the regression is caught, followed by running the original test suite, after which the modified file is restored byte-for-byte.
+
+To run the proof set evaluation manually:
+
+```bash
+node crew/dist/src/proofset-cli.js
+```
+
+Optional environment variables:
+- `PROOF_SET_REF`: Git reference to evaluate (default: `HEAD`).
+- `PROOF_SET_OUT`: File path for JSON result output (default: `proof-set-result.json`).
+
 ## Environment Variables
 
 | Variable | Description | Default |
