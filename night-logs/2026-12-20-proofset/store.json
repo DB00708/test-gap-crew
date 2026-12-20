@@ -1,0 +1,153 @@
+{
+  "3eef4ba7004b:d87c7e38ff62:7e63b330d20e": {
+    "key": "3eef4ba7004b:d87c7e38ff62:7e63b330d20e",
+    "mutantId": "3eef4ba7004b",
+    "file": "src/colorModels/hex.ts",
+    "testFile": "tests/crew/hex.3eef4ba7004b.test.ts",
+    "line": 66,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-20T05:41:48.370Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.18916,
+    "acceptedTest": {
+      "path": "tests/crew/hex.3eef4ba7004b.test.ts",
+      "content": "import { parseHex, rgbaToHex } from \"../../src/colorModels/hex\";\n\ndescribe(\"hex color model byte formatting and bounds\", () => {\n  it(\"converts RGBA object to hexadecimal string for boundary byte values\", () => {\n    expect(rgbaToHex({ r: 0, g: 15, b: 16, a: 1 })).toBe(\"#000f10\");\n    expect(rgbaToHex({ r: 255, g: 255, b: 255, a: 1 })).toBe(\"#ffffff\");\n    expect(rgbaToHex({ r: 255, g: 255, b: 255, a: 0 })).toBe(\"#ffffff00\");\n    expect(rgbaToHex({ r: 255, g: 255, b: 255, a: 0.5 })).toBe(\"#ffffff80\");\n    expect(rgbaToHex({ r: 256, g: 256, b: 256, a: 1 })).toBe(\"#ffffff\");\n    expect(rgbaToHex({ r: -10, g: 0, b: 255, a: 1 })).toBe(\"#0000ff\");\n    expect(parseHex(\"#000f10\")).toEqual({ r: 0, g: 15, b: 16, a: 1 });\n  });\n\n  it(\"formats every byte from 0 to 255 correctly into hex strings\", () => {\n    for (let i = 0; i < 256; i++) {\n      const hex = i.toString(16).padStart(2, \"0\");\n      expect(rgbaToHex({ r: i, g: i, b: i, a: 1 })).toBe(`#${hex}${hex}${hex}`);\n    }\n  });\n\n  it(\"formats alpha bytes from 0 to 255 into 2-digit hex representations\", () => {\n    for (let i = 0; i < 255; i++) {\n      const hex = i.toString(16).padStart(2, \"0\");\n      expect(rgbaToHex({ r: 0, g: 0, b: 0, a: i / 255 })).toBe(`#000000${hex}`);\n    }\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "3eef4ba7004b:d87c7e38ff62:7e63b330d20e",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "264281a9ffb3:f0e45dadafae:2ff9f1b30d4c": {
+    "key": "264281a9ffb3:f0e45dadafae:2ff9f1b30d4c",
+    "mutantId": "264281a9ffb3",
+    "file": "src/colorModels/hsl.ts",
+    "testFile": "tests/crew/hsl.264281a9ffb3.test.ts",
+    "line": 49,
+    "state": "pr_blocked",
+    "try": 1,
+    "updatedAt": "2026-12-20T05:41:48.395Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.348549,
+    "acceptedTest": {
+      "path": "tests/crew/hsl.264281a9ffb3.test.ts",
+      "content": "import { hsvaToHsla } from \"../../src/colorModels/hsl\";\n\ndescribe(\"hsvaToHsla lightness threshold boundary\", () => {\n  it(\"converts HSVA to HSLA correctly when hh equals 100 at the 50% lightness boundary\", () => {\n    expect(hsvaToHsla({ h: 180, s: 40, v: 62.5, a: 0.8 })).toEqual({\n      h: 180,\n      s: 25,\n      l: 50,\n      a: 0.8,\n    });\n    expect(hsvaToHsla({ h: 0, s: 100, v: 100, a: 1 })).toEqual({\n      h: 0,\n      s: 100,\n      l: 50,\n      a: 1,\n    });\n    expect(hsvaToHsla({ h: 120, s: 40, v: 50, a: 1 })).toEqual({\n      h: 120,\n      s: 25,\n      l: 40,\n      a: 1,\n    });\n    expect(hsvaToHsla({ h: 120, s: 50, v: 80, a: 1 })).toEqual({\n      h: 120,\n      s: 50,\n      l: 60,\n      a: 1,\n    });\n    expect(hsvaToHsla({ h: 0, s: 0, v: 50, a: 1 })).toEqual({\n      h: 0,\n      s: 0,\n      l: 50,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "264281a9ffb3:f0e45dadafae:2ff9f1b30d4c",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "61fae5518110:fe6568d3751a:140bedbf9c3f": {
+    "key": "61fae5518110:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "61fae5518110",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.61fae5518110.test.ts",
+    "line": 12,
+    "state": "merged",
+    "try": 2,
+    "updatedAt": "2026-12-20T05:43:53.580Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.181797,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.61fae5518110.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString space-separated syntax whitespace after hue\", () => {\n  it(\"parses space-separated HSL strings with multiple spaces between hue and saturation\", () => {\n    expect(parseHslaString(\"hsl(0  100% 50%)\")).toEqual({\n      r: 255,\n      g: 0,\n      b: 0,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "61fae5518110:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "b9e710f75c29:fe6568d3751a:140bedbf9c3f": {
+    "key": "b9e710f75c29:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "b9e710f75c29",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.b9e710f75c29.test.ts",
+    "line": 12,
+    "state": "needs_you",
+    "try": 2,
+    "updatedAt": "2026-12-20T05:27:37.056Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.194153,
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "b9e710f75c29:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "rejected",
+      "failedCheck": "mutant",
+      "reason": "Target mutant was not killed (status: Timeout)",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Timeout"
+    }
+  },
+  "800d8f3f9b5c:fe6568d3751a:140bedbf9c3f": {
+    "key": "800d8f3f9b5c:fe6568d3751a:140bedbf9c3f",
+    "mutantId": "800d8f3f9b5c",
+    "file": "src/colorModels/hslString.ts",
+    "testFile": "tests/crew/hslString.800d8f3f9b5c.test.ts",
+    "line": 12,
+    "state": "merged",
+    "try": 2,
+    "updatedAt": "2026-12-20T05:43:53.580Z",
+    "lastCompletedTry": 2,
+    "tryFinished": 2,
+    "writerStatus": "proposed",
+    "costUsd": 0.183184,
+    "acceptedTest": {
+      "path": "tests/crew/hslString.800d8f3f9b5c.test.ts",
+      "content": "import { parseHslaString } from \"../../src/colorModels/hslString\";\n\ndescribe(\"parseHslaString spaceHslaMatcher decimal saturation\", () => {\n  it(\"parses space-separated HSL strings with multi-digit decimal saturation values\", () => {\n    expect(parseHslaString(\"hsl(0 50.25% 50%)\")).toEqual({\n      r: 191.56875,\n      g: 63.43125,\n      b: 63.43125,\n      a: 1,\n    });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "800d8f3f9b5c:fe6568d3751a:140bedbf9c3f",
+      "try": 2,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  }
+}

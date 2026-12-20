@@ -1,0 +1,45 @@
+[
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/hex.ts",
+    "branch": "night/2026-12-20-proofset/src-colorModels-hex-ts",
+    "prNumber": 40,
+    "keys": [
+      "3eef4ba7004b:d87c7e38ff62:7e63b330d20e"
+    ],
+    "checks": {
+      "ci": "pass",
+      "sonarGate": "OK"
+    },
+    "result": "merged"
+  },
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/hsl.ts",
+    "branch": "night/2026-12-20-proofset/src-colorModels-hsl-ts",
+    "prNumber": 0,
+    "keys": [
+      "264281a9ffb3:f0e45dadafae:2ff9f1b30d4c"
+    ],
+    "checks": {
+      "ci": "pending",
+      "sonarGate": "pending"
+    },
+    "result": "blocked"
+  },
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/hslString.ts",
+    "branch": "night/2026-12-20-proofset/src-colorModels-hslString-ts",
+    "prNumber": 41,
+    "keys": [
+      "61fae5518110:fe6568d3751a:140bedbf9c3f",
+      "800d8f3f9b5c:fe6568d3751a:140bedbf9c3f"
+    ],
+    "checks": {
+      "ci": "pass",
+      "sonarGate": "OK"
+    },
+    "result": "merged"
+  }
+]
