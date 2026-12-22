@@ -1,9 +1,24 @@
 {
-  "generatedAt": "2026-12-22T14:40:35.771Z",
+  "generatedAt": "2026-12-22T16:44:57.612Z",
   "officialNightId": "2026-12-18-official",
   "plugNightId": "2026-12-18-plug",
   "latestProofSetNightId": "2026-12-20-proofset",
-  "mutationScore": null,
+  "mutationScore": {
+    "before": {
+      "score": 79.87,
+      "killed": 2035,
+      "survived": 513,
+      "total": 2548,
+      "label": "colord's original tests only"
+    },
+    "after": {
+      "score": 84.73,
+      "killed": 2159,
+      "survived": 389,
+      "total": 2548,
+      "label": "original tests plus the crew's tests on main, 22 Dec"
+    }
+  },
   "nights": {
     "2026-12-18-official": {
       "nightId": "2026-12-18-official",
@@ -484,6 +499,75 @@
       ],
       "resumedTimestamps": [],
       "segmentEndedTimestamps": [],
+      "plugDetails": null
+    },
+    "2026-12-22-hslstring": {
+      "nightId": "2026-12-22-hslstring",
+      "headline": {
+        "text": "[Partial] Killed 5 of 10 surviving mutants; 5 need you; 0 may be a real bug.",
+        "isPartial": true,
+        "killedCount": 5,
+        "totalCount": 10,
+        "needsYouCount": 5,
+        "possibleBugCount": 0
+      },
+      "runFacts": {
+        "startTime": "2026-12-22T14:23:25.510Z",
+        "endTime": "2026-12-22T16:10:14.043Z",
+        "unattendedHours": 1.78,
+        "restartCount": 0,
+        "resumes": [],
+        "skippedCapCount": 0,
+        "totalCostUsd": 2.9358
+      },
+      "fileScores": {
+        "files": [
+          {
+            "file": "src/colorModels/hex.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hsl.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hslString.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          }
+        ]
+      },
+      "proofSet": {
+        "enabled": false,
+        "caughtCount": 0,
+        "totalCount": 0,
+        "details": []
+      },
+      "verdictTimestamps": [
+        "2026-12-22T14:27:33.528Z",
+        "2026-12-22T14:30:30.088Z",
+        "2026-12-22T14:36:25.944Z",
+        "2026-12-22T14:44:38.358Z",
+        "2026-12-22T14:50:09.655Z",
+        "2026-12-22T14:55:51.367Z",
+        "2026-12-22T15:01:31.473Z",
+        "2026-12-22T15:08:02.819Z",
+        "2026-12-22T15:14:08.924Z",
+        "2026-12-22T15:19:46.552Z",
+        "2026-12-22T15:25:40.853Z",
+        "2026-12-22T15:31:55.838Z",
+        "2026-12-22T15:37:48.380Z",
+        "2026-12-22T15:44:17.630Z",
+        "2026-12-22T15:51:52.205Z",
+        "2026-12-22T15:58:21.207Z",
+        "2026-12-22T16:04:00.020Z"
+      ],
+      "resumedTimestamps": [],
+      "segmentEndedTimestamps": [
+        "2026-12-22T16:10:14.043Z"
+      ],
       "plugDetails": null
     }
   }

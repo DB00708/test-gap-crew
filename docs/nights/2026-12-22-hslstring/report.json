@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "nightId": "2026-12-22-hslstring",
+  "generatedAt": "2026-12-22T16:10:14.046Z",
+  "headline": {
+    "text": "[Partial] Killed 5 of 10 surviving mutants; 5 need you; 0 may be a real bug.",
+    "isPartial": true,
+    "killedCount": 5,
+    "totalCount": 10,
+    "needsYouCount": 5,
+    "possibleBugCount": 0
+  },
+  "fileScores": {
+    "files": [
+      {
+        "file": "src/colorModels/hex.ts",
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      },
+      {
+        "file": "src/colorModels/hsl.ts",
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      },
+      {
+        "file": "src/colorModels/hslString.ts",
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      }
+    ]
+  },
+  "testsAdded": {
+    "tests": [
+      {
+        "key": "3eef4ba7004b:d87c7e38ff62:08938cc729df",
+        "file": "src/colorModels/hex.ts",
+        "testFile": "tests/crew/hex.3eef4ba7004b.test.ts",
+        "line": 66,
+        "description": "Tests mutant 3eef4ba7004b",
+        "prNumber": 46
+      },
+      {
+        "key": "264281a9ffb3:f0e45dadafae:2ff9f1b30d4c",
+        "file": "src/colorModels/hsl.ts",
+        "testFile": "tests/crew/hsl.264281a9ffb3.test.ts",
+        "line": 49,
+        "description": "Tests mutant 264281a9ffb3",
+        "prNumber": 0
+      },
+      {
+        "key": "f88523837923:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.f88523837923.test.ts",
+        "line": 12,
+        "description": "Tests mutant f88523837923",
+        "prNumber": 47
+      },
+      {
+        "key": "33676b8a8155:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.33676b8a8155.test.ts",
+        "line": 12,
+        "description": "Tests mutant 33676b8a8155",
+        "prNumber": 47
+      },
+      {
+        "key": "7dae3eb1984f:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.7dae3eb1984f.test.ts",
+        "line": 12,
+        "description": "Tests mutant 7dae3eb1984f",
+        "prNumber": 47
+      }
+    ]
+  },
+  "needsYou": {
+    "possibleBugs": [],
+    "unkilledMutants": [
+      {
+        "key": "d9ec559d39ad:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "line": 12,
+        "mutator": "unknown",
+        "reason": "Target mutant was not killed (status: Timeout)",
+        "note": "equivalent mutant?"
+      },
+      {
+        "key": "7332a1b2ffb5:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "line": 12,
+        "mutator": "unknown",
+        "reason": "Target mutant was not killed (status: Timeout)",
+        "note": "equivalent mutant?"
+      },
+      {
+        "key": "8d9d5b6fc7d9:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "line": 12,
+        "mutator": "unknown",
+        "reason": "Target mutant was not killed (status: Timeout)",
+        "note": "equivalent mutant?"
+      },
+      {
+        "key": "5d675ef5a862:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "line": 12,
+        "mutator": "unknown",
+        "reason": "Target mutant was not killed (status: Timeout)",
+        "note": "equivalent mutant?"
+      },
+      {
+        "key": "699f09c75aac:fe6568d3751a:140bedbf9c3f",
+        "file": "src/colorModels/hslString.ts",
+        "line": 12,
+        "mutator": "unknown",
+        "reason": "Target mutant was not killed (status: Timeout)",
+        "note": "equivalent mutant?"
+      }
+    ]
+  },
+  "honestFailures": {
+    "rejectedByReason": {
+      "diff": 0,
+      "real_code": 0,
+      "mutant": 12,
+      "coverage": 0
+    },
+    "retries": 0,
+    "timeouts": 0,
+    "blockedPrs": [
+      {
+        "prNumber": 0,
+        "branch": "night/2026-12-22-hslstring/src-colorModels-hsl-ts",
+        "file": "src/colorModels/hsl.ts",
+        "reason": "PR checks incomplete or failed"
+      }
+    ]
+  },
+  "runFacts": {
+    "startTime": "2026-12-22T14:23:25.510Z",
+    "endTime": "2026-12-22T16:10:14.043Z",
+    "unattendedHours": 1.78,
+    "restartCount": 0,
+    "resumes": [],
+    "skippedCapCount": 0,
+    "totalCostUsd": 2.9358
+  },
+  "selfCheck": {
+    "passed": true,
+    "rules": {
+      "rule1MergedHasAccepted": true,
+      "rule2NoKeyRepeatedOnRestart": true,
+      "rule3NoNonTestEdit": true,
+      "rule4NoRedMerge": true
+    },
+    "failures": []
+  },
+  "proofSet": {
+    "enabled": false,
+    "caughtCount": 0,
+    "totalCount": 0,
+    "details": []
+  }
+}
