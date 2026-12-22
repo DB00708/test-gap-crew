@@ -173,13 +173,18 @@ function renderTimelineChart(officialNight) {
   const lineD = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
   const areaD = `${lineD} L ${points[points.length - 1].x.toFixed(1)} ${pad.top + plotH} L ${pad.left} ${pad.top + plotH} Z`;
 
+  // Put a marker label on the left of its line when the line is near the right edge,
+  // so the label is not cut off by the chart border.
+  const labelAnchor = (x) => (x > width * 0.65 ? "end" : "start");
+  const labelX = (x) => (x > width * 0.65 ? x - 4 : x + 4);
+
   // Segment markers
   const segmentMarkers = (officialNight.segmentEndedTimestamps || []).map((ts) => {
     const t = new Date(ts).getTime();
     const x = pad.left + Math.min(Math.max((t - tStart) / duration, 0), 1) * plotW;
     return `
       <line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + plotH}" stroke="#d97706" stroke-width="2" stroke-dasharray="4 4"/>
-      <text x="${x + 4}" y="${pad.top + 16}" fill="#d97706" font-size="11" font-weight="700">Segment Pause (${formatShortTime(ts)})</text>
+      <text x="${labelX(x)}" text-anchor="${labelAnchor(x)}" y="${pad.top + 16}" fill="#d97706" font-size="11" font-weight="700">Segment Pause (${formatShortTime(ts)})</text>
     `;
   }).join("");
 
@@ -189,7 +194,7 @@ function renderTimelineChart(officialNight) {
     const x = pad.left + Math.min(Math.max((t - tStart) / duration, 0), 1) * plotW;
     return `
       <line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + plotH}" stroke="#16a34a" stroke-width="2" stroke-dasharray="4 4"/>
-      <text x="${x + 4}" y="${pad.top + 32}" fill="#16a34a" font-size="11" font-weight="700">Resumed (${formatShortTime(ts)})</text>
+      <text x="${labelX(x)}" text-anchor="${labelAnchor(x)}" y="${pad.top + 32}" fill="#16a34a" font-size="11" font-weight="700">Resumed (${formatShortTime(ts)})</text>
     `;
   }).join("");
 
