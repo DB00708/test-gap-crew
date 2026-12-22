@@ -24,16 +24,30 @@ export interface SectionHeadline {
   totalCount: number;
   needsYouCount: number;
   possibleBugCount: number;
+  mergedCount: number;
+  notMergedCount: number;
 }
 
 export interface SectionFileScores {
   files: Array<{
     file: string;
+    survivingMutantsWorkedOn: number;
+    killed: number;
+    merged: number;
+    needsYou: number;
+    notMerged: number;
     coverageBefore?: number;
     coverageAfter?: number;
     mutationScoreBefore?: number;
     mutationScoreAfter?: number;
   }>;
+  total: {
+    survivingMutantsWorkedOn: number;
+    killed: number;
+    merged: number;
+    needsYou: number;
+    notMerged: number;
+  };
 }
 
 export interface SectionTestsAdded {
@@ -177,14 +191,19 @@ export function buildReportData(options: ReporterOptions): ReportData {
   const allStoreValues = Object.values(storeRecords) as any[];
   const totalCount = allStoreValues.length;
 
-  const acceptedValues = allStoreValues.filter(
-    (r) =>
-      r.verdict?.result === "accepted" ||
-      r.state === "accepted" ||
-      r.state === "merged" ||
-      r.state === "in_pr"
-  );
-  const killedCount = acceptedValues.length;
+  const isKilled = (r: any): boolean =>
+    r.state === "accepted" ||
+    r.state === "merged" ||
+    r.state === "in_pr" ||
+    (r.state === "pr_blocked" && Boolean(r.acceptedTest || r.verdict?.result === "accepted")) ||
+    r.verdict?.result === "accepted";
+
+  const killedValues = allStoreValues.filter(isKilled);
+  const killedCount = killedValues.length;
+
+  const mergedValues = allStoreValues.filter((r) => r.state === "merged");
+  const mergedCount = mergedValues.length;
+  const notMergedCount = killedCount - mergedCount;
 
   const needsYouValues = allStoreValues.filter((r) => r.state === "needs_you");
   const needsYouCount = needsYouValues.length;
@@ -194,7 +213,13 @@ export function buildReportData(options: ReporterOptions): ReportData {
 
   // 1. Headline
   const prefix = isPartial ? "[Partial] " : "";
-  const headlineText = `${prefix}Killed ${killedCount} of ${totalCount} surviving mutants; ${needsYouCount} need you; ${possibleBugCount} may be a real bug.`;
+  const firstSentence = `${prefix}Killed ${killedCount} of ${totalCount} surviving mutants; ${needsYouCount} need you; ${possibleBugCount} may be a real bug.`;
+  let secondSentence = `${mergedCount} tests merged to main; ${notMergedCount} killed but not merged.`;
+  if (notMergedCount === 0) {
+    secondSentence = `${mergedCount} tests merged to main.`;
+  }
+  const headlineText = `${firstSentence} ${secondSentence}`;
+
   const headline: SectionHeadline = {
     text: headlineText,
     isPartial,
@@ -202,26 +227,53 @@ export function buildReportData(options: ReporterOptions): ReportData {
     totalCount,
     needsYouCount,
     possibleBugCount,
+    mergedCount,
+    notMergedCount,
   };
 
   // 2. File Scores
-  const fileMap = new Map<string, { coverageBefore?: number; coverageAfter?: number }>();
+  const fileMap = new Map<string, { coverageBefore?: number; coverageAfter?: number; recs: any[] }>();
   for (const r of allStoreValues) {
     const f = (r.file || r.verdict?.file || "unknown") as string;
     if (!fileMap.has(f)) {
-      fileMap.set(f, {});
+      fileMap.set(f, { recs: [] });
     }
     const item = fileMap.get(f)!;
+    item.recs.push(r);
     if (r.verdict?.coverageBefore !== undefined) item.coverageBefore = r.verdict.coverageBefore;
     if (r.verdict?.coverageAfter !== undefined) item.coverageAfter = r.verdict.coverageAfter;
   }
 
-  const fileScores: SectionFileScores = {
-    files: Array.from(fileMap.entries()).map(([file, cov]) => ({
+  const fileList = Array.from(fileMap.entries()).map(([file, info]) => {
+    const recs = info.recs;
+    const survivingMutantsWorkedOn = recs.length;
+    const fileKilled = recs.filter(isKilled).length;
+    const fileMerged = recs.filter((r) => r.state === "merged").length;
+    const fileNeedsYou = recs.filter((r) => r.state === "needs_you").length;
+    const fileNotMerged = fileKilled - fileMerged;
+    return {
       file,
-      coverageBefore: cov.coverageBefore,
-      coverageAfter: cov.coverageAfter,
-    })),
+      survivingMutantsWorkedOn,
+      killed: fileKilled,
+      merged: fileMerged,
+      needsYou: fileNeedsYou,
+      notMerged: fileNotMerged,
+      coverageBefore: info.coverageBefore,
+      coverageAfter: info.coverageAfter,
+    };
+  });
+
+  fileList.sort((a, b) => b.survivingMutantsWorkedOn - a.survivingMutantsWorkedOn || a.file.localeCompare(b.file));
+
+  const fileScores: SectionFileScores = {
+    files: fileList,
+    total: {
+      survivingMutantsWorkedOn: totalCount,
+      killed: killedCount,
+      merged: mergedCount,
+      needsYou: needsYouCount,
+      notMerged: notMergedCount,
+    },
   };
 
   // 3. Tests Added
@@ -231,7 +283,7 @@ export function buildReportData(options: ReporterOptions): ReportData {
   }
 
   const testsAdded: SectionTestsAdded = {
-    tests: acceptedValues.map((r) => {
+    tests: killedValues.map((r) => {
       const srcFile = (r.file || "unknown") as string;
       const pr = prByFile.get(srcFile);
       const desc = (r.writerFinalText || r.verdict?.reason || `Tests mutant ${r.mutantId}`) as string;
@@ -485,6 +537,29 @@ export function generateReportHtml(data: ReportData): string {
   <h1>Night Shift Morning Report</h1>
   <p>Night ID: <strong>${data.nightId}</strong> | Generated: ${data.generatedAt}</p>
 
+  <div class="top-summary" style="display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap;">
+    <div class="summary-card" style="background: #fff; border: 1px solid #e1e4e8; padding: 1rem; border-radius: 6px; text-align: center; flex: 1; min-width: 120px;">
+      <div style="font-size: 1.5rem; font-weight: bold;">${h.killedCount} / ${h.totalCount}</div>
+      <div style="color: #586069; font-size: 0.85rem;">Killed / Total</div>
+    </div>
+    <div class="summary-card" style="background: #fff; border: 1px solid #e1e4e8; padding: 1rem; border-radius: 6px; text-align: center; flex: 1; min-width: 120px;">
+      <div style="font-size: 1.5rem; font-weight: bold;">${h.mergedCount}</div>
+      <div style="color: #586069; font-size: 0.85rem;">Merged</div>
+    </div>
+    <div class="summary-card" style="background: #fff; border: 1px solid #e1e4e8; padding: 1rem; border-radius: 6px; text-align: center; flex: 1; min-width: 120px;">
+      <div style="font-size: 1.5rem; font-weight: bold;">${h.needsYouCount}</div>
+      <div style="color: #586069; font-size: 0.85rem;">Needs You</div>
+    </div>
+    <div class="summary-card" style="background: #fff; border: 1px solid #e1e4e8; padding: 1rem; border-radius: 6px; text-align: center; flex: 1; min-width: 120px;">
+      <div style="font-size: 1.5rem; font-weight: bold;">$${data.runFacts.totalCostUsd.toFixed(2)}</div>
+      <div style="color: #586069; font-size: 0.85rem;">Cost</div>
+    </div>
+    <div class="summary-card" style="background: #fff; border: 1px solid #e1e4e8; padding: 1rem; border-radius: 6px; text-align: center; flex: 1; min-width: 120px;">
+      <div style="font-size: 1.5rem; font-weight: bold;">${data.runFacts.unattendedHours}h</div>
+      <div style="color: #586069; font-size: 0.85rem;">Unattended Hours</div>
+    </div>
+  </div>
+
   <!-- Section 1: Headline -->
   <section id="section-1">
     <h2>1. Headline</h2>
@@ -496,18 +571,36 @@ export function generateReportHtml(data: ReportData): string {
     <h2>2. Before and After per File</h2>
     <table>
       <thead>
-        <tr><th>File</th><th>Line Coverage Before</th><th>Line Coverage After</th></tr>
+        <tr>
+          <th>File</th>
+          <th>Surviving Mutants Worked On</th>
+          <th>Killed</th>
+          <th>Merged to Main</th>
+          <th>Needs You</th>
+          <th>Not Merged</th>
+        </tr>
       </thead>
       <tbody>
         ${data.fileScores.files
           .map(
             (f) => `<tr>
-          <td>${f.file}</td>
-          <td>${f.coverageBefore !== undefined ? f.coverageBefore + "%" : "N/A"}</td>
-          <td>${f.coverageAfter !== undefined ? f.coverageAfter + "%" : "N/A"}</td>
+          <td>${escapeHtml(f.file)}</td>
+          <td>${f.survivingMutantsWorkedOn}</td>
+          <td>${f.killed}</td>
+          <td>${f.merged}</td>
+          <td>${f.needsYou}</td>
+          <td>${f.notMerged}</td>
         </tr>`
           )
           .join("\n")}
+        <tr>
+          <td><strong>Total</strong></td>
+          <td><strong>${data.fileScores.total.survivingMutantsWorkedOn}</strong></td>
+          <td><strong>${data.fileScores.total.killed}</strong></td>
+          <td><strong>${data.fileScores.total.merged}</strong></td>
+          <td><strong>${data.fileScores.total.needsYou}</strong></td>
+          <td><strong>${data.fileScores.total.notMerged}</strong></td>
+        </tr>
       </tbody>
     </table>
   </section>

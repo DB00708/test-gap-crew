@@ -1,0 +1,17 @@
+{
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "session_id": "sess_ccad2ac8c22bc397",
+  "usage": {
+    "input_tokens": 3247706,
+    "output_tokens": 41006,
+    "reasoning_output_tokens": 29879,
+    "cached_input_tokens": 3074277,
+    "estimated_usd_micros": 514363,
+    "priced_provider_calls": 39
+  },
+  "final_text": "All required changes have been implemented and verified:\n\n1. **Unique PR branch per segment (`crew/src/gatekeeper.ts`)**:\n   - Added `computeBranchName` which creates deterministic branch names in the format `night/<nightId>/<fileSlug>-<hash>`, where `<hash>` is the first 8 hex characters of the SHA-256 of the sorted keys joined by `\\n`.\n   - Applied the same branch naming rule to possible-bug PR branches (`night/<nightId>/possible-bugs-<hash>`).\n   - Added unit tests in `crew/test/gatekeeper.test.ts` to verify branch uniqueness across key sets, deterministic reuse for identical key sets, and retention of the required prefix.\n\n2. **Morning report metrics & HTML layout (`crew/src/reporter.ts`)**:\n   - Replaced line coverage columns in Section 2 with store metrics for each file: **surviving mutants worked on**, **killed**, **merged to main**, **needs you**, and **not merged**.\n   - Sorted files descending by surviving mutants worked on and added a **Total** row.\n   - Retained `coverageBefore` and `coverageAfter` in the JSON data for backward compatibility while dropping them from the HTML table.\n   - Expanded the headline to include the second sentence: `<merged> tests merged to main; <notMerged> killed but not merged.` (omitting the second clause when `notMerged` is 0).\n   - Rendered large headline numbers (killed/total, merged, needs you, cost, unattended hours) in top summary cards before sections in HTML.\n   - Updated reporter unit tests in `crew/test/reporter.test.ts`.\n\n3. **CLI report generator (`crew/src/report-cli.ts`)**:\n   - Created `report-cli.ts` (`node crew/dist/src/report-cli.js <dir> <nightId> <outDir>`) to regenerate `report.json` and `report.html` from stored runs.\n   - Enforced that `<outDir>` must reside inside the current working directory.\n   - Added unit test suite in `crew/test/report-cli.test.ts`.\n\n### Changed files\n- `crew/src/gatekeeper.ts`\n- `crew/src/reporter.ts`\n- `crew/src/report-cli.ts`\n- `crew/test/gatekeeper.test.ts`\n- `crew/test/reporter.test.ts`\n- `crew/test/report-cli.test.ts`\n- `crew/test/night.test.ts`"
+}

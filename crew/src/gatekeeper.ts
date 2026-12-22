@@ -1,5 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
+import { createHash, randomInt } from "crypto";
 import { execFileSync } from "child_process";
 import { CrewConfig } from "./config.js";
 import { RunLog } from "./runlog.js";
@@ -90,7 +91,7 @@ export class DefaultGitHubClient implements GitHubClient {
     body: string
   ): Promise<GitHubPullRequest> {
     if (!this.repository) {
-      const dummyNumber = Math.floor(Math.random() * 1000) + 1;
+      const dummyNumber = randomInt(1, 1001);
       return {
         number: dummyNumber,
         headSha: `sha-${dummyNumber}`,
@@ -291,6 +292,12 @@ export function generateFileSlug(file: string): string {
   return file.replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+export function computeBranchName(nightId: string, fileSlug: string, keys: string[]): string {
+  const sorted = [...keys].sort((a, b) => a.localeCompare(b));
+  const hash = createHash("sha256").update(sorted.join("\n")).digest("hex").slice(0, 8);
+  return `night/${nightId}/${fileSlug}-${hash}`;
+}
+
 export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecord[]> {
   const cwd = options.cwd || process.cwd();
   const githubClient =
@@ -390,7 +397,7 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
 
     const keys = recs.map((r) => r.key as string);
     const fileSlug = generateFileSlug(file);
-    const branch = `night/${options.nightId}/${fileSlug}`;
+    const branch = computeBranchName(options.nightId, fileSlug, keys);
 
     // Commit test files to branch
     const testFiles = Array.from(
@@ -600,7 +607,7 @@ export async function runGatekeeper(options: GatekeeperOptions): Promise<PrRecor
   // Handle possible_bug records
   if (possibleBugRecords.length > 0) {
     const keys = possibleBugRecords.map((r) => r.key as string);
-    const branch = `night/${options.nightId}/possible-bugs`;
+    const branch = computeBranchName(options.nightId, "possible-bugs", keys);
     const testFiles = Array.from(
       new Set(possibleBugRecords.map((r) => r.testFile).filter(Boolean))
     ) as string[];

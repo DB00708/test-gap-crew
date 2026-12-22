@@ -654,7 +654,7 @@ describe("Night Runner (Omega Durable Task Loop)", () => {
 
     const checkoutCall = gitCalls.find((c) => c.args[0] === "checkout" && c.args[1] === "-B");
     assert.ok(checkoutCall, "git checkout -B must be called");
-    assert.strictEqual(checkoutCall.args[2], "night/night-accepted-file-test/src-file1-ts");
+    assert.ok(checkoutCall.args[2].startsWith("night/night-accepted-file-test/src-file1-ts-"));
     assert.ok(!checkoutCall.args[2].includes("unknown"));
   });
 

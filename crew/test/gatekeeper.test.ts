@@ -12,6 +12,7 @@ import {
   GitHubPullRequest,
   CheckStatusResult,
   DefaultGitHubClient,
+  computeBranchName,
 } from "../src/gatekeeper.js";
 
 class FakeGitHubClient implements GitHubClient {
@@ -79,7 +80,7 @@ describe("Gatekeeper Agent", () => {
       });
 
       const fakeGithub = new FakeGitHubClient();
-      fakeGithub.openPrs.set("night/test-night-gatekeeper/src-range-ts", {
+      fakeGithub.openPrs.set(computeBranchName(nightId, "src-range-ts", ["key1"]), {
         number: 42,
         headSha: "sha-42",
         state: "open",
@@ -273,7 +274,7 @@ describe("Gatekeeper Agent", () => {
       });
 
       assert.strictEqual(records.length, 1);
-      assert.strictEqual(records[0]!.branch, "night/test-night-gatekeeper/possible-bugs");
+      assert.strictEqual(records[0]!.branch, computeBranchName(nightId, "possible-bugs", ["key1"]));
       assert.strictEqual(records[0]!.result, "blocked"); // Never merged
       assert.strictEqual(fakeGithub.mergedPrNumbers.length, 0);
       assert.strictEqual(store.get("key1")?.state, "possible_bug");
@@ -437,7 +438,7 @@ describe("Gatekeeper Agent", () => {
       });
 
       const fakeGithub = new FakeGitHubClient();
-      const branch = "night/test-night-gatekeeper/src-range-ts";
+      const branch = computeBranchName(nightId, "src-range-ts", ["key1"]);
       const pr: GitHubPullRequest = { number: 88, headSha: "old-sha", state: "open" };
       fakeGithub.openPrs.set(branch, pr);
 
@@ -603,6 +604,22 @@ describe("Gatekeeper Agent", () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("produces unique branch names based on key hash, reuses name for same keys, and keeps prefix", () => {
+    const night = "night-hash-test";
+    const slug = "src-colorModels-hslString-ts";
+    const keysA = ["key1", "key2"];
+    const keysB = ["key1", "key3"];
+    const keysAReordered = ["key2", "key1"];
+
+    const branchA = computeBranchName(night, slug, keysA);
+    const branchB = computeBranchName(night, slug, keysB);
+    const branchAReordered = computeBranchName(night, slug, keysAReordered);
+
+    assert.notStrictEqual(branchA, branchB, "different keys produce different branch names");
+    assert.strictEqual(branchA, branchAReordered, "same keys produce the same branch name");
+    assert.ok(branchA.startsWith(`night/${night}/${slug}-`), "keeps night/<nightId>/<fileSlug>- prefix");
   });
 });
 
