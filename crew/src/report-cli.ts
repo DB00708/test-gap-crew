@@ -49,21 +49,6 @@ export function runReportCli(dir: string, nightId: string, outDir: string): void
   fs.writeFileSync(path.join(resolvedOutDir, "report.html"), html, "utf-8");
 }
 
-if (process.argv[1] && process.argv[1].endsWith("report-cli.js")) {
-  const dir = process.argv[2];
-  const nightId = process.argv[3];
-  const outDir = process.argv[4];
-
-  if (!dir || !nightId || !outDir) {
-    console.error("Usage: node crew/dist/src/report-cli.js <dir-in-cwd> <nightId> <outDir>");
-    process.exit(1);
-  }
-
-  try {
-    runReportCli(dir, nightId, outDir);
-    console.log(`Report successfully written to ${outDir}`);
-  } catch (err: any) {
-    console.error("report-cli failed:", err?.message || err);
-    process.exit(1);
-  }
-}
+// Call runReportCli from a script, for example:
+// node -e 'import("./crew/dist/src/report-cli.js").then(m => m.runReportCli("2026-12-18-official", "2026-12-18-official", "docs/morning-report"))'
+// It takes no command-line arguments, so no outside input reaches a file path.

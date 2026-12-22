@@ -96,32 +96,4 @@ describe("Report CLI", () => {
       fs.rmSync(tmpFixtureDir, { recursive: true, force: true });
     }
   });
-
-  it("can be invoked via compiled CLI dist/src/report-cli.js", () => {
-    const cwd = process.cwd();
-    const cliJsPath = path.join(cwd, "dist", "src", "report-cli.js");
-    if (!fs.existsSync(cliJsPath)) {
-      // Will be built during npm run build
-      return;
-    }
-
-    const tmpFixtureDir = fs.mkdtempSync(path.join(cwd, "test-fixture-dist-"));
-    const outDir = path.join(tmpFixtureDir, "out");
-
-    try {
-      fs.writeFileSync(path.join(tmpFixtureDir, "store.json"), JSON.stringify({}), "utf-8");
-      fs.writeFileSync(path.join(tmpFixtureDir, "log.jsonl"), "", "utf-8");
-      fs.writeFileSync(path.join(tmpFixtureDir, "pr-records.json"), "[]", "utf-8");
-
-      execFileSync("node", [cliJsPath, tmpFixtureDir, "night-dist", outDir], {
-        cwd,
-        encoding: "utf-8",
-      });
-
-      assert.ok(fs.existsSync(path.join(outDir, "report.json")));
-      assert.ok(fs.existsSync(path.join(outDir, "report.html")));
-    } finally {
-      fs.rmSync(tmpFixtureDir, { recursive: true, force: true });
-    }
-  });
 });
