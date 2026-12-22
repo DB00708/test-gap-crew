@@ -1,0 +1,17 @@
+{
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "session_id": "sess_064992699ef20dbe",
+  "usage": {
+    "input_tokens": 2638138,
+    "output_tokens": 37290,
+    "reasoning_output_tokens": 22350,
+    "cached_input_tokens": 2465230,
+    "estimated_usd_micros": 908784,
+    "priced_provider_calls": 44
+  },
+  "final_text": "Task 14 implementation is complete.\n\n### Summary of Changes\n- **Data Generator (`crew/src/dashboard-data.ts`)**: Implemented `buildDashboardData(docsDir: string)` to read night reports, execution logs, and optional `mutation-score.json` files to generate structured dashboard data.\n- **Data Script Runner (`crew/src/dashboard-data-run.ts`)**: Created entry point script to generate `docs/dashboard/data.json` from `<repo>/docs`.\n- **Unit Tests (`crew/test/dashboard-data.test.ts`)**: Added unit tests verifying dashboard data generation logic and fallback handling.\n- **Static Dashboard Page (`docs/index.html`)**: Built a responsive, accessible single-page HTML layout covering all 8 specified sections (Hero, Timeline, Pull the Plug, Per-File Breakdown, Proof Set, How It Works, Honest Misses, and Links).\n- **Dashboard Styles (`docs/dashboard/style.css`)**: Added dark and light theme styles via `prefers-color-scheme`, responsive layout grids, progress bars, and status badges without external fonts/CDNs.\n- **Frontend Application (`docs/dashboard/app.js`)**: Developed dynamic UI rendering engine and inline SVG timeline chart generator using data loaded from `docs/dashboard/data.json`.\n\n### Created/Modified Files\n- `crew/src/dashboard-data.ts`\n- `crew/src/dashboard-data-run.ts`\n- `crew/test/dashboard-data.test.ts`\n- `docs/index.html`\n- `docs/dashboard/style.css`\n- `docs/dashboard/app.js`\n- `docs/dashboard/data.json`"
+}

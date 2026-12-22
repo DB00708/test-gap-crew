@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>test-gap-crew — Autonomous Test Gap Resolution</title>
+  <link rel="stylesheet" href="dashboard/style.css">
+  <script src="dashboard/app.js" defer></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Section 1: Hero -->
+    <header class="hero">
+      <h1 class="hero-title">test-gap-crew</h1>
+      <p class="hero-subtitle">Agents that find the bugs your tests miss, and add the tests overnight.</p>
+
+      <div class="hero-cards" id="hero-cards">
+        <!-- Dynamically rendered by app.js from data.json -->
+      </div>
+    </header>
+
+    <main>
+      <!-- Section 2: Timeline -->
+      <section class="card-section" id="timeline-section">
+        <h2>The Night as a Timeline</h2>
+        <p class="section-desc">Cumulative verdicts against time for the official overnight run, showing segment boundary pause and resume markers.</p>
+        <div id="timeline-chart-container"></div>
+      </section>
+
+      <!-- Section 3: Pull the Plug -->
+      <section class="card-section" id="plug-section">
+        <h2>Pull the Plug</h2>
+        <p class="section-desc">SIGKILL fault tolerance test showing process crash recovery without duplicate work.</p>
+        <div id="plug-content"></div>
+      </section>
+
+      <!-- Section 4: Per File Scores -->
+      <section class="card-section" id="file-scores-section">
+        <h2>Per-File Breakdown</h2>
+        <p class="section-desc">Breakdown of worked on, killed, merged, and unmerged mutants per target file from official night fileScores.</p>
+        <div class="table-container" id="file-scores-table-container"></div>
+      </section>
+
+      <!-- Section 5: Proof Set -->
+      <section class="card-section" id="proofset-section">
+        <h2>Proof Set</h2>
+        <p class="section-desc">Evaluation of crew-generated tests against historical real-world bug benchmark.</p>
+        <div id="proofset-content"></div>
+      </section>
+
+      <!-- Section 6: How It Works -->
+      <section class="card-section" id="how-it-works-section">
+        <h2>How It Works</h2>
+        <p class="section-desc">Omega runs each step as a durable step with a journal.</p>
+        <div class="workflow-steps">
+          <div class="step-box">
+            <span class="step-num">1</span>
+            <h3>Scout</h3>
+            <p>Runs Stryker to find surviving mutants and select test gap targets.</p>
+          </div>
+          <div class="step-arrow">&rarr;</div>
+          <div class="step-box">
+            <span class="step-num">2</span>
+            <h3>Writer (Tirion)</h3>
+            <p>Generates targeted unit tests designed to kill each identified mutant.</p>
+          </div>
+          <div class="step-arrow">&rarr;</div>
+          <div class="step-box">
+            <span class="step-num">3</span>
+            <h3>Verifier</h3>
+            <p>Runs 5x verification passes and Stryker mutation checks to verify killed mutants.</p>
+          </div>
+          <div class="step-arrow">&rarr;</div>
+          <div class="step-box">
+            <span class="step-num">4</span>
+            <h3>Gatekeeper (SonarQube gate)</h3>
+            <p>Monitors SonarQube quality gate and automatically merges green pull requests.</p>
+          </div>
+          <div class="step-arrow">&rarr;</div>
+          <div class="step-box">
+            <span class="step-num">5</span>
+            <h3>Reporter</h3>
+            <p>Audits self-check rules, compiles metrics, and outputs final morning report.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Honest Misses -->
+      <section class="card-section" id="honest-misses-section">
+        <h2>Honest Misses</h2>
+        <p class="section-desc">Transparent reporting of needs-you count, killed but not merged, and proof set misses.</p>
+        <div class="misses-grid" id="honest-misses-content"></div>
+      </section>
+
+      <!-- Section 8: Links -->
+      <section class="card-section" id="links-section">
+        <h2>Links</h2>
+        <div class="links-grid">
+          <a class="link-card" href="https://github.com/DB00708/test-gap-crew" target="_blank" rel="noopener">
+            <strong>GitHub Repository</strong>
+            <span>https://github.com/DB00708/test-gap-crew</span>
+          </a>
+          <a class="link-card" href="https://sonarcloud.io/project/overview?id=DB00708_test-gap-crew" target="_blank" rel="noopener">
+            <strong>SonarQube Project</strong>
+            <span>https://sonarcloud.io/project/overview?id=DB00708_test-gap-crew</span>
+          </a>
+          <a class="link-card" href="https://github.com/DB00708/test-gap-crew/tree/night-logs/2026-12-18-official-9/night-logs/2026-12-18-official" target="_blank" rel="noopener">
+            <strong>Official Run Log Branch</strong>
+            <span>night-logs/2026-12-18-official-9</span>
+          </a>
+          <a class="link-card" href="morning-report/report.html" target="_blank">
+            <strong>Morning Report</strong>
+            <span>morning-report/report.html</span>
+          </a>
+          <a class="link-card" href="https://github.com/DB00708/test-gap-crew/blob/main/docs/how-it-was-built.md" target="_blank" rel="noopener">
+            <strong>How It Was Built</strong>
+            <span>how-it-was-built.md</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p id="footer-gen-time">Generated automatically by test-gap-crew dashboard generator.</p>
+    </footer>
+  </div>
+</body>
+</html>
