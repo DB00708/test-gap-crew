@@ -105,10 +105,10 @@ function renderBars(ms) {
   const html = rows.map((r) => {
     const b = pct(r.killedBefore, r.total);
     const a = pct(r.killedAfter, r.total);
-    const [dir, base] = splitPath(r.file);
+    const base = splitPath(r.file)[1];
     return `
       <div class="bar-row">
-        <div class="bar-file" title="${esc(r.file)}"><span class="dir">${esc(dir)}</span>${esc(base)}</div>
+        <div class="bar-file" title="${esc(r.file)}">${esc(base)}</div>
         <div class="bar-track" aria-hidden="true">
           <span class="bar-before" style="width:${x(b).toFixed(2)}%"></span>
           <span class="bar-gain" style="left:${x(b).toFixed(2)}%;width:${(x(a) - x(b)).toFixed(2)}%"></span>
@@ -129,8 +129,8 @@ function renderBars(ms) {
 
   const note = document.getElementById("per-file-note");
   note.textContent =
-    `Mutation score per file, for the ${rows.length} files that changed. ` +
-    `The number on the right is mutants newly killed. ${ms.perFileNote || ""}`.trim();
+    `Mutation score for the ${rows.length} files that changed. The number on the right is mutants newly killed. ` +
+    `${ms.perFileNote || ""}`.trim();
 }
 
 // ---------- night tape ----------
