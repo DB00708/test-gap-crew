@@ -14,6 +14,7 @@ Claude Code worked beside it as the planner and reviewer. Commits that carry a "
 | SonarQube pass | Read the gate, issues, hotspots and measures through the SonarQube MCP Server and fixed 3 issues (run 23, `docs/sonar-pass.md`) | Opened the network for build runs so the MCP tools could reach SonarQube Cloud |
 | GitHub Actions workflows, `proof-set/bugs.json` | None | Wrote them |
 | README, demo script, submission notes | First drafts (runs 24 and 25) | Corrected paths, branch names and numbers |
+| Dashboard at `docs/index.html` | First version and its data builder (run 29) | Redesigned the page on 23 Dec (layout, colors, per-file before and after chart) and added per-file scores to `mutation-score.json` |
 
 ## Build runs
 

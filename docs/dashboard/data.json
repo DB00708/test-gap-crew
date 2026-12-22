@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T16:44:57.612Z",
+  "generatedAt": "2026-12-22T21:27:43.995Z",
   "officialNightId": "2026-12-18-official",
   "plugNightId": "2026-12-18-plug",
   "latestProofSetNightId": "2026-12-20-proofset",
@@ -17,7 +17,70 @@
       "survived": 389,
       "total": 2548,
       "label": "original tests plus the crew's tests on main, 22 Dec"
-    }
+    },
+    "perFile": [
+      {
+        "file": "src/colorModels/hslString.ts",
+        "total": 185,
+        "killedBefore": 132,
+        "killedAfter": 184
+      },
+      {
+        "file": "src/colorModels/cmykString.ts",
+        "total": 112,
+        "killedBefore": 73,
+        "killedAfter": 112
+      },
+      {
+        "file": "src/colorModels/hwbString.ts",
+        "total": 91,
+        "killedBefore": 67,
+        "killedAfter": 83
+      },
+      {
+        "file": "src/colorModels/cmyk.ts",
+        "total": 36,
+        "killedBefore": 31,
+        "killedAfter": 36
+      },
+      {
+        "file": "src/colorModels/hsv.ts",
+        "total": 70,
+        "killedBefore": 66,
+        "killedAfter": 70
+      },
+      {
+        "file": "src/colorModels/hwb.ts",
+        "total": 42,
+        "killedBefore": 40,
+        "killedAfter": 42
+      },
+      {
+        "file": "src/colorModels/rgb.ts",
+        "total": 33,
+        "killedBefore": 30,
+        "killedAfter": 32
+      },
+      {
+        "file": "src/colord.ts",
+        "total": 60,
+        "killedBefore": 58,
+        "killedAfter": 60
+      },
+      {
+        "file": "src/colorModels/hex.ts",
+        "total": 65,
+        "killedBefore": 63,
+        "killedAfter": 64
+      },
+      {
+        "file": "src/colorModels/hsl.ts",
+        "total": 60,
+        "killedBefore": 58,
+        "killedAfter": 59
+      }
+    ],
+    "perFileNote": "Files whose mutation score changed. Same Stryker config and the same 2,548 mutants before and after."
   },
   "nights": {
     "2026-12-18-official": {

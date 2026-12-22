@@ -13,6 +13,8 @@ export interface MutationScoreDetail {
 export interface MutationScoreData {
   before: MutationScoreDetail;
   after: MutationScoreDetail;
+  perFile?: Array<{ file: string; total: number; killedBefore: number; killedAfter: number }>;
+  perFileNote?: string;
 }
 
 export interface NightDashboardData {
