@@ -303,6 +303,117 @@ describe("Reporter Agent", () => {
       assert.strictEqual(reportData.headline.killedCount, 10);
       assert.strictEqual(reportData.headline.totalCount, 10);
       assert.match(reportData.headline.text, /Killed 10 of 10 surviving mutants/);
+      assert.match(reportData.headline.text, /3 tests merged to main; 7 killed but not merged\./);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("builds file scores table, total row, and headline sentences", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rep-test-cols-"));
+    try {
+      const runsDir = path.join(tmpDir, "runs");
+      const store = new CheckpointStore(path.join(tmpDir, "store.json"));
+      const runLog = new RunLog({ runsDir, nightId });
+      runLog.append({ agent: "runner", event: "night_ended", detail: { nightId } });
+
+      // File 1: 3 mutants (2 merged, 1 in_pr) -> 3 worked on, 3 killed, 2 merged, 0 needsYou, 1 notMerged
+      const now = new Date().toISOString();
+      store.set("k1", {
+        key: "k1",
+        mutantId: "m1",
+        file: "src/fileA.ts",
+        state: "merged",
+        updatedAt: now,
+        verdict: { result: "accepted", coverageBefore: 80, coverageAfter: 90 },
+      });
+      store.set("k2", {
+        key: "k2",
+        mutantId: "m2",
+        file: "src/fileA.ts",
+        state: "merged",
+        updatedAt: now,
+        verdict: { result: "accepted" },
+      });
+      store.set("k3", {
+        key: "k3",
+        mutantId: "m3",
+        file: "src/fileA.ts",
+        state: "in_pr",
+        updatedAt: now,
+        verdict: { result: "accepted" },
+      });
+
+      // File 2: 1 mutant (1 needs_you) -> 1 worked on, 0 killed, 0 merged, 1 needsYou, 0 notMerged
+      store.set("k4", {
+        key: "k4",
+        mutantId: "m4",
+        file: "src/fileB.ts",
+        state: "needs_you",
+        updatedAt: now,
+        verdict: { result: "rejected" },
+      });
+
+      const reportData = buildReportData({
+        nightId,
+        cwd: tmpDir,
+        store,
+        runLog,
+      });
+
+      // Sorting check: fileA (3 worked on) comes before fileB (1 worked on)
+      assert.strictEqual(reportData.fileScores.files.length, 2);
+      assert.strictEqual(reportData.fileScores.files[0]!.file, "src/fileA.ts");
+      assert.strictEqual(reportData.fileScores.files[0]!.survivingMutantsWorkedOn, 3);
+      assert.strictEqual(reportData.fileScores.files[0]!.killed, 3);
+      assert.strictEqual(reportData.fileScores.files[0]!.merged, 2);
+      assert.strictEqual(reportData.fileScores.files[0]!.needsYou, 0);
+      assert.strictEqual(reportData.fileScores.files[0]!.notMerged, 1);
+      assert.strictEqual(reportData.fileScores.files[0]!.coverageBefore, 80);
+      assert.strictEqual(reportData.fileScores.files[0]!.coverageAfter, 90);
+
+      assert.strictEqual(reportData.fileScores.files[1]!.file, "src/fileB.ts");
+      assert.strictEqual(reportData.fileScores.files[1]!.survivingMutantsWorkedOn, 1);
+      assert.strictEqual(reportData.fileScores.files[1]!.killed, 0);
+      assert.strictEqual(reportData.fileScores.files[1]!.merged, 0);
+      assert.strictEqual(reportData.fileScores.files[1]!.needsYou, 1);
+      assert.strictEqual(reportData.fileScores.files[1]!.notMerged, 0);
+
+      // Total row check
+      assert.deepStrictEqual(reportData.fileScores.total, {
+        survivingMutantsWorkedOn: 4,
+        killed: 3,
+        merged: 2,
+        needsYou: 1,
+        notMerged: 1,
+      });
+
+      // Headline second sentence with non-zero notMerged
+      assert.match(
+        reportData.headline.text,
+        /Killed 3 of 4 surviving mutants; 1 need you; 0 may be a real bug\. 2 tests merged to main; 1 killed but not merged\./
+      );
+
+      // Test headline second sentence when notMerged is 0
+      store.set("k3", {
+        key: "k3",
+        mutantId: "m3",
+        file: "src/fileA.ts",
+        state: "merged",
+        updatedAt: now,
+        verdict: { result: "accepted" },
+      });
+      const reportData2 = buildReportData({
+        nightId,
+        cwd: tmpDir,
+        store,
+        runLog,
+      });
+      assert.match(
+        reportData2.headline.text,
+        /3 tests merged to main\./
+      );
+      assert.ok(!reportData2.headline.text.includes("killed but not merged"));
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
