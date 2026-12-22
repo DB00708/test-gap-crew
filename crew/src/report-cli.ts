@@ -18,7 +18,9 @@ export function runReportCli(dir: string, nightId: string, outDir: string): void
   const storePath = path.join(resolvedDir, "store.json");
   const store = new CheckpointStore(storePath);
 
-  const runLog = new RunLog({ runsDir: resolvedDir, nightId: "" });
+  // RunLog reads <runsDir>/<nightId>/log.jsonl, so point it at <dir> itself.
+  // An empty nightId would fall back to today's date and read nothing.
+  const runLog = new RunLog({ runsDir: path.dirname(resolvedDir), nightId: path.basename(resolvedDir) });
 
   const prRecordsPath = path.join(resolvedDir, "pr-records.json");
   let prRecords: PrRecord[] = [];

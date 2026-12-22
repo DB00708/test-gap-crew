@@ -27,15 +27,23 @@ describe("Report CLI", () => {
       };
       fs.writeFileSync(path.join(tmpFixtureDir, "store.json"), JSON.stringify(storeData), "utf-8");
 
-      const logLine = JSON.stringify({
+      const firstLine = JSON.stringify({
         schemaVersion: 1,
-        ts: new Date().toISOString(),
+        ts: "2026-01-01T00:00:00.000Z",
         nightId: "saved-night-1",
         seq: 1,
         agent: "runner",
+        event: "night_started",
+      });
+      const logLine = JSON.stringify({
+        schemaVersion: 1,
+        ts: "2026-01-01T02:00:00.000Z",
+        nightId: "saved-night-1",
+        seq: 2,
+        agent: "runner",
         event: "night_ended",
       });
-      fs.writeFileSync(path.join(tmpFixtureDir, "log.jsonl"), logLine + "\n", "utf-8");
+      fs.writeFileSync(path.join(tmpFixtureDir, "log.jsonl"), firstLine + "\n" + logLine + "\n", "utf-8");
 
       const prRecords = [
         {
@@ -62,6 +70,9 @@ describe("Report CLI", () => {
       assert.strictEqual(reportData.nightId, "saved-night-1");
       assert.strictEqual(reportData.headline.killedCount, 1);
       assert.strictEqual(reportData.fileScores.files[0].file, "src/utils.ts");
+      // The saved log is read, not an empty log for today's date.
+      assert.strictEqual(reportData.runFacts.startTime, "2026-01-01T00:00:00.000Z");
+      assert.strictEqual(reportData.runFacts.unattendedHours, 2);
 
       const html = fs.readFileSync(htmlPath, "utf-8");
       assert.ok(html.includes("Night Shift Morning Report"));
