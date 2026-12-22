@@ -1,0 +1,490 @@
+{
+  "generatedAt": "2026-12-22T14:40:35.771Z",
+  "officialNightId": "2026-12-18-official",
+  "plugNightId": "2026-12-18-plug",
+  "latestProofSetNightId": "2026-12-20-proofset",
+  "mutationScore": null,
+  "nights": {
+    "2026-12-18-official": {
+      "nightId": "2026-12-18-official",
+      "headline": {
+        "text": "[Partial] Killed 94 of 95 surviving mutants; 1 need you; 0 may be a real bug. 72 tests merged to main; 22 killed but not merged.",
+        "isPartial": true,
+        "killedCount": 94,
+        "totalCount": 95,
+        "needsYouCount": 1,
+        "possibleBugCount": 0,
+        "mergedCount": 72,
+        "notMergedCount": 22
+      },
+      "runFacts": {
+        "startTime": "2026-12-18T06:11:45.860Z",
+        "endTime": "2026-12-18T13:15:49.311Z",
+        "unattendedHours": 7.07,
+        "restartCount": 1,
+        "resumes": [
+          {
+            "timestamp": "2026-12-18T09:49:56.693Z",
+            "skippedFinal": 55
+          }
+        ],
+        "skippedCapCount": 0,
+        "totalCostUsd": 6.9646
+      },
+      "fileScores": {
+        "files": [
+          {
+            "file": "src/colorModels/cmykString.ts",
+            "survivingMutantsWorkedOn": 36,
+            "killed": 36,
+            "merged": 36,
+            "needsYou": 0,
+            "notMerged": 0,
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hslString.ts",
+            "survivingMutantsWorkedOn": 32,
+            "killed": 31,
+            "merged": 9,
+            "needsYou": 1,
+            "notMerged": 22,
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hwbString.ts",
+            "survivingMutantsWorkedOn": 15,
+            "killed": 15,
+            "merged": 15,
+            "needsYou": 0,
+            "notMerged": 0,
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/cmyk.ts",
+            "survivingMutantsWorkedOn": 5,
+            "killed": 5,
+            "merged": 5,
+            "needsYou": 0,
+            "notMerged": 0,
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colord.ts",
+            "survivingMutantsWorkedOn": 2,
+            "killed": 2,
+            "merged": 2,
+            "needsYou": 0,
+            "notMerged": 0,
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hsl.ts",
+            "survivingMutantsWorkedOn": 2,
+            "killed": 2,
+            "merged": 2,
+            "needsYou": 0,
+            "notMerged": 0,
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hsv.ts",
+            "survivingMutantsWorkedOn": 2,
+            "killed": 2,
+            "merged": 2,
+            "needsYou": 0,
+            "notMerged": 0,
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hex.ts",
+            "survivingMutantsWorkedOn": 1,
+            "killed": 1,
+            "merged": 1,
+            "needsYou": 0,
+            "notMerged": 0,
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          }
+        ],
+        "total": {
+          "survivingMutantsWorkedOn": 95,
+          "killed": 94,
+          "merged": 72,
+          "needsYou": 1,
+          "notMerged": 22
+        }
+      },
+      "proofSet": {
+        "enabled": false,
+        "caughtCount": 0,
+        "totalCount": 0,
+        "details": []
+      },
+      "verdictTimestamps": [
+        "2026-12-18T06:42:42.968Z",
+        "2026-12-18T06:43:49.784Z",
+        "2026-12-18T06:44:59.632Z",
+        "2026-12-18T06:46:00.990Z",
+        "2026-12-18T06:47:07.445Z",
+        "2026-12-18T06:48:18.363Z",
+        "2026-12-18T06:49:16.487Z",
+        "2026-12-18T06:52:24.557Z",
+        "2026-12-18T06:54:44.919Z",
+        "2026-12-18T06:57:12.438Z",
+        "2026-12-18T06:59:16.614Z",
+        "2026-12-18T07:01:37.191Z",
+        "2026-12-18T07:04:05.327Z",
+        "2026-12-18T07:06:21.252Z",
+        "2026-12-18T07:08:43.895Z",
+        "2026-12-18T07:11:13.216Z",
+        "2026-12-18T07:13:41.923Z",
+        "2026-12-18T07:17:12.507Z",
+        "2026-12-18T07:20:13.306Z",
+        "2026-12-18T07:24:06.972Z",
+        "2026-12-18T07:26:50.777Z",
+        "2026-12-18T07:29:51.569Z",
+        "2026-12-18T07:32:41.629Z",
+        "2026-12-18T07:35:49.949Z",
+        "2026-12-18T07:38:53.371Z",
+        "2026-12-18T07:41:46.926Z",
+        "2026-12-18T07:44:31.773Z",
+        "2026-12-18T07:47:25.683Z",
+        "2026-12-18T07:50:49.146Z",
+        "2026-12-18T07:54:11.285Z",
+        "2026-12-18T07:57:52.125Z",
+        "2026-12-18T08:00:52.797Z",
+        "2026-12-18T08:03:54.744Z",
+        "2026-12-18T08:06:59.668Z",
+        "2026-12-18T08:10:05.244Z",
+        "2026-12-18T08:13:07.169Z",
+        "2026-12-18T08:16:10.213Z",
+        "2026-12-18T08:19:31.373Z",
+        "2026-12-18T08:22:24.754Z",
+        "2026-12-18T08:25:25.362Z",
+        "2026-12-18T08:28:41.333Z",
+        "2026-12-18T08:29:31.378Z",
+        "2026-12-18T08:30:42.268Z",
+        "2026-12-18T08:32:57.908Z",
+        "2026-12-18T08:35:59.545Z",
+        "2026-12-18T08:38:47.115Z",
+        "2026-12-18T08:42:31.266Z",
+        "2026-12-18T08:48:18.560Z",
+        "2026-12-18T08:52:37.114Z",
+        "2026-12-18T08:56:40.923Z",
+        "2026-12-18T09:03:10.665Z",
+        "2026-12-18T09:09:05.635Z",
+        "2026-12-18T09:13:33.418Z",
+        "2026-12-18T09:18:20.691Z",
+        "2026-12-18T09:25:06.131Z",
+        "2026-12-18T09:29:35.275Z",
+        "2026-12-18T09:34:39.273Z",
+        "2026-12-18T09:55:06.176Z",
+        "2026-12-18T10:00:09.951Z",
+        "2026-12-18T10:05:19.932Z",
+        "2026-12-18T10:11:08.062Z",
+        "2026-12-18T10:16:50.802Z",
+        "2026-12-18T10:22:09.318Z",
+        "2026-12-18T10:27:20.231Z",
+        "2026-12-18T10:32:36.917Z",
+        "2026-12-18T10:38:09.828Z",
+        "2026-12-18T10:47:00.240Z",
+        "2026-12-18T10:52:31.554Z",
+        "2026-12-18T10:58:17.312Z",
+        "2026-12-18T11:03:43.997Z",
+        "2026-12-18T11:09:29.428Z",
+        "2026-12-18T11:14:54.730Z",
+        "2026-12-18T11:20:25.620Z",
+        "2026-12-18T11:25:53.368Z",
+        "2026-12-18T11:30:50.125Z",
+        "2026-12-18T11:36:45.251Z",
+        "2026-12-18T11:42:07.447Z",
+        "2026-12-18T11:49:58.782Z",
+        "2026-12-18T11:55:20.247Z",
+        "2026-12-18T12:00:24.021Z",
+        "2026-12-18T12:05:40.054Z",
+        "2026-12-18T12:11:19.751Z",
+        "2026-12-18T12:16:53.741Z",
+        "2026-12-18T12:22:06.487Z",
+        "2026-12-18T12:27:35.166Z",
+        "2026-12-18T12:29:11.121Z",
+        "2026-12-18T12:31:43.236Z",
+        "2026-12-18T12:34:03.268Z",
+        "2026-12-18T12:36:20.585Z",
+        "2026-12-18T12:38:50.425Z",
+        "2026-12-18T12:41:21.010Z",
+        "2026-12-18T12:43:51.073Z",
+        "2026-12-18T12:46:47.931Z",
+        "2026-12-18T12:49:18.682Z",
+        "2026-12-18T12:51:49.893Z",
+        "2026-12-18T12:54:29.125Z",
+        "2026-12-18T12:57:00.710Z",
+        "2026-12-18T12:59:48.301Z",
+        "2026-12-18T13:02:25.613Z",
+        "2026-12-18T13:05:20.089Z",
+        "2026-12-18T13:08:41.013Z",
+        "2026-12-18T13:11:36.627Z"
+      ],
+      "resumedTimestamps": [
+        "2026-12-18T09:49:56.693Z"
+      ],
+      "segmentEndedTimestamps": [
+        "2026-12-18T09:49:17.539Z",
+        "2026-12-18T13:15:49.311Z"
+      ],
+      "plugDetails": {
+        "killTime": "2026-12-18T09:49:17.539Z",
+        "skippedFinal": 55,
+        "verdictsBeforeKill": 57
+      }
+    },
+    "2026-12-18-plug": {
+      "nightId": "2026-12-18-plug",
+      "headline": {
+        "text": "Killed 24 of 24 surviving mutants; 0 need you; 0 may be a real bug.",
+        "isPartial": false,
+        "killedCount": 24,
+        "totalCount": 24,
+        "needsYouCount": 0,
+        "possibleBugCount": 0
+      },
+      "runFacts": {
+        "startTime": "2026-12-18T04:00:51.821Z",
+        "endTime": "2026-12-18T06:03:07.703Z",
+        "unattendedHours": 2.04,
+        "restartCount": 1,
+        "resumes": [
+          {
+            "timestamp": "2026-12-18T04:49:59.492Z",
+            "skippedFinal": 6,
+            "resumeKey": "f2a032da754e:fe6568d3751a:140bedbf9c3f"
+          }
+        ],
+        "skippedCapCount": 0,
+        "totalCostUsd": 1.645
+      },
+      "fileScores": {
+        "files": [
+          {
+            "file": "src/colorModels/hex.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hsl.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hslString.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          }
+        ]
+      },
+      "proofSet": {
+        "enabled": false,
+        "caughtCount": 0,
+        "totalCount": 0,
+        "details": []
+      },
+      "verdictTimestamps": [
+        "2026-12-18T04:26:57.324Z",
+        "2026-12-18T04:28:34.203Z",
+        "2026-12-18T04:30:53.712Z",
+        "2026-12-18T04:34:16.181Z",
+        "2026-12-18T04:42:31.477Z",
+        "2026-12-18T04:49:56.075Z",
+        "2026-12-18T04:54:04.306Z",
+        "2026-12-18T04:57:44.490Z",
+        "2026-12-18T05:01:11.858Z",
+        "2026-12-18T05:04:41.209Z",
+        "2026-12-18T05:08:15.351Z",
+        "2026-12-18T05:11:40.078Z",
+        "2026-12-18T05:14:59.720Z",
+        "2026-12-18T05:18:25.337Z",
+        "2026-12-18T05:21:52.839Z",
+        "2026-12-18T05:25:18.863Z",
+        "2026-12-18T05:28:55.938Z",
+        "2026-12-18T05:32:39.623Z",
+        "2026-12-18T05:36:44.164Z",
+        "2026-12-18T05:42:06.982Z",
+        "2026-12-18T05:45:44.775Z",
+        "2026-12-18T05:49:49.983Z",
+        "2026-12-18T05:53:23.286Z",
+        "2026-12-18T05:56:51.356Z"
+      ],
+      "resumedTimestamps": [
+        "2026-12-18T04:49:59.492Z"
+      ],
+      "segmentEndedTimestamps": [],
+      "plugDetails": {
+        "killTime": "2026-12-18T04:49:56.077Z",
+        "skippedFinal": 6,
+        "verdictsBeforeKill": 6
+      }
+    },
+    "2026-12-18-proof": {
+      "nightId": "2026-12-18-proof",
+      "headline": {
+        "text": "Killed 4 of 4 surviving mutants; 0 need you; 0 may be a real bug.",
+        "isPartial": false,
+        "killedCount": 4,
+        "totalCount": 4,
+        "needsYouCount": 0,
+        "possibleBugCount": 0
+      },
+      "runFacts": {
+        "startTime": "2026-12-18T03:27:25.819Z",
+        "endTime": "2026-12-18T03:40:54.806Z",
+        "unattendedHours": 0.22,
+        "restartCount": 0,
+        "resumes": [],
+        "skippedCapCount": 0,
+        "totalCostUsd": 0.3843
+      },
+      "fileScores": {
+        "files": [
+          {
+            "file": "src/colorModels/hsl.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hwb.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          }
+        ]
+      },
+      "proofSet": {
+        "enabled": false,
+        "caughtCount": 0,
+        "totalCount": 0,
+        "details": []
+      },
+      "verdictTimestamps": [
+        "2026-12-18T03:30:22.434Z",
+        "2026-12-18T03:33:48.734Z",
+        "2026-12-18T03:35:46.007Z",
+        "2026-12-18T03:36:43.076Z"
+      ],
+      "resumedTimestamps": [],
+      "segmentEndedTimestamps": [],
+      "plugDetails": null
+    },
+    "2026-12-20-proofset": {
+      "nightId": "2026-12-20-proofset",
+      "headline": {
+        "text": "Killed 4 of 5 surviving mutants; 1 need you; 0 may be a real bug.",
+        "isPartial": false,
+        "killedCount": 4,
+        "totalCount": 5,
+        "needsYouCount": 1,
+        "possibleBugCount": 0
+      },
+      "runFacts": {
+        "startTime": "2026-12-20T04:42:27.306Z",
+        "endTime": "2026-12-20T05:43:53.583Z",
+        "unattendedHours": 1.02,
+        "restartCount": 0,
+        "resumes": [],
+        "skippedCapCount": 0,
+        "totalCostUsd": 1.5584
+      },
+      "fileScores": {
+        "files": [
+          {
+            "file": "src/colorModels/hex.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hsl.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          },
+          {
+            "file": "src/colorModels/hslString.ts",
+            "coverageBefore": 100,
+            "coverageAfter": 100
+          }
+        ]
+      },
+      "proofSet": {
+        "enabled": true,
+        "caughtCount": 2,
+        "totalCount": 5,
+        "caughtByOriginalCount": 5,
+        "baselineCrewPassed": true,
+        "details": [
+          {
+            "id": "cmyk-parse-half-up",
+            "changelog": "2.14.0: parsing CMYK colors rounds a channel that is exactly half up, so device-cmyk(0% 0% 0% 90%) is #1a1a1a and not #191919",
+            "file": "src/colorModels/cmyk.ts",
+            "caughtByCrew": false,
+            "caughtByOriginal": true,
+            "status": "missed",
+            "failingCrewTests": 0
+          },
+          {
+            "id": "to-cmyk-half-up",
+            "changelog": "2.14.0: toCmyk() and toCmykString() round a percent that is exactly half up, so #050808 is c: 38, not c: 37",
+            "file": "src/colorModels/cmyk.ts",
+            "caughtByCrew": false,
+            "caughtByOriginal": true,
+            "status": "missed",
+            "failingCrewTests": 0
+          },
+          {
+            "id": "hex-alpha-exact",
+            "changelog": "2.11.0: read the alpha byte of a HEX color exactly, so #cc88 no longer comes back as #cccc8887",
+            "file": "src/helpers.ts",
+            "caughtByCrew": true,
+            "caughtByOriginal": true,
+            "status": "caught",
+            "failingCrewTests": 3
+          },
+          {
+            "id": "hwb-over-100-gray",
+            "changelog": "2.10.0: normalize HWB whiteness + blackness over 100% to gray",
+            "file": "src/colorModels/hwb.ts",
+            "caughtByCrew": true,
+            "caughtByOriginal": true,
+            "status": "caught",
+            "failingCrewTests": 1
+          },
+          {
+            "id": "hue-below-360",
+            "changelog": "2.9.5: keep the hue within [0, 360) in every color model",
+            "file": "src/helpers.ts",
+            "caughtByCrew": false,
+            "caughtByOriginal": true,
+            "status": "missed",
+            "failingCrewTests": 0
+          }
+        ]
+      },
+      "verdictTimestamps": [
+        "2026-12-20T04:59:43.707Z",
+        "2026-12-20T05:02:38.632Z",
+        "2026-12-20T05:10:02.946Z",
+        "2026-12-20T05:15:57.572Z",
+        "2026-12-20T05:21:31.775Z",
+        "2026-12-20T05:27:37.056Z",
+        "2026-12-20T05:33:30.607Z",
+        "2026-12-20T05:39:42.829Z"
+      ],
+      "resumedTimestamps": [],
+      "segmentEndedTimestamps": [],
+      "plugDetails": null
+    }
+  }
+}
