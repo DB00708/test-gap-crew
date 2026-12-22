@@ -1,0 +1,17 @@
+{
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "session_id": "sess_59dc960e2eccf510",
+  "usage": {
+    "input_tokens": 587133,
+    "output_tokens": 7806,
+    "reasoning_output_tokens": 6069,
+    "cached_input_tokens": 506670,
+    "estimated_usd_micros": 255219,
+    "priced_provider_calls": 21
+  },
+  "final_text": "The SonarQube security issue on Pull Request 43 has been inspected and resolved.\n\n### Summary of Issues Found via `sonarqube` MCP Tools\n\n1. **Rule**: `typescript:S2245`\n   - **File:Line**: `crew/src/gatekeeper.ts:94`\n   - **Severity**: `MAJOR`\n   - **Status**: `OPEN`\n   - **Message**: \"Make sure that using this pseudorandom number generator is safe here.\"\n   - **Fix**: Replaced non-cryptographic `Math.floor(Math.random() * 1000) + 1` with cryptographically secure `randomInt(1, 1001)` from `node:crypto`.\n\n2. **Rule**: `typescript:S2871`\n   - **File:Line**: `crew/src/gatekeeper.ts:296`\n   - **Status**: `CLOSED`\n\n3. **Rule**: `tssecurity:S8707`\n   - **File:Line**: `crew/src/report-cli.ts:29`\n   - **Status**: `CLOSED`\n\n### Verification\nRan `cd crew && npm run build && npm test`. All 125 tests build and pass successfully.\n\n### Documented Artifact\nCreated `docs/sonar-pr43.md` detailing all issues retrieved and the fix applied.\n\n### Changed Files\n- `crew/src/gatekeeper.ts`\n- `docs/sonar-pr43.md`"
+}

@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { createHash } from "crypto";
+import { createHash, randomInt } from "crypto";
 import { execFileSync } from "child_process";
 import { CrewConfig } from "./config.js";
 import { RunLog } from "./runlog.js";
@@ -91,7 +91,7 @@ export class DefaultGitHubClient implements GitHubClient {
     body: string
   ): Promise<GitHubPullRequest> {
     if (!this.repository) {
-      const dummyNumber = Math.floor(Math.random() * 1000) + 1;
+      const dummyNumber = randomInt(1, 1001);
       return {
         number: dummyNumber,
         headSha: `sha-${dummyNumber}`,
