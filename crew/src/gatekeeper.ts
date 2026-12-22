@@ -293,7 +293,7 @@ export function generateFileSlug(file: string): string {
 }
 
 export function computeBranchName(nightId: string, fileSlug: string, keys: string[]): string {
-  const sorted = [...keys].sort();
+  const sorted = [...keys].sort((a, b) => a.localeCompare(b));
   const hash = createHash("sha256").update(sorted.join("\n")).digest("hex").slice(0, 8);
   return `night/${nightId}/${fileSlug}-${hash}`;
 }

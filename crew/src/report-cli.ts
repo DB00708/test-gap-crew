@@ -13,7 +13,9 @@ export function runReportCli(dir: string, nightId: string, outDir: string): void
     throw new Error(`Output directory '${outDir}' must be inside the current directory (${cwd}).`);
   }
 
-  const resolvedDir = path.resolve(dir);
+  // The saved night must be a folder directly inside the current directory;
+  // only its name is used, so no path from outside can point elsewhere.
+  const resolvedDir = path.join(cwd, path.basename(dir));
 
   const storePath = path.join(resolvedDir, "store.json");
   const store = new CheckpointStore(storePath);
@@ -53,7 +55,7 @@ if (process.argv[1] && process.argv[1].endsWith("report-cli.js")) {
   const outDir = process.argv[4];
 
   if (!dir || !nightId || !outDir) {
-    console.error("Usage: node crew/dist/src/report-cli.js <dir> <nightId> <outDir>");
+    console.error("Usage: node crew/dist/src/report-cli.js <dir-in-cwd> <nightId> <outDir>");
     process.exit(1);
   }
 
