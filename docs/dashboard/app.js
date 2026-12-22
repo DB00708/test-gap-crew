@@ -190,8 +190,8 @@ function renderTape(official) {
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mutants finished over time on 18 Dec: ${total} verdicts from ${utcClock(rf.startTime)} to ${utcClock(rf.endTime)} UTC, with one restart.">
       <defs>
         <linearGradient id="tapeFill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stop-color="oklch(80% 0.135 75)" stop-opacity="0.22"/>
-          <stop offset="100%" stop-color="oklch(80% 0.135 75)" stop-opacity="0"/>
+          <stop offset="0%" stop-color="#126ED3" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#126ED3" stop-opacity="0"/>
         </linearGradient>
       </defs>
       ${grid.join("")}
