@@ -40,8 +40,10 @@ Each run is a `tirion.yml` workflow run on GitHub Actions. Its output is on bran
 | 25 | 10-demo-and-submission | Demo script and submission notes, first draft | $0.10 |
 | 26 | 11-proof-set | Proof set: 5 real past bugs scored each night | $1.24 |
 | 27 | 12-branch-and-report | Unique PR branch per segment; report shows survivors per file | $0.51 |
+| 28 | 13-sonar-pr43 | Read PR 43's SonarQube findings through the MCP Server and fixed the last one | $0.26 |
+| 29 | 14-dashboard | The dashboard page and its data builder | $0.91 |
 
-Build runs cost about $27 in all. Nights, where Tirion writes the tests, cost about $15 more.
+Build runs cost about $29 in all. Nights, where Tirion writes the tests, cost about $17 more.
 
 ## Fixes Claude Code made after review
 

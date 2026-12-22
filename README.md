@@ -1,13 +1,15 @@
 # test-gap-crew
 
-**One 7-hour night with no human input: the crew killed 94 of the 95 surviving mutants it picked in [colord](https://github.com/omgovich/colord), merged 72 new tests to main through the SonarQube quality gate, and spent $6.96.**
+**colord's mutation score went from 79.87% to 84.73%: 124 bugs its tests used to miss are now caught (513 surviving mutants down to 389). The official run was one 7-hour night with no human input: the crew killed 94 of the 95 surviving mutants it picked in [colord](https://github.com/omgovich/colord), merged its tests to main through the SonarQube quality gate, and spent $6.96.**
+
+**Dashboard:** https://db00708.github.io/test-gap-crew/
 
 A surviving mutant is a small planted bug (for example `>` changed to `>=`) that every existing test still passes. Each one is a bug the tests would let through. A maintainer can't hunt hundreds of them by hand; this crew does it overnight and opens one small, test-only PR per file.
 
 - **Morning report:** [docs/morning-report/report.html](docs/morning-report/report.html) (download and open it in a browser) and [report.json](docs/morning-report/report.json)
 - **Run log:** branch [`night-logs/2026-12-18-official-9`](https://github.com/DB00708/test-gap-crew/tree/night-logs/2026-12-18-official-9/night-logs/2026-12-18-official): 06:11 to 13:15 UTC, 2 chained segments, 1 resume that skipped 55 finished steps
 - **Pull-the-plug test:** `kill -9` after 6 verdicts; the restart logged `resumed`, skipped 6 finished keys and repeated none (branch `night-logs/2026-12-18-plug-8`)
-- **Honest misses:** 1 mutant needs a person (a timeout that may be an equivalent mutant); 22 killed tests for `hslString.ts` were blocked by a PR-branch bug, fixed in PR 43; the proof set's 5 real past bugs are caught 2 of 5 by the crew's tests (5 of 5 by the original tests)
+- **Honest misses:** 1 mutant needs a person (a timeout that may be an equivalent mutant); 22 killed tests for `hslString.ts` were blocked by a PR-branch bug, fixed in PR 43, and the 17 still missing were landed in PR 48; the proof set's 5 real past bugs are caught 2 of 5 by the crew's tests (5 of 5 by the original tests)
 - **How Tirion built it:** [docs/how-it-was-built.md](docs/how-it-was-built.md)
 
 ## What it is

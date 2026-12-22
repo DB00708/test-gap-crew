@@ -1,0 +1,16 @@
+{
+  "before": {
+    "score": 79.87,
+    "killed": 2035,
+    "survived": 513,
+    "total": 2548,
+    "label": "colord's original tests only"
+  },
+  "after": {
+    "score": 84.73,
+    "killed": 2159,
+    "survived": 389,
+    "total": 2548,
+    "label": "original tests plus the crew's tests on main, 22 Dec"
+  }
+}
