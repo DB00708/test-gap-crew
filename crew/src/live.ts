@@ -67,13 +67,23 @@ function cleanSnippet(snippet: string, maxLen: number): string {
   return snippet.replace(/\r?\n/g, " ").slice(0, maxLen);
 }
 
+/** Long code: start both snippets a little before the first difference, so the change is visible. */
+function changeStart(original: string, replacement: string): number {
+  let same = 0;
+  while (same < original.length && original[same] === replacement[same]) {
+    same++;
+  }
+  return same > 60 ? same - 30 : 0;
+}
+
 export function formatTirionStart(
   item: QueueItem,
   tryNumber: number,
   bin: string
 ): string[] {
-  const orig = cleanSnippet(item.original, 80);
-  const repl = cleanSnippet(item.replacement, 80);
+  const from = changeStart(item.original, item.replacement);
+  const orig = cleanSnippet(item.original.slice(from), 80);
+  const repl = cleanSnippet(item.replacement.slice(from), 80);
   return [
     `TIRION starts (try ${tryNumber})`,
     `  Planted bug: ${item.file}:${item.line}  ${orig}  ->  ${repl}`,
