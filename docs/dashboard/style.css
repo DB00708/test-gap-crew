@@ -827,3 +827,16 @@ details.more .table-wrap { border: none; border-top: 1px solid var(--hairline); 
 @media (prefers-reduced-motion: reduce) {
   .dots .d-new, .only-after, .toggle button { transition: none; }
 }
+
+/* ---------- Where the 124 came from ---------- */
+.sources { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--hairline); }
+.sources-title { margin: 0 0 10px; font-weight: 600; }
+.sources-bar { display: flex; gap: 2px; height: 12px; border-radius: 3px; overflow: hidden; }
+.sources-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.sources-list i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+.sources-list b { color: var(--ink); font-weight: 600; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.src-night { background: var(--accent); }
+.src-other { background: #7FB2EC; }
+.src-time { background: #B9D4F4; }
+.sources-note { margin: 10px 0 0; font-size: 12px; color: var(--ink-3); }
+table.data caption { caption-side: bottom; text-align: left; padding: 10px 0 4px; font-size: 13px; color: var(--ink-3); }
