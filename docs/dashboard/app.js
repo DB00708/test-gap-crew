@@ -31,8 +31,7 @@ function render(data, report) {
 
   renderHero(data.mutationScore);
   window.__ms = data.mutationScore;
-  renderDots(data.mutationScore);
-  renderSources(data.mutationScore);
+  renderImpact(data.mutationScore);
   renderFacts(official);
   renderBars(data.mutationScore);
   renderTape(official);
@@ -83,10 +82,9 @@ function renderHero(ms) {
 function renderFacts(official) {
   const rf = official.runFacts || {};
   const facts = [
-    ["Ran on its own for", `${rf.unattendedHours ?? "–"}<small>hours</small>`],
+    ["The official run went on alone for", `${rf.unattendedHours ?? "–"}<small>hours</small>`],
     ["People who touched it", `0`],
-    ["Tests it wrote that work", `${official.headline?.killedCount ?? "–"}<small>all on main now</small>`],
-    ["AI model cost for the night", `$${(rf.totalCostUsd ?? 0).toFixed(2)}`],
+    ["AI model cost of that run", `$${(rf.totalCostUsd ?? 0).toFixed(2)}`],
   ];
   document.getElementById("facts").innerHTML = facts
     .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`)
@@ -162,6 +160,82 @@ function renderSources(ms) {
       ${rows.map(([cls, v, text]) => `<li><i class="${cls}"></i><b>${n(v)}</b> ${esc(text)}</li>`).join("")}
     </ul>
     <p class="sources-note">${esc(src.note)}</p>`;
+}
+
+// ---------- north star and what each run added ----------
+function renderImpact(ms) {
+  const host = document.getElementById("impact");
+  if (!host || !ms?.runs) return;
+  const { before, after } = ms;
+  const gain = after.killed - before.killed;
+  document.getElementById("hero-delta").textContent = n(gain);
+  document.getElementById("ns-before").textContent = n(before.killed);
+  document.getElementById("ns-after").textContent = n(after.killed);
+  document.getElementById("ns-delta").textContent = `+${n(gain)}`;
+  document.getElementById("ns-sub").textContent =
+    `out of ${n(after.total)} bugs we planted. Every extra bug caught is one that can no longer reach users unnoticed.`;
+
+  // Waterfall: a "before" column, one floating column per run, a "now" column.
+  const extra = ms.runsExtra?.added || 0;
+  const cols = [{ kind: "total", label: "Before", sub: "colord's own tests", value: before.killed }];
+  let running = before.killed;
+  ms.runs.forEach((r) => {
+    cols.push({ kind: r.official ? "run official" : "run", label: r.name, sub: r.date, from: running, value: r.added, detail: r.detail });
+    running += r.added;
+  });
+  if (extra) {
+    cols.push({ kind: "run", label: "Time-out", sub: "on main", from: running, value: extra, detail: ms.runsExtra.why });
+    running += extra;
+  }
+  cols.push({ kind: "total now", label: "Now", sub: "with the crew's tests", value: running });
+
+  const W = 960, H = 340;
+  const pad = { l: 56, r: 16, t: 28, b: 64 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const lo = 2000, hi = Math.ceil((after.killed + 20) / 20) * 20;
+  const Y = (v) => pad.t + ph - ((v - lo) / (hi - lo)) * ph;
+  const slot = pw / cols.length;
+  const bw = Math.min(64, slot * 0.62);
+
+  const grid = [];
+  for (let v = lo; v <= hi; v += 40) {
+    grid.push(`<line class="grid" x1="${pad.l}" x2="${W - pad.r}" y1="${Y(v)}" y2="${Y(v)}"/>`);
+    grid.push(`<text class="axis-label" x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end">${n(v)}</text>`);
+  }
+
+  const bars = cols.map((c, i) => {
+    const cx = pad.l + slot * i + slot / 2;
+    const x = cx - bw / 2;
+    let y1, y2, top;
+    if (c.kind.startsWith("total")) {
+      y1 = Y(c.value); y2 = Y(lo); top = `${n(c.value)}`;
+    } else {
+      y1 = Y(c.from + c.value); y2 = Y(c.from); top = `+${n(c.value)}`;
+    }
+    const h = Math.max(2, y2 - y1);
+    const tip = c.detail ? `<title>${esc(c.label)}: ${esc(c.detail)}</title>` : "";
+    const join = i < cols.length - 1
+      ? `<line class="join" x1="${cx + bw / 2}" x2="${cx + slot - bw / 2}" y1="${y1}" y2="${y1}"/>`
+      : "";
+    return `
+      <g class="col ${c.kind}">${tip}
+        <rect x="${x}" y="${y2 - h}" width="${bw}" height="${h}" rx="3"/>
+        <text class="val" x="${cx}" y="${y2 - h - 8}" text-anchor="middle">${top}</text>
+        <text class="lab" x="${cx}" y="${H - pad.b + 20}" text-anchor="middle">${esc(c.label)}</text>
+        <text class="sub" x="${cx}" y="${H - pad.b + 36}" text-anchor="middle">${esc(c.sub)}</text>
+      </g>${join}`;
+  });
+
+  host.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bugs caught: ${n(before.killed)} before, then each run adds more, ${n(running)} now.">
+      ${grid.join("")}
+      ${bars.join("")}
+    </svg>`;
+
+  const off = ms.runs.filter((r) => r.official).reduce((t, r) => t + r.added, 0);
+  document.getElementById("impact-note").textContent =
+    `The official 7-hour run added the most: ${n(off)} of the ${n(gain)}, counting its late tests. ` +
+    `The scale starts at 2,000 so the gains are visible. ${ms.runsNote || ""}`;
 }
 
 // ---------- per-file bars ----------

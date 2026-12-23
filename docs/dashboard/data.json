@@ -88,7 +88,90 @@
       "otherRunsCount": 6,
       "timeout": 1,
       "note": "Stryker stops at the first test that catches a bug, so each bug is counted once, under one test. Counted from the before and after Stryker reports on main, 22 Dec."
-    }
+    },
+    "runs": [
+      {
+        "date": "17 Dec",
+        "name": "First tries",
+        "detail": "4 small runs while building the crew",
+        "added": 8,
+        "prs": [
+          8,
+          11,
+          12,
+          16
+        ]
+      },
+      {
+        "date": "18 Dec",
+        "name": "First full run",
+        "detail": "2026-12-18-proof",
+        "added": 3,
+        "prs": [
+          19,
+          20
+        ]
+      },
+      {
+        "date": "18 Dec",
+        "name": "Crash test run",
+        "detail": "2026-12-18-plug, force-stopped halfway on purpose",
+        "added": 21,
+        "prs": [
+          25,
+          27
+        ]
+      },
+      {
+        "date": "18 Dec",
+        "name": "Official run",
+        "detail": "2026-12-18-official, the judged run",
+        "added": 69,
+        "prs": [
+          30,
+          31,
+          32,
+          35,
+          36,
+          37
+        ],
+        "official": true
+      },
+      {
+        "date": "20 Dec",
+        "name": "Old-bugs run",
+        "detail": "2026-12-20-proofset",
+        "added": 2,
+        "prs": [
+          41
+        ]
+      },
+      {
+        "date": "22 Dec",
+        "name": "Short run",
+        "detail": "2026-12-22-hslstring",
+        "added": 3,
+        "prs": [
+          46,
+          47
+        ]
+      },
+      {
+        "date": "22 Dec",
+        "name": "Late tests",
+        "detail": "17 tests from 18 Dec, held back by a naming bug we fixed",
+        "added": 17,
+        "prs": [
+          48
+        ],
+        "official": true
+      }
+    ],
+    "runsExtra": {
+      "added": 1,
+      "why": "One more bug is caught because the new tests now time out on it."
+    },
+    "runsNote": "Each bug is counted once, for the run whose test reached main first and catches it. Measured with Stryker on main, before and after."
   },
   "nights": {
     "2026-12-18-official": {

@@ -12,42 +12,46 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
   <link href="https://api.fontshare.com/v2/css?f[]=sentient@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard/style.css?v=59">
-  <script src="dashboard/app.js?v=59" defer></script>
+  <link rel="stylesheet" href="dashboard/style.css?v=60">
+  <script src="dashboard/app.js?v=60" defer></script>
 </head>
 <body>
   <div class="page">
     <header class="masthead masthead-slim">
       <p class="eyebrow"><span>test-gap-crew</span><span>Built for Night Shift</span></p>
-      <h1 class="hero-claim">Your tests missed 513 bugs. Our AI agents caught <span class="accent" id="hero-delta">124</span> of them overnight.</h1>
-      <p class="hero-sub">We tried it on colord, a popular open-source library for colors. No person touched the 7-hour run.</p>
+      <h1 class="hero-claim">Your tests missed 513 bugs. Our AI agents taught them to catch <span class="accent" id="hero-delta">124</span> more.</h1>
+      <p class="hero-sub">We tried it on colord, a popular open-source library for colors. The agents ran on their own, with no person in the loop.</p>
     </header>
 
     <main>
-      <!-- One picture that explains it all -->
-      <section class="block" id="picture">
-        <div class="picture-card">
-          <div class="picture-top">
-            <p class="picture-caption">Each dot is one small bug we planted in colord's code.</p>
-            <div class="toggle" role="group" aria-label="Show before or after">
-              <button type="button" id="btn-before" aria-pressed="false">Before</button>
-              <button type="button" id="btn-after" aria-pressed="true">After</button>
-            </div>
+      <!-- The north star, and what each run added to it -->
+      <section class="block" id="north-star">
+        <div class="ns-card">
+          <p class="ns-label">North star: planted bugs that colord's tests catch</p>
+          <div class="ns-number">
+            <span class="ns-before" id="ns-before">2,035</span>
+            <span class="ns-arrow" aria-hidden="true">→</span>
+            <span class="ns-after" id="ns-after">2,159</span>
+            <span class="ns-delta" id="ns-delta">+124</span>
           </div>
+          <p class="ns-sub" id="ns-sub">out of 2,548 bugs we planted. Every extra bug caught is one that can no longer reach users unnoticed.</p>
 
-          <div class="dots is-after" id="dots" role="img" aria-label="2,548 planted bugs. Before: 2,035 caught, 513 missed. After: 2,159 caught, 389 missed."></div>
-
-          <div class="legend-big">
-            <div><i class="sw sw-old"></i><b id="n-old">2,035</b><span>caught by colord's own tests</span></div>
-            <div class="only-after"><i class="sw sw-new"></i><b id="n-new">+124</b><span>now caught by our agents' new tests</span></div>
-            <div><i class="sw sw-miss"></i><b id="n-miss">389</b><span>still missed</span></div>
-          </div>
-
-          <p class="score-line">Share of bugs caught: <span id="score-before">79.87%</span> → <b id="score-after">84.73%</b></p>
-
-          <div class="sources" id="sources"></div>
+          <h2 class="ns-graph-title">What each run added</h2>
+          <div class="impact" id="impact"></div>
+          <p class="ns-note" id="impact-note"></p>
           <p class="hero-ref visually-hidden" id="hero-ref"></p>
+          <span class="visually-hidden" id="score-before"></span><span class="visually-hidden" id="score-after"></span>
         </div>
+      </section>
+
+      <!-- Why this matters -->
+      <section class="block" id="why">
+        <h2 class="section-title">Why this matters</h2>
+        <ol class="three why">
+          <li><b>Passing tests can lie</b><p>A green test run only says the tests passed. It does not say they would notice a bug.</p></li>
+          <li><b>Missed bugs reach users</b><p>Every gap is a way for a broken change to ship. colord's tests had 513 such gaps.</p></li>
+          <li><b>Finding gaps by hand is slow</b><p>A person has to find each gap and write a test for it. The crew does it unattended, for a few dollars a night.</p></li>
+        </ol>
       </section>
 
       <!-- How it works, in three short steps -->
