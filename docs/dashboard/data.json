@@ -80,7 +80,7 @@
         "killedAfter": 59
       }
     ],
-    "perFileNote": "Same Stryker config and the same 2,548 mutants before and after."
+    "perFileNote": "Measured the same way before and after, on the same 2,548 planted bugs."
   },
   "nights": {
     "2026-12-18-official": {
