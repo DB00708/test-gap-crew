@@ -73,8 +73,8 @@ function renderHero(ms) {
   document.getElementById("score-before").textContent = `${before.score.toFixed(2)}%`;
   document.getElementById("score-after").textContent = `${after.score.toFixed(2)}%`;
   document.getElementById("hero-ref").textContent =
-    `Mutation score of colord. ${n(after.killed)} of ${n(after.total)} mutants killed, was ${n(before.killed)}. ` +
-    `No source code changed, only tests were added.`;
+    `Out of ${n(after.total)} fake bugs planted in colord, its tests now catch ${n(after.killed)}. ` +
+    `Before, they caught ${n(before.killed)}. Only tests were added; colord's own code did not change.`;
 }
 
 function renderFacts(official) {
@@ -122,14 +122,14 @@ function renderBars(ms) {
       <div class="bar-axis-scale"><span>50%</span><span>75%</span><span>100%</span></div>
     </div>
     <div class="legend">
-      <span><i style="background:var(--before)"></i>colord's own tests</span>
-      <span><i style="background:var(--accent)"></i>added by the crew</span>
+      <span><i style="background:var(--before)"></i>caught by colord's own tests</span>
+      <span><i style="background:var(--accent)"></i>extra, caught by our agents' new tests</span>
     </div>`);
   host.innerHTML = html.join("");
 
   const note = document.getElementById("per-file-note");
   note.textContent =
-    `Mutation score for the ${rows.length} files that changed. The number on the right is mutants newly killed. ` +
+    `Share of fake bugs caught, for the ${rows.length} files that improved. The +number is extra bugs caught. ` +
     `${ms.perFileNote || ""}`.trim();
 }
 
@@ -182,12 +182,12 @@ function renderTape(official) {
     const lx = anchor === "end" ? xm - 8 : xm + 8;
     marks.push(`<line class="mark" x1="${xm}" x2="${xm}" y1="${pad.t - 40}" y2="${pad.t + ph}"/>`);
     marks.push(`<text class="mark-label" x="${lx}" y="${pad.t - 28}" text-anchor="${anchor}">Runner restarts at ${utcClock(resume.timestamp)} UTC</text>`);
-    marks.push(`<text class="mark-sub" x="${lx}" y="${pad.t - 12}" text-anchor="${anchor}">Back in ${gap} s. Skipped ${resume.skippedFinal} finished mutants, repeated 0.</text>`);
+    marks.push(`<text class="mark-sub" x="${lx}" y="${pad.t - 12}" text-anchor="${anchor}">Back in ${gap} s. Skipped the ${resume.skippedFinal} bugs already done, redid none.</text>`);
   }
   marks.push(`<circle class="end-dot" cx="${X(ts[ts.length - 1])}" cy="${Y(total)}" r="4"/>`);
 
   host.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mutants finished over time on 18 Dec: ${total} verdicts from ${utcClock(rf.startTime)} to ${utcClock(rf.endTime)} UTC, with one restart.">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fake bugs finished over time on 18 Dec: ${total} results from ${utcClock(rf.startTime)} to ${utcClock(rf.endTime)} UTC, with one restart.">
       <defs>
         <linearGradient id="tapeFill" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0%" stop-color="#126ED3" stop-opacity="0.18"/>
@@ -211,12 +211,12 @@ function renderCrash(plug) {
   }
   const gap = Math.round((new Date(resume.timestamp) - new Date(pd.killTime)) / 1000);
   host.innerHTML = `
-    <span class="crash-title">We also pulled the plug on purpose.</span>
-    <span class="block-note" style="margin:0">Test night ${esc(plug.nightId)}, killed with SIGKILL mid-run.</span>
+    <span class="crash-title">We also crashed it on purpose.</span>
+    <span class="block-note" style="margin:0">In a test run (${esc(plug.nightId)}), we force-stopped the process halfway.</span>
     <p class="crash-steps">
-      <b>${utcClockSec(pd.killTime)}</b> kill -9 after ${pd.verdictsBeforeKill} verdicts
-      → <b>${utcClockSec(resume.timestamp)}</b> restarted, ${gap} s later
-      → skipped ${resume.skippedFinal} finished, <b>repeated 0</b>
+      <b>${utcClockSec(pd.killTime)}</b> force-stopped after ${pd.verdictsBeforeKill} bugs done
+      → <b>${utcClockSec(resume.timestamp)}</b> started again, ${gap} s later
+      → skipped the ${resume.skippedFinal} done, <b>redid none</b>
       → finished ${plug.headline?.killedCount ?? "–"} of ${plug.headline?.totalCount ?? "–"}
     </p>`;
 }
@@ -232,11 +232,11 @@ function renderPipeline(official, report) {
   const rulesPassed = sc ? Object.values(sc.rules || {}).filter(Boolean).length : 0;
 
   const steps = [
-    ["Scout", `${h.totalCount ?? "–"}`, "mutants", "Ran Stryker on colord and queued the mutants its tests let survive."],
-    ["Writer · Tirion", `${h.totalCount ?? "–"}`, "tests written", `Wrote one targeted test per mutant. ${hf.retries ?? 0} retries, ${hf.timeouts ?? 0} timeouts.`],
-    ["Verifier", `${h.killedCount ?? "–"}`, "killed", `Five clean reruns, then Stryker confirms the mutant dies. ${rejected} tests rejected.`],
-    ["Gatekeeper · Sonar", `${h.mergedCount ?? "–"}`, "merged", `Opened a PR per file and merged only on a green SonarQube Cloud gate. ${blocked} branch blocked.`],
-    ["Reporter", sc ? `${rulesPassed}/${rulesTotal}` : "–", "rules passed", "Checked its own work against the log, then wrote the morning report."],
+    ["Scout", `${h.totalCount ?? "–"}`, "missed bugs", "Planted fake bugs with Stryker and picked the ones colord's tests missed."],
+    ["Writer · Tirion", `${h.totalCount ?? "–"}`, "tests written", `Tirion wrote one new test for each missed bug. ${hf.retries ?? 0} retries needed.`],
+    ["Verifier", `${h.killedCount ?? "–"}`, "now caught", `Ran each test 5 times and checked it really catches the bug. Threw away ${rejected} weak tests.`],
+    ["Gatekeeper · Sonar", `${h.mergedCount ?? "–"}`, "merged", `Merged a test only when SonarQube's quality gate passed. ${blocked} branch got stuck.`],
+    ["Reporter", sc ? `${rulesPassed}/${rulesTotal}` : "–", "self-checks passed", "Checked the agents' own work, then wrote the morning report."],
   ];
   document.getElementById("pipeline").innerHTML = steps
     .map(
@@ -260,27 +260,27 @@ function renderMisses(official, report, proofNight) {
     const u = unkilled[0];
     items.push([
       h.needsYouCount,
-      "mutant needs a person",
+      "bug needs a person to look at it",
       u
-        ? `${u.file}:${u.line} still survives. Stryker timed out on it, so it may be an equivalent mutant that no test can kill.`
+        ? `In ${u.file}, line ${u.line}. No test could catch it. The change may not really break anything, so a person should decide.`
         : "Still survives after two tries.",
     ]);
   }
   if ((h.notMergedCount ?? 0) > 0) {
     items.push([
       h.notMergedCount,
-      "killing tests were not merged that night",
-      "All in hslString.ts. The second segment reused the first segment's branch name, so its push was refused. " +
-        "Branch names now carry a hash of their mutants (PR #43), and 17 of these tests landed later in PR #48.",
+      "good tests were not merged that night",
+      "All in hslString.ts. A naming bug in our own code made the upload fail. " +
+        "We fixed the bug (PR #43), and 17 of these tests were merged later (PR #48).",
     ]);
   }
   const ps = proofNight?.proofSet;
   if (ps?.enabled) {
     items.push([
       ps.totalCount - ps.caughtCount,
-      `of ${ps.totalCount} real past bugs slipped past the crew's tests`,
-      `We put ${ps.totalCount} fixed bugs from colord's changelog back into the code. The crew's tests caught ${ps.caughtCount}. ` +
-        `colord's own tests caught ${ps.caughtByOriginalCount ?? "–"}. The crew adds to a good test suite; it does not replace one.`,
+      `of ${ps.totalCount} real old bugs were not caught by our agents' tests`,
+      `We put ${ps.totalCount} bugs that colord fixed in the past back into its code. Our agents' tests caught ${ps.caughtCount}. ` +
+        `colord's own tests caught all ${ps.caughtByOriginalCount ?? "–"}. Our agents add to good tests; they do not replace them.`,
     ]);
   }
   document.getElementById("miss-list").innerHTML = items
@@ -304,7 +304,7 @@ function renderProofTable(proofNight) {
   }
   const v = (ok) => `<span class="verdict ${ok ? "caught" : "missed"}">${ok ? "caught" : "missed"}</span>`;
   table.innerHTML = `
-    <thead><tr><th>Bug put back</th><th>colord changelog</th><th>Crew's tests</th><th>colord's tests</th></tr></thead>
+    <thead><tr><th>Bug</th><th>What colord fixed</th><th>Our agents' tests</th><th>colord's tests</th></tr></thead>
     <tbody>
       ${ps.details
         .map(
@@ -323,11 +323,11 @@ function renderProofTable(proofNight) {
 // ---------- every night ----------
 function renderNights(data) {
   const purpose = {
-    "2026-12-18-official": "Official night",
-    "2026-12-18-plug": "Pull-the-plug test",
+    "2026-12-18-official": "Official run (the one judged)",
+    "2026-12-18-plug": "Crash test",
     "2026-12-18-proof": "First end-to-end run",
-    "2026-12-20-proofset": "Proof set run",
-    "2026-12-22-hslstring": "Short night on hslString.ts",
+    "2026-12-20-proofset": "Real old bugs test",
+    "2026-12-22-hslstring": "Short extra run on hslString.ts",
   };
   const nights = Object.values(data.nights).sort((a, b) =>
     (a.runFacts?.startTime || "").localeCompare(b.runFacts?.startTime || "")
@@ -351,7 +351,7 @@ function renderNights(data) {
   const sumK = nights.reduce((s, x) => s + (x.headline?.killedCount || 0), 0);
   const sumT = nights.reduce((s, x) => s + (x.headline?.totalCount || 0), 0);
   document.getElementById("nights-table").innerHTML = `
-    <thead><tr><th>Run</th><th>Purpose</th><th class="num">Date</th><th class="num">Unattended</th><th class="num">Mutants killed</th><th class="num">Restarts</th><th class="num">Model cost</th></tr></thead>
+    <thead><tr><th>Run</th><th>Purpose</th><th class="num">Date</th><th class="num">Unattended</th><th class="num">Bugs caught</th><th class="num">Restarts</th><th class="num">Model cost</th></tr></thead>
     <tbody>${rows.join("")}
       <tr class="total"><td>All runs</td><td></td><td></td><td class="num">${sumH.toFixed(2)} h</td><td class="num">${sumK} of ${sumT}</td><td></td><td class="num">$${sumC.toFixed(2)}</td></tr>
     </tbody>`;
