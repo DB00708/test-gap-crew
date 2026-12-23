@@ -1,0 +1,18 @@
+[
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/hwbString.ts",
+    "branch": "night/2026-12-23-demo-film/src-colorModels-hwbString-ts-44cc2bd6",
+    "prNumber": 69,
+    "keys": [
+      "a91761acfbc9:c35b37099129:140bedbf9c3f",
+      "6fc505884e42:c35b37099129:140bedbf9c3f",
+      "4afb791dde71:c35b37099129:140bedbf9c3f"
+    ],
+    "checks": {
+      "ci": "pass",
+      "sonarGate": "OK"
+    },
+    "result": "merged"
+  }
+]

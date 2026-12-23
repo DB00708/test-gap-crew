@@ -1,0 +1,95 @@
+{
+  "a91761acfbc9:c35b37099129:140bedbf9c3f": {
+    "key": "a91761acfbc9:c35b37099129:140bedbf9c3f",
+    "mutantId": "a91761acfbc9",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.a91761acfbc9.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-23T15:43:53.112Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.076624,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.a91761acfbc9.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString alpha sign parsing\", () => {\n  it(\"parses HWB strings with explicit sign in the alpha component\", () => {\n    expect(parseHwbaString(\"hwb(0 0% 0% / +0.5)\")).toEqual({ r: 255, g: 0, b: 0, a: 0.5 });\n    expect(parseHwbaString(\"hwb(0 0% 0% / +50%)\")).toEqual({ r: 255, g: 0, b: 0, a: 0.5 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "a91761acfbc9:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "6fc505884e42:c35b37099129:140bedbf9c3f": {
+    "key": "6fc505884e42:c35b37099129:140bedbf9c3f",
+    "mutantId": "6fc505884e42",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.6fc505884e42.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-23T15:43:53.113Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.196121,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.6fc505884e42.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString decimal alpha parsing\", () => {\n  it(\"parses HWB strings with alpha given as a leading-dot decimal with multiple digits\", () => {\n    expect(parseHwbaString(\"hwb(0 0% 0% / .25)\")).toEqual({ r: 255, g: 0, b: 0, a: 0.25 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "6fc505884e42:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  },
+  "4afb791dde71:c35b37099129:140bedbf9c3f": {
+    "key": "4afb791dde71:c35b37099129:140bedbf9c3f",
+    "mutantId": "4afb791dde71",
+    "file": "src/colorModels/hwbString.ts",
+    "testFile": "tests/crew/hwbString.4afb791dde71.test.ts",
+    "line": 7,
+    "state": "merged",
+    "try": 1,
+    "updatedAt": "2026-12-23T15:43:53.113Z",
+    "lastCompletedTry": 1,
+    "tryFinished": 1,
+    "writerStatus": "proposed",
+    "costUsd": 0.165711,
+    "acceptedTest": {
+      "path": "tests/crew/hwbString.4afb791dde71.test.ts",
+      "content": "import { parseHwbaString } from \"../../src/colorModels/hwbString\";\n\ndescribe(\"parseHwbaString alpha scientific notation parsing\", () => {\n  it(\"parses HWB strings with scientific notation exponent without explicit sign in alpha component\", () => {\n    expect(parseHwbaString(\"hwb(0 0% 0% / 5e1%)\")).toEqual({ r: 255, g: 0, b: 0, a: 0.5 });\n  });\n});\n"
+    },
+    "verdict": {
+      "schemaVersion": 1,
+      "key": "4afb791dde71:c35b37099129:140bedbf9c3f",
+      "try": 1,
+      "result": "accepted",
+      "runs": {
+        "passed": 5,
+        "of": 5
+      },
+      "strykerStatus": "Killed",
+      "coverageBefore": 100,
+      "coverageAfter": 100
+    }
+  }
+}
