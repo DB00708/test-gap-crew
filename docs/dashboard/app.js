@@ -30,7 +30,9 @@ function render(data, report) {
   const proofNight = data.latestProofSetNightId ? data.nights[data.latestProofSetNightId] : null;
 
   renderHero(data.mutationScore);
+  window.__ms = data.mutationScore;
   renderDots(data.mutationScore);
+  renderSources(data.mutationScore);
   renderFacts(official);
   renderBars(data.mutationScore);
   renderTape(official);
@@ -83,7 +85,7 @@ function renderFacts(official) {
   const facts = [
     ["Ran on its own for", `${rf.unattendedHours ?? "–"}<small>hours</small>`],
     ["People who touched it", `0`],
-    ["New tests merged that night", `${official.headline?.mergedCount ?? "–"}<small>each passed SonarQube</small>`],
+    ["Tests it wrote that work", `${official.headline?.killedCount ?? "–"}<small>all on main now</small>`],
     ["AI model cost for the night", `$${(rf.totalCostUsd ?? 0).toFixed(2)}`],
   ];
   document.getElementById("facts").innerHTML = facts
@@ -137,6 +139,29 @@ function renderDots(ms) {
     show("before");
     setTimeout(() => show("after"), 1400);
   }
+}
+
+// ---------- where the 124 came from ----------
+function renderSources(ms) {
+  const host = document.getElementById("sources");
+  const src = ms?.sources;
+  if (!host || !src) return;
+  const total = ms.after.killed - ms.before.killed;
+  const rows = [
+    ["src-night", src.officialNight, `by the ${src.officialNightTests} tests from the official 7-hour run on 18 Dec`],
+    ["src-other", src.otherRuns, `by tests from ${src.otherRunsCount} shorter runs, 17 to 22 Dec`],
+    ["src-time", src.timeout, "because the new tests now time out on it"],
+  ];
+  const bar = rows
+    .map(([cls, v]) => `<span class="${cls}" style="flex:${v}"></span>`)
+    .join("");
+  host.innerHTML = `
+    <p class="sources-title">Where the ${n(total)} came from</p>
+    <div class="sources-bar" aria-hidden="true">${bar}</div>
+    <ul class="sources-list">
+      ${rows.map(([cls, v, text]) => `<li><i class="${cls}"></i><b>${n(v)}</b> ${esc(text)}</li>`).join("")}
+    </ul>
+    <p class="sources-note">${esc(src.note)}</p>`;
 }
 
 // ---------- per-file bars ----------
@@ -291,12 +316,12 @@ function renderSteps(official, report) {
     {
       job: "Prove",
       agents: "Verifier, Gatekeeper with SonarQube, Reporter",
-      num: h.mergedCount ?? "–",
-      unit: "tests merged",
+      num: h.killedCount ?? "–",
+      unit: "tests on main",
       what:
-        `Each test must pass 5 times and catch its bug (${h.killedCount ?? "–"} did; ${rejected} weak tests were thrown away). ` +
-        `It is merged only if SonarQube's quality gate passes. ` +
-        (sc ? `Then the crew checks its own work: ${rulesPassed} of ${rulesTotal} checks passed.` : ""),
+        `Each test must pass 5 times and catch its bug; ${rejected} weak tries were thrown away. ` +
+        `${h.mergedCount ?? "–"} were merged that night after SonarQube passed them, and ${h.notMergedCount ?? "–"} after we fixed a naming bug. ` +
+        (sc ? `The crew checked its own work: ${rulesPassed} of ${rulesTotal} checks passed.` : ""),
     },
   ];
   document.getElementById("steps").innerHTML = steps
@@ -316,12 +341,20 @@ function renderSteps(official, report) {
 function renderMisses(official, report, proofNight) {
   const h = official.headline || {};
   const items = [];
+  const ms = window.__ms;
+  if (ms) {
+    items.push([
+      ms.after.total - ms.after.killed,
+      "planted bugs are still missed",
+      "The red dots above. Each run picks a batch of missed bugs, and most of these have not been picked yet.",
+    ]);
+  }
   const unkilled = report?.needsYou?.unkilledMutants || [];
   if ((h.needsYouCount ?? 0) > 0) {
     const u = unkilled[0];
     items.push([
       h.needsYouCount,
-      "bug needs a person to look at it",
+      "of the 95 bugs the official run picked needs a person",
       u
         ? `In ${u.file}, line ${u.line}. No test could catch it. The change may not really break anything, so a person should decide.`
         : "Still survives after two tries.",
@@ -330,9 +363,9 @@ function renderMisses(official, report, proofNight) {
   if ((h.notMergedCount ?? 0) > 0) {
     items.push([
       h.notMergedCount,
-      "good tests were not merged that night",
-      "All in hslString.ts. A naming bug in our own code made the upload fail. " +
-        "We fixed the bug (PR #43), and 17 of these tests were merged later (PR #48).",
+      "good tests were merged late",
+      "All in hslString.ts. A naming bug in our own code blocked them that night. " +
+        "We fixed the bug (PR #43), and all 22 are on main now (PRs #41, #47 and #48).",
     ]);
   }
   const ps = proofNight?.proofSet;
@@ -411,10 +444,12 @@ function renderNights(data) {
   const sumK = nights.reduce((s, x) => s + (x.headline?.killedCount || 0), 0);
   const sumT = nights.reduce((s, x) => s + (x.headline?.totalCount || 0), 0);
   document.getElementById("nights-table").innerHTML = `
-    <thead><tr><th>Run</th><th>Purpose</th><th class="num">Date</th><th class="num">Unattended</th><th class="num">Bugs caught</th><th class="num">Restarts</th><th class="num">Model cost</th></tr></thead>
+    <thead><tr><th>Run</th><th>Purpose</th><th class="num">Date</th><th class="num">Unattended</th><th class="num">Caught in its own checks</th><th class="num">Restarts</th><th class="num">Model cost</th></tr></thead>
     <tbody>${rows.join("")}
-      <tr class="total"><td>All runs</td><td></td><td></td><td class="num">${sumH.toFixed(2)} h</td><td class="num">${sumK} of ${sumT}</td><td></td><td class="num">$${sumC.toFixed(2)}</td></tr>
-    </tbody>`;
+      <tr class="total"><td>All runs</td><td></td><td></td><td class="num">${sumH.toFixed(2)} h</td><td></td><td></td><td class="num">$${sumC.toFixed(2)}</td></tr>
+    </tbody>
+    <caption>Each run counts only the bugs it worked on. Some runs worked on the same bugs, so these do not add up. The one count for the whole project is 124, measured on main.</caption>`;
+  void sumK; void sumT;
 }
 
 function renderFooter(data) {

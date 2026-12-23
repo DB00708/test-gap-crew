@@ -75,5 +75,13 @@
       "killedAfter": 59
     }
   ],
-  "perFileNote": "Measured the same way before and after, on the same 2,548 planted bugs."
+  "perFileNote": "Measured the same way before and after, on the same 2,548 planted bugs.",
+  "sources": {
+    "officialNight": 92,
+    "officialNightTests": 94,
+    "otherRuns": 31,
+    "otherRunsCount": 6,
+    "timeout": 1,
+    "note": "Stryker stops at the first test that catches a bug, so each bug is counted once, under one test. Counted from the before and after Stryker reports on main, 22 Dec."
+  }
 }
