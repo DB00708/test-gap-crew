@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "nightId": "2026-12-23-crash-demo",
+  "generatedAt": "2026-12-23T14:44:43.931Z",
+  "headline": {
+    "text": "Killed 3 of 3 surviving mutants; 0 need you; 0 may be a real bug. 1 tests merged to main; 2 killed but not merged.",
+    "isPartial": false,
+    "killedCount": 3,
+    "totalCount": 3,
+    "needsYouCount": 0,
+    "possibleBugCount": 0,
+    "mergedCount": 1,
+    "notMergedCount": 2
+  },
+  "fileScores": {
+    "files": [
+      {
+        "file": "src/colorModels/hex.ts",
+        "survivingMutantsWorkedOn": 1,
+        "killed": 1,
+        "merged": 0,
+        "needsYou": 0,
+        "notMerged": 1,
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      },
+      {
+        "file": "src/colorModels/hsl.ts",
+        "survivingMutantsWorkedOn": 1,
+        "killed": 1,
+        "merged": 0,
+        "needsYou": 0,
+        "notMerged": 1,
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      },
+      {
+        "file": "src/colorModels/hslString.ts",
+        "survivingMutantsWorkedOn": 1,
+        "killed": 1,
+        "merged": 1,
+        "needsYou": 0,
+        "notMerged": 0,
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      }
+    ],
+    "total": {
+      "survivingMutantsWorkedOn": 3,
+      "killed": 3,
+      "merged": 1,
+      "needsYou": 0,
+      "notMerged": 2
+    }
+  },
+  "testsAdded": {
+    "tests": [
+      {
+        "key": "3eef4ba7004b:d87c7e38ff62:a64361344bb9",
+        "file": "src/colorModels/hex.ts",
+        "testFile": "tests/crew/hex.3eef4ba7004b.test.ts",
+        "line": 66,
+        "description": "Tests mutant 3eef4ba7004b",
+        "prNumber": 0
+      },
+      {
+        "key": "264281a9ffb3:f0e45dadafae:2ff9f1b30d4c",
+        "file": "src/colorModels/hsl.ts",
+        "testFile": "tests/crew/hsl.264281a9ffb3.test.ts",
+        "line": 49,
+        "description": "Tests mutant 264281a9ffb3",
+        "prNumber": 0
+      },
+      {
+        "key": "b9e710f75c29:fe6568d3751a:8a33d7f8bab1",
+        "file": "src/colorModels/hslString.ts",
+        "testFile": "tests/crew/hslString.b9e710f75c29.test.ts",
+        "line": 12,
+        "description": "Tests mutant b9e710f75c29",
+        "prNumber": 65
+      }
+    ]
+  },
+  "needsYou": {
+    "possibleBugs": [],
+    "unkilledMutants": []
+  },
+  "honestFailures": {
+    "rejectedByReason": {
+      "diff": 0,
+      "real_code": 0,
+      "mutant": 0,
+      "coverage": 0
+    },
+    "retries": 0,
+    "timeouts": 0,
+    "blockedPrs": [
+      {
+        "prNumber": 0,
+        "branch": "night/2026-12-23-crash-demo/src-colorModels-hex-ts-f56479e4",
+        "file": "src/colorModels/hex.ts",
+        "reason": "PR checks incomplete or failed"
+      },
+      {
+        "prNumber": 0,
+        "branch": "night/2026-12-23-crash-demo/src-colorModels-hsl-ts-6aab5966",
+        "file": "src/colorModels/hsl.ts",
+        "reason": "PR checks incomplete or failed"
+      }
+    ]
+  },
+  "runFacts": {
+    "startTime": "2026-12-23T14:33:33.904Z",
+    "endTime": "2026-12-23T14:43:54.251Z",
+    "unattendedHours": 0.17,
+    "restartCount": 1,
+    "resumes": [
+      {
+        "timestamp": "2026-12-23T14:35:14.051Z",
+        "skippedFinal": 1,
+        "resumeKey": "264281a9ffb3:f0e45dadafae:2ff9f1b30d4c"
+      }
+    ],
+    "skippedCapCount": 0,
+    "totalCostUsd": 0.5494
+  },
+  "selfCheck": {
+    "passed": true,
+    "rules": {
+      "rule1MergedHasAccepted": true,
+      "rule2NoKeyRepeatedOnRestart": true,
+      "rule3NoNonTestEdit": true,
+      "rule4NoRedMerge": true
+    },
+    "failures": []
+  },
+  "proofSet": {
+    "enabled": true,
+    "caughtCount": 2,
+    "totalCount": 5,
+    "caughtByOriginalCount": 5,
+    "baselineCrewPassed": true,
+    "details": [
+      {
+        "id": "cmyk-parse-half-up",
+        "changelog": "2.14.0: parsing CMYK colors rounds a channel that is exactly half up, so device-cmyk(0% 0% 0% 90%) is #1a1a1a and not #191919",
+        "file": "src/colorModels/cmyk.ts",
+        "caughtByCrew": false,
+        "caughtByOriginal": true,
+        "status": "missed",
+        "failingCrewTests": 0
+      },
+      {
+        "id": "to-cmyk-half-up",
+        "changelog": "2.14.0: toCmyk() and toCmykString() round a percent that is exactly half up, so #050808 is c: 38, not c: 37",
+        "file": "src/colorModels/cmyk.ts",
+        "caughtByCrew": false,
+        "caughtByOriginal": true,
+        "status": "missed",
+        "failingCrewTests": 0
+      },
+      {
+        "id": "hex-alpha-exact",
+        "changelog": "2.11.0: read the alpha byte of a HEX color exactly, so #cc88 no longer comes back as #cccc8887",
+        "file": "src/helpers.ts",
+        "caughtByCrew": true,
+        "caughtByOriginal": true,
+        "status": "caught",
+        "failingCrewTests": 3
+      },
+      {
+        "id": "hwb-over-100-gray",
+        "changelog": "2.10.0: normalize HWB whiteness + blackness over 100% to gray",
+        "file": "src/colorModels/hwb.ts",
+        "caughtByCrew": true,
+        "caughtByOriginal": true,
+        "status": "caught",
+        "failingCrewTests": 1
+      },
+      {
+        "id": "hue-below-360",
+        "changelog": "2.9.5: keep the hue within [0, 360) in every color model",
+        "file": "src/helpers.ts",
+        "caughtByCrew": false,
+        "caughtByOriginal": true,
+        "status": "missed",
+        "failingCrewTests": 0
+      }
+    ]
+  }
+}
