@@ -5,89 +5,127 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#0A0A0A">
-  <title>test-gap-crew: colord's tests now catch 124 more bugs</title>
-  <meta name="description" content="Agents that find the bugs your tests miss and add the tests overnight. colord mutation score 79.87% to 84.73%.">
+  <title>test-gap-crew: AI agents that find the holes in your tests and fill them overnight</title>
+  <meta name="description" content="Overnight, with no person touching it, our agents taught colord's tests to catch 124 more bugs. 79.87% to 84.73%.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
   <link href="https://api.fontshare.com/v2/css?f[]=sentient@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard/style.css?v=55">
-  <script src="dashboard/app.js?v=55" defer></script>
+  <link rel="stylesheet" href="dashboard/style.css?v=56">
+  <script src="dashboard/app.js?v=56" defer></script>
 </head>
 <body>
   <div class="page">
+    <!-- The headline: one sentence, one number, in context -->
     <header class="masthead">
-      <p class="eyebrow"><span>test-gap-crew</span><span>Night Shift log</span><span>target: colord</span></p>
+      <p class="eyebrow"><span>test-gap-crew</span><span>Built for Night Shift</span></p>
 
       <div class="hero" id="hero">
-        <h1 class="hero-claim">colord's tests now catch <span class="accent" id="hero-delta">124</span> more bugs.</h1>
-        <div class="hero-score" aria-label="Mutation score before and after">
+        <h1 class="hero-claim">Overnight, our agents taught colord's tests to catch <span class="accent" id="hero-delta">124</span> more bugs.</h1>
+        <p class="hero-sub">colord is a popular open-source library that websites use to work with colors. No person touched the 7-hour run.</p>
+        <div class="hero-score" aria-label="Share of planted bugs caught, before and after">
           <span class="score-before" id="score-before">79.87%</span>
           <span class="score-arrow" aria-hidden="true">→</span>
           <span class="score-after" id="score-after">84.73%</span>
         </div>
-        <p class="hero-ref" id="hero-ref">Out of 2,548 fake bugs planted in colord, its tests now catch 2,159. Before, they caught 2,035. Only tests were added; colord's own code did not change.</p>
+        <p class="hero-ref" id="hero-ref">of 2,548 planted bugs caught by colord's tests, before and after.</p>
       </div>
 
       <dl class="facts" id="facts"></dl>
     </header>
 
     <main>
-      <section class="block" id="how-to-read">
+      <!-- Act 1: the problem, shown with one real example -->
+      <section class="block act" id="problem">
+        <p class="act-label">The problem</p>
         <div class="block-head">
-          <h2>How to read this page</h2>
-          <p class="block-note">colord is a popular open-source library for colors. We used it as the test subject.</p>
+          <h2>Tests can pass even when the code is wrong.</h2>
+          <p class="block-note">Here is one real case from colord. We break the code on purpose and see if the tests notice.</p>
         </div>
-        <ol class="explain">
-          <li><span class="explain-n">1</span><b>Plant a fake bug</b><p>A tool changes one small thing in colord's code, for example a + into a −. It does this 2,548 times, one bug at a time.</p></li>
-          <li><span class="explain-n">2</span><b>Run the tests</b><p>Good tests fail when the code is wrong. If they still pass, the tests missed that bug. colord's tests missed 513.</p></li>
-          <li><span class="explain-n">3</span><b>Agents fix the gap overnight</b><p>Our five agents picked missed bugs and wrote a new test for each one. They checked every test and merged it only after SonarQube passed it. No person touched the run.</p></li>
+
+        <ol class="demo">
+          <li>
+            <span class="demo-n">1</span>
+            <b>The real code</b>
+            <p>colord checks that a color text starts with <code>hwb(</code>. The <code class="hl">^</code> means "must start here".</p>
+            <pre class="code"><span class="hl">^</span>hwb\( … \)$</pre>
+          </li>
+          <li>
+            <span class="demo-n">2</span>
+            <b>We plant a bug</b>
+            <p>We delete the <code>^</code>. Now junk like <code>prefix hwb(0 0% 0%)</code> is wrongly accepted as a color.</p>
+            <pre class="code"><span class="gone">^</span>hwb\( … \)$</pre>
+          </li>
+          <li class="bad">
+            <span class="demo-n">3</span>
+            <b>colord's own tests</b>
+            <p>They still pass, because none of them tries junk in front. The bug slips through.</p>
+            <p class="verdict-big missed">Missed</p>
+          </li>
+          <li class="good">
+            <span class="demo-n">4</span>
+            <b>The test our agent wrote</b>
+            <pre class="code">expect(parseHwbaString(
+  "prefix hwb(0 0% 0%)"
+)).toBeNull()</pre>
+            <p class="verdict-big caught">Caught</p>
+          </li>
         </ol>
+        <p class="act-close" id="problem-close">We planted 2,548 bugs like this, one at a time. colord's tests missed 513 of them.</p>
       </section>
 
-      <section class="block" id="per-file">
+      <!-- Act 2: the fix, in three steps -->
+      <section class="block act" id="fix">
+        <p class="act-label">The fix</p>
         <div class="block-head">
-          <h2>Which files got better tests</h2>
-          <p class="block-note" id="per-file-note">Mutation score per file. Grey is colord's own tests. Amber is what the crew's tests added.</p>
+          <h2>Five agents. Three jobs. Find, fix, prove.</h2>
+          <p class="block-note">Omega saves every finished step, so if the run stops, it picks up where it left off.</p>
+        </div>
+        <ol class="steps" id="steps"></ol>
+      </section>
+
+      <!-- Act 3: the result -->
+      <section class="block act" id="per-file">
+        <p class="act-label">The result</p>
+        <div class="block-head">
+          <h2>The weakest files gained the most.</h2>
+          <p class="block-note" id="per-file-note">Share of planted bugs caught in each file that improved.</p>
         </div>
         <div class="bars" id="bars"></div>
       </section>
 
       <section class="block" id="night">
         <div class="block-head">
-          <h2>The 7-hour unattended run, 18 Dec</h2>
-          <p class="block-note">The line goes up each time the agents finish one fake bug. Nobody touched the run from start to end.</p>
+          <h2>Seven hours. Nobody touched it.</h2>
+          <p class="block-note">The line goes up each time the agents finish one planted bug, on 18 Dec.</p>
         </div>
         <div class="tape" id="tape"></div>
+      </section>
+
+      <!-- One more thing -->
+      <section class="block act" id="one-more">
+        <p class="act-label">One more thing</p>
         <div class="crash" id="crash"></div>
       </section>
 
-      <section class="block" id="crew">
-        <div class="block-head">
-          <h2>The five agents, and what each one did</h2>
-          <p class="block-note">Omega saves every finished step, so if the run stops it picks up where it left off.</p>
-        </div>
-        <ol class="pipeline" id="pipeline"></ol>
-      </section>
-
+      <!-- Honest misses, then detail on request -->
       <section class="block" id="misses">
         <div class="block-head">
           <h2>What it missed</h2>
-          <p class="block-note">Shown in full, because a crew that hides its misses cannot be trusted overnight.</p>
+          <p class="block-note">We show the misses too, because you should not trust an overnight crew that hides them.</p>
         </div>
         <ul class="miss-list" id="miss-list"></ul>
 
-        <h3 class="sub-head" id="proof-head">Extra test: 5 real bugs from colord's history, put back into the code</h3>
-        <div class="table-wrap"><table class="data" id="proof-table"></table></div>
-      </section>
+        <details class="more" id="proof-more">
+          <summary>See the 5 real old bugs we put back into colord</summary>
+          <div class="table-wrap"><table class="data" id="proof-table"></table></div>
+        </details>
 
-      <section class="block" id="nights">
-        <div class="block-head">
-          <h2>Every unattended run</h2>
-          <p class="block-note">Each run is listed with its full log. The official run is the third row.</p>
-        </div>
-        <div class="table-wrap"><table class="data" id="nights-table"></table></div>
+        <details class="more">
+          <summary>See all 5 unattended runs and their logs</summary>
+          <div class="table-wrap"><table class="data" id="nights-table"></table></div>
+        </details>
       </section>
     </main>
 

@@ -34,7 +34,7 @@ function render(data, report) {
   renderBars(data.mutationScore);
   renderTape(official);
   renderCrash(plug);
-  renderPipeline(official, report);
+  renderSteps(official, report);
   renderMisses(official, report, proofNight);
   renderProofTable(proofNight);
   renderNights(data);
@@ -73,17 +73,17 @@ function renderHero(ms) {
   document.getElementById("score-before").textContent = `${before.score.toFixed(2)}%`;
   document.getElementById("score-after").textContent = `${after.score.toFixed(2)}%`;
   document.getElementById("hero-ref").textContent =
-    `Out of ${n(after.total)} fake bugs planted in colord, its tests now catch ${n(after.killed)}. ` +
-    `Before, they caught ${n(before.killed)}. Only tests were added; colord's own code did not change.`;
+    `of ${n(after.total)} planted bugs caught by colord's tests, before and after. ` +
+    `That is ${n(after.killed - before.killed)} of the ${n(before.survived)} bugs the old tests missed, about 1 in ${Math.round(before.survived / (after.killed - before.killed))}. Only tests were added.`;
 }
 
 function renderFacts(official) {
   const rf = official.runFacts || {};
   const facts = [
-    ["Unattended run", `${rf.unattendedHours ?? "–"}<small>hours</small>`],
-    ["Human inputs during the run", `0<small>touches</small>`],
-    ["Tests merged to main that night", `${official.headline?.mergedCount ?? "–"}<small>via the Sonar gate</small>`],
-    ["Model cost of the night", `$${(rf.totalCostUsd ?? 0).toFixed(2)}`],
+    ["Ran on its own for", `${rf.unattendedHours ?? "–"}<small>hours</small>`],
+    ["People who touched it", `0`],
+    ["New tests merged that night", `${official.headline?.mergedCount ?? "–"}<small>each passed SonarQube</small>`],
+    ["AI model cost for the night", `$${(rf.totalCostUsd ?? 0).toFixed(2)}`],
   ];
   document.getElementById("facts").innerHTML = facts
     .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`)
@@ -129,7 +129,7 @@ function renderBars(ms) {
 
   const note = document.getElementById("per-file-note");
   note.textContent =
-    `Share of fake bugs caught, for the ${rows.length} files that improved. The +number is extra bugs caught. ` +
+    `Share of planted bugs caught, for the ${rows.length} files that improved. The +number is how many more bugs are caught now. ` +
     `${ms.perFileNote || ""}`.trim();
 }
 
@@ -206,46 +206,64 @@ function renderCrash(plug) {
   const pd = plug?.plugDetails;
   const resume = (plug?.runFacts?.resumes || [])[0];
   if (!pd || !resume) {
-    host.remove();
+    document.getElementById("one-more").hidden = true;
     return;
   }
   const gap = Math.round((new Date(resume.timestamp) - new Date(pd.killTime)) / 1000);
   host.innerHTML = `
-    <span class="crash-title">We also crashed it on purpose.</span>
-    <span class="block-note" style="margin:0">In a test run (${esc(plug.nightId)}), we force-stopped the process halfway.</span>
+    <p class="crash-big">We crashed it on purpose, halfway through.<br>It was back in ${gap} seconds and redid nothing.</p>
     <p class="crash-steps">
+      Test run ${esc(plug.nightId)}:
       <b>${utcClockSec(pd.killTime)}</b> force-stopped after ${pd.verdictsBeforeKill} bugs done
-      → <b>${utcClockSec(resume.timestamp)}</b> started again, ${gap} s later
-      → skipped the ${resume.skippedFinal} done, <b>redid none</b>
+      → <b>${utcClockSec(resume.timestamp)}</b> started again
+      → skipped the ${resume.skippedFinal} already done
       → finished ${plug.headline?.killedCount ?? "–"} of ${plug.headline?.totalCount ?? "–"}
     </p>`;
 }
 
-// ---------- pipeline ----------
-function renderPipeline(official, report) {
+// ---------- three jobs: find, fix, prove ----------
+function renderSteps(official, report) {
   const h = official.headline || {};
   const hf = report?.honestFailures || {};
   const rejected = Object.values(hf.rejectedByReason || {}).reduce((s, v) => s + v, 0);
-  const blocked = (hf.blockedPrs || []).length;
   const sc = report?.selfCheck;
   const rulesTotal = sc ? Object.keys(sc.rules || {}).length : 0;
   const rulesPassed = sc ? Object.values(sc.rules || {}).filter(Boolean).length : 0;
 
   const steps = [
-    ["Scout", `${h.totalCount ?? "–"}`, "missed bugs", "Planted fake bugs with Stryker and picked the ones colord's tests missed."],
-    ["Writer · Tirion", `${h.totalCount ?? "–"}`, "tests written", `Tirion wrote one new test for each missed bug. ${hf.retries ?? 0} retries needed.`],
-    ["Verifier", `${h.killedCount ?? "–"}`, "now caught", `Ran each test 5 times and checked it really catches the bug. Threw away ${rejected} weak tests.`],
-    ["Gatekeeper · Sonar", `${h.mergedCount ?? "–"}`, "merged", `Merged a test only when SonarQube's quality gate passed. ${blocked} branch got stuck.`],
-    ["Reporter", sc ? `${rulesPassed}/${rulesTotal}` : "–", "self-checks passed", "Checked the agents' own work, then wrote the morning report."],
+    {
+      job: "Find",
+      agents: "Scout",
+      num: h.totalCount ?? "–",
+      unit: "missed bugs picked",
+      what: "Plants bugs with Stryker, one at a time, and lists the ones the tests did not notice.",
+    },
+    {
+      job: "Fix",
+      agents: "Writer, using Tirion",
+      num: h.totalCount ?? "–",
+      unit: "new tests written",
+      what: "Tirion writes one small test aimed at each missed bug, like the one above.",
+    },
+    {
+      job: "Prove",
+      agents: "Verifier, Gatekeeper with SonarQube, Reporter",
+      num: h.mergedCount ?? "–",
+      unit: "tests merged",
+      what:
+        `Each test must pass 5 times and catch its bug (${h.killedCount ?? "–"} did; ${rejected} weak tests were thrown away). ` +
+        `It is merged only if SonarQube's quality gate passes. ` +
+        (sc ? `Then the crew checks its own work: ${rulesPassed} of ${rulesTotal} checks passed.` : ""),
+    },
   ];
-  document.getElementById("pipeline").innerHTML = steps
+  document.getElementById("steps").innerHTML = steps
     .map(
-      ([name, num, unit, what], i) => `
+      (st, i) => `
       <li>
-        <div class="pipe-step">Step ${i + 1}</div>
-        <p class="pipe-name">${esc(name)}</p>
-        <p class="pipe-num">${esc(num)}<small>${esc(unit)}</small></p>
-        <p class="pipe-what">${esc(what)}</p>
+        <div class="step-job"><span class="demo-n">${i + 1}</span>${esc(st.job)}</div>
+        <p class="step-agents">${esc(st.agents)}</p>
+        <p class="pipe-num">${esc(st.num)}<small>${esc(st.unit)}</small></p>
+        <p class="pipe-what">${esc(st.what)}</p>
       </li>`
     )
     .join("");
@@ -298,8 +316,7 @@ function renderProofTable(proofNight) {
   const table = document.getElementById("proof-table");
   const ps = proofNight?.proofSet;
   if (!ps?.enabled || !(ps.details || []).length) {
-    document.getElementById("proof-head").remove();
-    table.closest(".table-wrap").remove();
+    document.getElementById("proof-more").hidden = true;
     return;
   }
   const v = (ok) => `<span class="verdict ${ok ? "caught" : "missed"}">${ok ? "caught" : "missed"}</span>`;
