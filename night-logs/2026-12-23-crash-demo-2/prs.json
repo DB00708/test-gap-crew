@@ -1,0 +1,18 @@
+[
+  {
+    "schemaVersion": 1,
+    "file": "src/colorModels/hwbString.ts",
+    "branch": "night/2026-12-23-crash-demo-2/src-colorModels-hwbString-ts-6277ec8c",
+    "prNumber": 67,
+    "keys": [
+      "a06339868c6a:c35b37099129:140bedbf9c3f",
+      "7c990bb68bb2:c35b37099129:140bedbf9c3f",
+      "586da31ea649:c35b37099129:140bedbf9c3f"
+    ],
+    "checks": {
+      "ci": "pass",
+      "sonarGate": "OK"
+    },
+    "result": "merged"
+  }
+]

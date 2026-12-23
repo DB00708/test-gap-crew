@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Night Shift Report - 2026-12-23-crash-demo-2</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem; background: #fafafa; color: #111; }
+    h1, h2, h3 { color: #111; }
+    .badge { display: inline-block; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: bold; }
+    .badge.success { background: #e6ffed; color: #22863a; }
+    .badge.partial { background: #fff5b1; color: #b08800; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; background: #fff; }
+    th, td { border: 1px solid #e1e4e8; padding: 0.5rem 0.75rem; text-align: left; }
+    th { background: #f6f8fa; }
+    .footer-light { margin-top: 2rem; color: #6a737d; font-style: italic; border-top: 1px solid #e1e4e8; padding-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Night Shift Morning Report</h1>
+  <p>Night ID: <strong>2026-12-23-crash-demo-2</strong> | Generated: 2026-12-23T15:02:38.041Z</p>
+
+  <div class="top-summary" style="display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap;">
+    <div class="summary-card" style="background: #fff; border: 1px solid #e1e4e8; padding: 1rem; border-radius: 6px; text-align: center; flex: 1; min-width: 120px;">
+      <div style="font-size: 1.5rem; font-weight: bold;">3 / 3</div>
+      <div style="color: #586069; font-size: 0.85rem;">Killed / Total</div>
+    </div>
+    <div class="summary-card" style="background: #fff; border: 1px solid #e1e4e8; padding: 1rem; border-radius: 6px; text-align: center; flex: 1; min-width: 120px;">
+      <div style="font-size: 1.5rem; font-weight: bold;">3</div>
+      <div style="color: #586069; font-size: 0.85rem;">Merged</div>
+    </div>
+    <div class="summary-card" style="background: #fff; border: 1px solid #e1e4e8; padding: 1rem; border-radius: 6px; text-align: center; flex: 1; min-width: 120px;">
+      <div style="font-size: 1.5rem; font-weight: bold;">0</div>
+      <div style="color: #586069; font-size: 0.85rem;">Needs You</div>
+    </div>
+    <div class="summary-card" style="background: #fff; border: 1px solid #e1e4e8; padding: 1rem; border-radius: 6px; text-align: center; flex: 1; min-width: 120px;">
+      <div style="font-size: 1.5rem; font-weight: bold;">$0.44</div>
+      <div style="color: #586069; font-size: 0.85rem;">Cost</div>
+    </div>
+    <div class="summary-card" style="background: #fff; border: 1px solid #e1e4e8; padding: 1rem; border-radius: 6px; text-align: center; flex: 1; min-width: 120px;">
+      <div style="font-size: 1.5rem; font-weight: bold;">0.18h</div>
+      <div style="color: #586069; font-size: 0.85rem;">Unattended Hours</div>
+    </div>
+  </div>
+
+  <!-- Section 1: Headline -->
+  <section id="section-1">
+    <h2>1. Headline</h2>
+    <div class="badge success">Killed 3 of 3 surviving mutants; 0 need you; 0 may be a real bug. 3 tests merged to main.</div>
+  </section>
+
+  <!-- Section 2: Before and after per file -->
+  <section id="section-2">
+    <h2>2. Before and After per File</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Surviving Mutants Worked On</th>
+          <th>Killed</th>
+          <th>Merged to Main</th>
+          <th>Needs You</th>
+          <th>Not Merged</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>src/colorModels/hwbString.ts</td>
+          <td>3</td>
+          <td>3</td>
+          <td>3</td>
+          <td>0</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <td><strong>Total</strong></td>
+          <td><strong>3</strong></td>
+          <td><strong>3</strong></td>
+          <td><strong>3</strong></td>
+          <td><strong>0</strong></td>
+          <td><strong>0</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Section 3: Tests added -->
+  <section id="section-3">
+    <h2>3. Tests Added</h2>
+    <ul>
+      <li><strong>src/colorModels/hwbString.ts:7</strong> (tests/crew/hwbString.a06339868c6a.test.ts): Tests mutant a06339868c6a [PR #67]</li>
+<li><strong>src/colorModels/hwbString.ts:7</strong> (tests/crew/hwbString.7c990bb68bb2.test.ts): Tests mutant 7c990bb68bb2 [PR #67]</li>
+<li><strong>src/colorModels/hwbString.ts:7</strong> (tests/crew/hwbString.586da31ea649.test.ts): Tests mutant 586da31ea649 [PR #67]</li>
+    </ul>
+  </section>
+
+  <!-- Section 4: Needs you -->
+  <section id="section-4">
+    <h2>4. Needs You</h2>
+    <h3>Possible Bugs</h3>
+    <ul>
+      <li>None.</li>
+    </ul>
+    <h3>Unkilled Mutants</h3>
+    <ul>
+      <li>None.</li>
+    </ul>
+  </section>
+
+  <!-- Section 5: Honest failures -->
+  <section id="section-5">
+    <h2>5. Honest Failures</h2>
+    
+    
+    <p>Rejected tests by check: Diff: 0, Real Code: 0, Mutant: 0, Coverage: 0</p>
+    <p>Tirion Retries: 0 | Timeouts: 0</p>
+    <p>Blocked PRs: 0</p>
+  </section>
+
+  <!-- Section 6: Run facts -->
+  <section id="section-6">
+    <h2>6. Run Facts</h2>
+    <p>Start: 2026-12-23T14:50:22.252Z | End: 2026-12-23T15:01:23.965Z</p>
+    <p>Unattended Hours: 0.18 | Restarts: 1</p>
+    <p>Skipped by Cost Cap: 0 | Total Cost: $0.44</p>
+  </section>
+
+  <!-- Section 7: Self-check -->
+  <section id="section-7">
+    <h2>7. Self-Check</h2>
+    <p>Status: <strong>PASSED</strong></p>
+    <ul>
+      <li>Rule 1 (Merged has accepted verdict): PASS</li>
+      <li>Rule 2 (No key repeated on restart): PASS</li>
+      <li>Rule 3 (No non-test edit in PR): PASS</li>
+      <li>Rule 4 (No red merge): PASS</li>
+    </ul>
+  </section>
+
+  <!-- Section 8: Proof set -->
+  <section id="section-8">
+    <h2>8. Proof Set</h2>
+    <p>Caught 2 of 5</p>
+    <table>
+      <thead>
+        <tr><th>Bug ID</th><th>Changelog</th><th>Caught by Crew Tests</th><th>Caught by Original Tests</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>cmyk-parse-half-up</td>
+          <td>2.14.0: parsing CMYK colors rounds a channel that is exactly half up, so device-cmyk(0% 0% 0% 90%) is #1a1a1a and not #191919</td>
+          <td>No</td>
+          <td>Yes</td>
+        </tr>
+<tr>
+          <td>to-cmyk-half-up</td>
+          <td>2.14.0: toCmyk() and toCmykString() round a percent that is exactly half up, so #050808 is c: 38, not c: 37</td>
+          <td>No</td>
+          <td>Yes</td>
+        </tr>
+<tr>
+          <td>hex-alpha-exact</td>
+          <td>2.11.0: read the alpha byte of a HEX color exactly, so #cc88 no longer comes back as #cccc8887</td>
+          <td>Yes</td>
+          <td>Yes</td>
+        </tr>
+<tr>
+          <td>hwb-over-100-gray</td>
+          <td>2.10.0: normalize HWB whiteness + blackness over 100% to gray</td>
+          <td>Yes</td>
+          <td>Yes</td>
+        </tr>
+<tr>
+          <td>hue-below-360</td>
+          <td>2.9.5: keep the hue within [0, 360) in every color model</td>
+          <td>No</td>
+          <td>Yes</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <p class="footer-light">Night shift over. 3 bugs can't sneak past anymore.</p>
+</body>
+</html>

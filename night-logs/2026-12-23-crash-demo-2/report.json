@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "nightId": "2026-12-23-crash-demo-2",
+  "generatedAt": "2026-12-23T15:02:38.041Z",
+  "headline": {
+    "text": "Killed 3 of 3 surviving mutants; 0 need you; 0 may be a real bug. 3 tests merged to main.",
+    "isPartial": false,
+    "killedCount": 3,
+    "totalCount": 3,
+    "needsYouCount": 0,
+    "possibleBugCount": 0,
+    "mergedCount": 3,
+    "notMergedCount": 0
+  },
+  "fileScores": {
+    "files": [
+      {
+        "file": "src/colorModels/hwbString.ts",
+        "survivingMutantsWorkedOn": 3,
+        "killed": 3,
+        "merged": 3,
+        "needsYou": 0,
+        "notMerged": 0,
+        "coverageBefore": 100,
+        "coverageAfter": 100
+      }
+    ],
+    "total": {
+      "survivingMutantsWorkedOn": 3,
+      "killed": 3,
+      "merged": 3,
+      "needsYou": 0,
+      "notMerged": 0
+    }
+  },
+  "testsAdded": {
+    "tests": [
+      {
+        "key": "a06339868c6a:c35b37099129:140bedbf9c3f",
+        "file": "src/colorModels/hwbString.ts",
+        "testFile": "tests/crew/hwbString.a06339868c6a.test.ts",
+        "line": 7,
+        "description": "Tests mutant a06339868c6a",
+        "prNumber": 67
+      },
+      {
+        "key": "7c990bb68bb2:c35b37099129:140bedbf9c3f",
+        "file": "src/colorModels/hwbString.ts",
+        "testFile": "tests/crew/hwbString.7c990bb68bb2.test.ts",
+        "line": 7,
+        "description": "Tests mutant 7c990bb68bb2",
+        "prNumber": 67
+      },
+      {
+        "key": "586da31ea649:c35b37099129:140bedbf9c3f",
+        "file": "src/colorModels/hwbString.ts",
+        "testFile": "tests/crew/hwbString.586da31ea649.test.ts",
+        "line": 7,
+        "description": "Tests mutant 586da31ea649",
+        "prNumber": 67
+      }
+    ]
+  },
+  "needsYou": {
+    "possibleBugs": [],
+    "unkilledMutants": []
+  },
+  "honestFailures": {
+    "rejectedByReason": {
+      "diff": 0,
+      "real_code": 0,
+      "mutant": 0,
+      "coverage": 0
+    },
+    "retries": 0,
+    "timeouts": 0,
+    "blockedPrs": []
+  },
+  "runFacts": {
+    "startTime": "2026-12-23T14:50:22.252Z",
+    "endTime": "2026-12-23T15:01:23.965Z",
+    "unattendedHours": 0.18,
+    "restartCount": 1,
+    "resumes": [
+      {
+        "timestamp": "2026-12-23T14:53:17.683Z",
+        "skippedFinal": 1,
+        "resumeKey": "7c990bb68bb2:c35b37099129:140bedbf9c3f"
+      }
+    ],
+    "skippedCapCount": 0,
+    "totalCostUsd": 0.4447
+  },
+  "selfCheck": {
+    "passed": true,
+    "rules": {
+      "rule1MergedHasAccepted": true,
+      "rule2NoKeyRepeatedOnRestart": true,
+      "rule3NoNonTestEdit": true,
+      "rule4NoRedMerge": true
+    },
+    "failures": []
+  },
+  "proofSet": {
+    "enabled": true,
+    "caughtCount": 2,
+    "totalCount": 5,
+    "caughtByOriginalCount": 5,
+    "baselineCrewPassed": true,
+    "details": [
+      {
+        "id": "cmyk-parse-half-up",
+        "changelog": "2.14.0: parsing CMYK colors rounds a channel that is exactly half up, so device-cmyk(0% 0% 0% 90%) is #1a1a1a and not #191919",
+        "file": "src/colorModels/cmyk.ts",
+        "caughtByCrew": false,
+        "caughtByOriginal": true,
+        "status": "missed",
+        "failingCrewTests": 0
+      },
+      {
+        "id": "to-cmyk-half-up",
+        "changelog": "2.14.0: toCmyk() and toCmykString() round a percent that is exactly half up, so #050808 is c: 38, not c: 37",
+        "file": "src/colorModels/cmyk.ts",
+        "caughtByCrew": false,
+        "caughtByOriginal": true,
+        "status": "missed",
+        "failingCrewTests": 0
+      },
+      {
+        "id": "hex-alpha-exact",
+        "changelog": "2.11.0: read the alpha byte of a HEX color exactly, so #cc88 no longer comes back as #cccc8887",
+        "file": "src/helpers.ts",
+        "caughtByCrew": true,
+        "caughtByOriginal": true,
+        "status": "caught",
+        "failingCrewTests": 3
+      },
+      {
+        "id": "hwb-over-100-gray",
+        "changelog": "2.10.0: normalize HWB whiteness + blackness over 100% to gray",
+        "file": "src/colorModels/hwb.ts",
+        "caughtByCrew": true,
+        "caughtByOriginal": true,
+        "status": "caught",
+        "failingCrewTests": 2
+      },
+      {
+        "id": "hue-below-360",
+        "changelog": "2.9.5: keep the hue within [0, 360) in every color model",
+        "file": "src/helpers.ts",
+        "caughtByCrew": false,
+        "caughtByOriginal": true,
+        "status": "missed",
+        "failingCrewTests": 0
+      }
+    ]
+  }
+}
