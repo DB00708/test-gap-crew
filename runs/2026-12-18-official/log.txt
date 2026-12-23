@@ -1,0 +1,619 @@
+Official night, 18 December 2026. Times are UTC.
+Made from log.jsonl in this folder, one line per event.
+
+06:11:45 RUNNER     Night 2026-12-18-official started
+06:11:46 SCOUT      SonarQube shows no uncovered lines, so the Scout tests every file for missed bugs
+06:41:13 SCOUT      Missed bug found: src/colord.ts line 55
+06:41:13 SCOUT      Missed bug found: src/colord.ts line 63
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmyk.ts line 68
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmyk.ts line 68
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmyk.ts line 68
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmyk.ts line 68
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmyk.ts line 68
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 4
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 16
+06:41:13 SCOUT      Missed bug found: src/colorModels/cmykString.ts line 19
+06:41:13 SCOUT      Missed bug found: src/colorModels/hex.ts line 66
+06:41:13 SCOUT      Missed bug found: src/colorModels/hsl.ts line 34
+06:41:13 SCOUT      Missed bug found: src/colorModels/hsl.ts line 49
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hslString.ts line 12
+06:41:13 SCOUT      Missed bug found: src/colorModels/hsv.ts line 20
+06:41:13 SCOUT      Missed bug found: src/colorModels/hsv.ts line 65
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/hwbString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/lab.ts line 57
+06:41:13 SCOUT      Missed bug found: src/colorModels/lab.ts line 57
+06:41:13 SCOUT      Missed bug found: src/colorModels/lab.ts line 57
+06:41:13 SCOUT      Missed bug found: src/colorModels/lab.ts line 57
+06:41:13 SCOUT      Missed bug found: src/colorModels/lab.ts line 57
+06:41:13 SCOUT      Missed bug found: src/colorModels/lab.ts line 58
+06:41:13 SCOUT      Missed bug found: src/colorModels/lab.ts line 59
+06:41:13 SCOUT      Missed bug found: src/colorModels/lab.ts line 82
+06:41:13 SCOUT      Missed bug found: src/colorModels/lab.ts line 83
+06:41:13 SCOUT      Missed bug found: src/colorModels/lab.ts line 84
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/labString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/lch.ts line 13
+06:41:13 SCOUT      Missed bug found: src/colorModels/lch.ts line 56
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/lchString.ts line 8
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklab.ts line 17
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklab.ts line 34
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklab.ts line 34
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklab.ts line 34
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklab.ts line 34
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklab.ts line 34
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklab.ts line 41
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklab.ts line 77
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 7
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 20
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklabString.ts line 23
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklch.ts line 13
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklch.ts line 16
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklch.ts line 31
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklch.ts line 31
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklch.ts line 31
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklch.ts line 31
+06:41:13 SCOUT      Missed bug found: src/colorModels/oklch.ts line 31
+06:41:13 WRITER     Tirion starts on bug 0a2b86ce5fa5 (try 1)
+06:42:18 WRITER     Tirion finished bug 0a2b86ce5fa5: proposed, $0.085, sess_1731630cf953ad9e
+06:42:42 VERIFIER   ACCEPTED: the test catches the bug
+06:42:42 WRITER     Tirion starts on bug 1ce7e59da67e (try 1)
+06:43:25 WRITER     Tirion finished bug 1ce7e59da67e: proposed, $0.046, sess_5fbbb26884a1a54e
+06:43:49 VERIFIER   ACCEPTED: the test catches the bug
+06:43:49 WRITER     Tirion starts on bug b81469627d51 (try 1)
+06:44:36 WRITER     Tirion finished bug b81469627d51: proposed, $0.064, sess_c87a3a4af8f3ff45
+06:44:59 VERIFIER   ACCEPTED: the test catches the bug
+06:44:59 WRITER     Tirion starts on bug 9b4c9cc8e7ac (try 1)
+06:45:36 WRITER     Tirion finished bug 9b4c9cc8e7ac: proposed, $0.042, sess_d5295730a38a5e47
+06:46:00 VERIFIER   ACCEPTED: the test catches the bug
+06:46:00 WRITER     Tirion starts on bug ae3d5ad9f343 (try 1)
+06:46:43 WRITER     Tirion finished bug ae3d5ad9f343: proposed, $0.051, sess_3db23131febcf326
+06:47:07 VERIFIER   ACCEPTED: the test catches the bug
+06:47:07 WRITER     Tirion starts on bug a8327496b698 (try 1)
+06:47:53 WRITER     Tirion finished bug a8327496b698: proposed, $0.075, sess_f15b2d5cb76a7e2c
+06:48:18 VERIFIER   ACCEPTED: the test catches the bug
+06:48:18 WRITER     Tirion starts on bug e3f5ebf4f194 (try 1)
+06:48:51 WRITER     Tirion finished bug e3f5ebf4f194: proposed, $0.045, sess_41ab531c82e53351
+06:49:16 VERIFIER   ACCEPTED: the test catches the bug
+06:49:16 WRITER     Tirion starts on bug 60f1ea44d26a (try 1)
+06:50:53 WRITER     Tirion finished bug 60f1ea44d26a: proposed, $0.090, sess_03fbd406921ead0f
+06:52:24 VERIFIER   ACCEPTED: the test catches the bug
+06:52:24 WRITER     Tirion starts on bug 61ba32452baa (try 1)
+06:53:12 WRITER     Tirion finished bug 61ba32452baa: proposed, $0.065, sess_093e8c50b9a9cd5a
+06:54:44 VERIFIER   ACCEPTED: the test catches the bug
+06:54:44 WRITER     Tirion starts on bug 8db116be7387 (try 1)
+06:55:36 WRITER     Tirion finished bug 8db116be7387: proposed, $0.065, sess_92f1f0068e5f0c67
+06:57:12 VERIFIER   ACCEPTED: the test catches the bug
+06:57:12 WRITER     Tirion starts on bug e2a29cf9e03f (try 1)
+06:57:39 WRITER     Tirion finished bug e2a29cf9e03f: proposed, $0.042, sess_1fa42f603dfc5251
+06:59:16 VERIFIER   ACCEPTED: the test catches the bug
+06:59:16 WRITER     Tirion starts on bug 35b6772d39e5 (try 1)
+07:00:00 WRITER     Tirion finished bug 35b6772d39e5: proposed, $0.051, sess_07cc8b208e2265d2
+07:01:37 VERIFIER   ACCEPTED: the test catches the bug
+07:01:37 WRITER     Tirion starts on bug 22b566259df0 (try 1)
+07:02:24 WRITER     Tirion finished bug 22b566259df0: proposed, $0.053, sess_8f86c54b2cbb7356
+07:04:05 VERIFIER   ACCEPTED: the test catches the bug
+07:04:05 WRITER     Tirion starts on bug ec379c05ae31 (try 1)
+07:04:40 WRITER     Tirion finished bug ec379c05ae31: proposed, $0.054, sess_5f95d17e3e4e48d2
+07:06:21 VERIFIER   ACCEPTED: the test catches the bug
+07:06:21 WRITER     Tirion starts on bug 61fe020aa685 (try 1)
+07:07:01 WRITER     Tirion finished bug 61fe020aa685: proposed, $0.042, sess_067e5e076a04ae48
+07:08:43 VERIFIER   ACCEPTED: the test catches the bug
+07:08:43 WRITER     Tirion starts on bug c7957c6151e4 (try 1)
+07:09:29 WRITER     Tirion finished bug c7957c6151e4: proposed, $0.050, sess_9cfa32097a925711
+07:11:13 VERIFIER   ACCEPTED: the test catches the bug
+07:11:13 WRITER     Tirion starts on bug 3c68caa4ffea (try 1)
+07:11:55 WRITER     Tirion finished bug 3c68caa4ffea: proposed, $0.051, sess_78b025739c16ccc6
+07:13:41 VERIFIER   ACCEPTED: the test catches the bug
+07:13:41 WRITER     Tirion starts on bug ccaf0456c510 (try 1)
+07:15:26 WRITER     Tirion finished bug ccaf0456c510: proposed, $0.083, sess_e6445dbba19fa368
+07:17:12 VERIFIER   ACCEPTED: the test catches the bug
+07:17:12 WRITER     Tirion starts on bug fb7b5f463570 (try 1)
+07:18:24 WRITER     Tirion finished bug fb7b5f463570: proposed, $0.058, sess_d0654ccef2cb5d15
+07:20:13 VERIFIER   ACCEPTED: the test catches the bug
+07:20:13 WRITER     Tirion starts on bug 6376eec6e5dc (try 1)
+07:22:16 WRITER     Tirion finished bug 6376eec6e5dc: proposed, $0.100, sess_82d61738ea512900
+07:24:06 VERIFIER   ACCEPTED: the test catches the bug
+07:24:06 WRITER     Tirion starts on bug 58db4cefebd8 (try 1)
+07:24:57 WRITER     Tirion finished bug 58db4cefebd8: proposed, $0.047, sess_1ee4213a060f1461
+07:26:50 VERIFIER   ACCEPTED: the test catches the bug
+07:26:50 WRITER     Tirion starts on bug 23f95f0ca413 (try 1)
+07:27:24 WRITER     Tirion finished bug 23f95f0ca413: failed_try, sess_07509e23cf4927da
+07:27:24 WRITER     Tirion starts on bug 23f95f0ca413 (try 2)
+07:27:57 WRITER     Tirion finished bug 23f95f0ca413: proposed, $0.039, sess_cc4ab46c934c8295
+07:29:51 VERIFIER   ACCEPTED: the test catches the bug
+07:29:51 WRITER     Tirion starts on bug aaf8d6c5e7c0 (try 1)
+07:30:46 WRITER     Tirion finished bug aaf8d6c5e7c0: proposed, $0.056, sess_bf385da3ad2a8fe2
+07:32:41 VERIFIER   ACCEPTED: the test catches the bug
+07:32:41 WRITER     Tirion starts on bug 54f76e3de128 (try 1)
+07:33:52 WRITER     Tirion finished bug 54f76e3de128: proposed, $0.070, sess_dca55d69002e3aeb
+07:35:49 VERIFIER   ACCEPTED: the test catches the bug
+07:35:49 WRITER     Tirion starts on bug aa852859e238 (try 1)
+07:36:55 WRITER     Tirion finished bug aa852859e238: proposed, $0.068, sess_e938ecbae15e6562
+07:38:53 VERIFIER   ACCEPTED: the test catches the bug
+07:38:53 WRITER     Tirion starts on bug d8d0fdfa3686 (try 1)
+07:39:47 WRITER     Tirion finished bug d8d0fdfa3686: proposed, $0.057, sess_23bb2fd603d214ac
+07:41:46 VERIFIER   ACCEPTED: the test catches the bug
+07:41:46 WRITER     Tirion starts on bug 6fa622f8ccbd (try 1)
+07:42:32 WRITER     Tirion finished bug 6fa622f8ccbd: proposed, $0.048, sess_60e10a194ab03dff
+07:44:31 VERIFIER   ACCEPTED: the test catches the bug
+07:44:31 WRITER     Tirion starts on bug bddb35d71c4d (try 1)
+07:45:24 WRITER     Tirion finished bug bddb35d71c4d: proposed, $0.059, sess_aed2f8acc3ab5148
+07:47:25 VERIFIER   ACCEPTED: the test catches the bug
+07:47:25 WRITER     Tirion starts on bug d3ef441a9edd (try 1)
+07:48:47 WRITER     Tirion finished bug d3ef441a9edd: proposed, $0.089, sess_70a3bb0d165830c4
+07:50:49 VERIFIER   ACCEPTED: the test catches the bug
+07:50:49 WRITER     Tirion starts on bug a9e105e32156 (try 1)
+07:52:08 WRITER     Tirion finished bug a9e105e32156: proposed, $0.063, sess_f636d62ba9dba6df
+07:54:11 VERIFIER   ACCEPTED: the test catches the bug
+07:54:11 WRITER     Tirion starts on bug 44c5a2edf77e (try 1)
+07:55:47 WRITER     Tirion finished bug 44c5a2edf77e: proposed, $0.045, sess_f9c4cdaf5ab1f172
+07:57:52 VERIFIER   ACCEPTED: the test catches the bug
+07:57:52 WRITER     Tirion starts on bug f1169d616804 (try 1)
+07:58:43 WRITER     Tirion finished bug f1169d616804: proposed, $0.057, sess_990c746400db6168
+08:00:52 VERIFIER   ACCEPTED: the test catches the bug
+08:00:52 WRITER     Tirion starts on bug 99c20e7e469e (try 1)
+08:01:47 WRITER     Tirion finished bug 99c20e7e469e: proposed, $0.058, sess_f47dd02d5fc47b75
+08:03:54 VERIFIER   ACCEPTED: the test catches the bug
+08:03:54 WRITER     Tirion starts on bug 628eaec4266b (try 1)
+08:04:47 WRITER     Tirion finished bug 628eaec4266b: proposed, $0.057, sess_6e0e011952748699
+08:06:59 VERIFIER   ACCEPTED: the test catches the bug
+08:06:59 WRITER     Tirion starts on bug 8919b711a4f9 (try 1)
+08:07:53 WRITER     Tirion finished bug 8919b711a4f9: proposed, $0.055, sess_369eaf45e0b6b2b1
+08:10:05 VERIFIER   ACCEPTED: the test catches the bug
+08:10:05 WRITER     Tirion starts on bug 5955461d0039 (try 1)
+08:10:54 WRITER     Tirion finished bug 5955461d0039: proposed, $0.054, sess_bf2b7847ba9230a0
+08:13:07 VERIFIER   ACCEPTED: the test catches the bug
+08:13:07 WRITER     Tirion starts on bug ef8a97c61288 (try 1)
+08:13:52 WRITER     Tirion finished bug ef8a97c61288: proposed, $0.059, sess_922345f026bf5cea
+08:16:10 VERIFIER   ACCEPTED: the test catches the bug
+08:16:10 WRITER     Tirion starts on bug ee3adcb919fc (try 1)
+08:17:14 WRITER     Tirion finished bug ee3adcb919fc: proposed, $0.057, sess_c3a287838c3b899b
+08:19:31 VERIFIER   ACCEPTED: the test catches the bug
+08:19:31 WRITER     Tirion starts on bug 50b6627c67a2 (try 1)
+08:20:08 WRITER     Tirion finished bug 50b6627c67a2: proposed, $0.051, sess_ba9fc09112450da8
+08:22:24 VERIFIER   ACCEPTED: the test catches the bug
+08:22:24 WRITER     Tirion starts on bug fef86bcb3ab6 (try 1)
+08:23:06 WRITER     Tirion finished bug fef86bcb3ab6: proposed, $0.043, sess_fb80d0bfa422de55
+08:25:25 VERIFIER   ACCEPTED: the test catches the bug
+08:25:25 WRITER     Tirion starts on bug f0747ca04048 (try 1)
+08:26:20 WRITER     Tirion finished bug f0747ca04048: proposed, $0.061, sess_fb822ef607cf31de
+08:28:41 VERIFIER   ACCEPTED: the test catches the bug
+08:28:41 WRITER     Tirion starts on bug 1b1afcdaf02a (try 1)
+08:29:08 WRITER     Tirion finished bug 1b1afcdaf02a: proposed, $0.048, sess_1810ca4959a1313e
+08:29:31 VERIFIER   ACCEPTED: the test catches the bug
+08:29:31 WRITER     Tirion starts on bug cbe748970ba1 (try 1)
+08:30:19 WRITER     Tirion finished bug cbe748970ba1: proposed, $0.064, sess_b9af9236d5f48c08
+08:30:42 VERIFIER   ACCEPTED: the test catches the bug
+08:30:42 WRITER     Tirion starts on bug 3eef4ba7004b (try 1)
+08:32:28 WRITER     Tirion finished bug 3eef4ba7004b: proposed, $0.145, sess_4f5db91c03e67441
+08:32:57 VERIFIER   ACCEPTED: the test catches the bug
+08:32:57 WRITER     Tirion starts on bug 0c6c9db1510b (try 1)
+08:35:26 WRITER     Tirion finished bug 0c6c9db1510b: proposed, $0.153, sess_5a0205ae8c67743e
+08:35:59 VERIFIER   ACCEPTED: the test catches the bug
+08:35:59 WRITER     Tirion starts on bug 264281a9ffb3 (try 1)
+08:38:02 WRITER     Tirion finished bug 264281a9ffb3: proposed, $0.175, sess_19dd6a4d8cb266dd
+08:38:47 VERIFIER   ACCEPTED: the test catches the bug
+08:38:47 WRITER     Tirion starts on bug d38e30fe7881 (try 1)
+08:39:28 WRITER     Tirion finished bug d38e30fe7881: proposed, $0.051, sess_72d3c50e612704b5
+08:42:31 VERIFIER   ACCEPTED: the test catches the bug
+08:42:31 WRITER     Tirion starts on bug 36089036f9ea (try 1)
+08:45:12 WRITER     Tirion finished bug 36089036f9ea: proposed, $0.078, sess_86d6ca3f82b20ae7
+08:48:18 VERIFIER   ACCEPTED: the test catches the bug
+08:48:18 WRITER     Tirion starts on bug 13bef88cefb2 (try 1)
+08:49:30 WRITER     Tirion finished bug 13bef88cefb2: proposed, $0.092, sess_11b8015359cac59e
+08:52:37 VERIFIER   ACCEPTED: the test catches the bug
+08:52:37 WRITER     Tirion starts on bug ee8f413263a1 (try 1)
+08:53:30 WRITER     Tirion finished bug ee8f413263a1: proposed, $0.049, sess_45125ef11fd3f558
+08:56:40 VERIFIER   ACCEPTED: the test catches the bug
+08:56:40 WRITER     Tirion starts on bug fc94d0cad0e0 (try 1)
+09:00:00 WRITER     Tirion finished bug fc94d0cad0e0: proposed, $0.125, sess_f01dd6e150d429ec
+09:03:10 VERIFIER   ACCEPTED: the test catches the bug
+09:03:10 WRITER     Tirion starts on bug 2397ba97ee30 (try 1)
+09:05:24 WRITER     Tirion finished bug 2397ba97ee30: proposed, $0.062, sess_e6baf81c7e89a80a
+09:09:05 VERIFIER   ACCEPTED: the test catches the bug
+09:09:05 WRITER     Tirion starts on bug 05f9a3a5d9a1 (try 1)
+09:09:48 WRITER     Tirion finished bug 05f9a3a5d9a1: proposed, $0.042, sess_ed9bae4204904a86
+09:13:33 VERIFIER   ACCEPTED: the test catches the bug
+09:13:33 WRITER     Tirion starts on bug f9b2ee902c64 (try 1)
+09:14:35 WRITER     Tirion finished bug f9b2ee902c64: proposed, $0.065, sess_a31321db4321e39b
+09:18:20 VERIFIER   Rejected: Target mutant was not killed (status: Timeout)
+09:18:20 WRITER     Tirion starts on bug f9b2ee902c64 (try 2)
+09:21:35 WRITER     Tirion finished bug f9b2ee902c64: proposed, $0.147, sess_19befebdf0f371eb
+09:25:06 VERIFIER   ACCEPTED: the test catches the bug
+09:25:06 WRITER     Tirion starts on bug fb8ebf4333ca (try 1)
+09:26:02 WRITER     Tirion finished bug fb8ebf4333ca: proposed, $0.059, sess_7a1ec0fbf9eb9120
+09:29:35 VERIFIER   Rejected: Target mutant was not killed (status: Timeout)
+09:29:35 WRITER     Tirion starts on bug fb8ebf4333ca (try 2)
+09:31:06 WRITER     Tirion finished bug fb8ebf4333ca: proposed, $0.130, sess_69bd1b425d54fdef
+09:34:39 VERIFIER   ACCEPTED: the test catches the bug
+09:34:42 GATEKEEPER PR #30 opened. Waiting for the SonarQube quality gate
+09:36:46 GATEKEEPER PR #30 merged after the SonarQube quality gate passed
+09:36:46 GATEKEEPER PR #30 merged after the SonarQube quality gate passed
+09:36:49 GATEKEEPER PR #31 opened. Waiting for the SonarQube quality gate
+09:38:53 GATEKEEPER PR #31 merged after the SonarQube quality gate passed
+09:38:53 GATEKEEPER PR #31 merged after the SonarQube quality gate passed
+09:38:53 GATEKEEPER PR #31 merged after the SonarQube quality gate passed
+09:38:53 GATEKEEPER PR #31 merged after the SonarQube quality gate passed
+09:38:53 GATEKEEPER PR #31 merged after the SonarQube quality gate passed
+09:38:55 GATEKEEPER PR #32 opened. Waiting for the SonarQube quality gate
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:40:59 GATEKEEPER PR #32 merged after the SonarQube quality gate passed
+09:41:01 GATEKEEPER PR #33 opened. Waiting for the SonarQube quality gate
+09:45:05 GATEKEEPER PR #33 merged after the SonarQube quality gate passed
+09:45:08 GATEKEEPER PR #34 opened. Waiting for the SonarQube quality gate
+09:47:11 GATEKEEPER PR #34 merged after the SonarQube quality gate passed
+09:47:11 GATEKEEPER PR #34 merged after the SonarQube quality gate passed
+09:47:14 GATEKEEPER PR #35 opened. Waiting for the SonarQube quality gate
+09:49:17 GATEKEEPER PR #35 merged after the SonarQube quality gate passed
+09:49:17 GATEKEEPER PR #35 merged after the SonarQube quality gate passed
+09:49:17 GATEKEEPER PR #35 merged after the SonarQube quality gate passed
+09:49:17 GATEKEEPER PR #35 merged after the SonarQube quality gate passed
+09:49:17 GATEKEEPER PR #35 merged after the SonarQube quality gate passed
+09:49:17 GATEKEEPER PR #35 merged after the SonarQube quality gate passed
+09:49:17 GATEKEEPER PR #35 merged after the SonarQube quality gate passed
+09:49:17 GATEKEEPER PR #35 merged after the SonarQube quality gate passed
+09:49:17 GATEKEEPER PR #35 merged after the SonarQube quality gate passed
+09:49:17 RUNNER     Segment ended (deadline). Progress is saved.
+09:49:56 RUNNER     OMEGA RESUMED from its journal. Finished bugs skipped: 55
+09:49:56 WRITER     Tirion starts on bug b9e710f75c29 (try 1)
+09:50:48 WRITER     Tirion finished bug b9e710f75c29: proposed, $0.054, sess_a1532816fd3c9066
+09:55:06 VERIFIER   ACCEPTED: the test catches the bug
+09:55:06 WRITER     Tirion starts on bug 61fae5518110 (try 1)
+09:55:50 WRITER     Tirion finished bug 61fae5518110: proposed, $0.053, sess_018b03d4c427c7e2
+10:00:09 VERIFIER   ACCEPTED: the test catches the bug
+10:00:09 WRITER     Tirion starts on bug 800d8f3f9b5c (try 1)
+10:00:56 WRITER     Tirion finished bug 800d8f3f9b5c: proposed, $0.048, sess_3ff8df9b6a432c6b
+10:05:19 VERIFIER   ACCEPTED: the test catches the bug
+10:05:19 WRITER     Tirion starts on bug 7e02f0bcbc4a (try 1)
+10:06:45 WRITER     Tirion finished bug 7e02f0bcbc4a: proposed, $0.091, sess_cfb4401c3ac3f7f2
+10:11:08 VERIFIER   Rejected: Target mutant was not killed (status: Timeout)
+10:11:08 WRITER     Tirion starts on bug 7e02f0bcbc4a (try 2)
+10:12:33 WRITER     Tirion finished bug 7e02f0bcbc4a: proposed, $0.069, sess_bf8ab1da904e765a
+10:16:50 VERIFIER   ACCEPTED: the test catches the bug
+10:16:50 WRITER     Tirion starts on bug d9ec559d39ad (try 1)
+10:17:47 WRITER     Tirion finished bug d9ec559d39ad: proposed, $0.056, sess_2de5fcdbab58a80d
+10:22:09 VERIFIER   ACCEPTED: the test catches the bug
+10:22:09 WRITER     Tirion starts on bug 7332a1b2ffb5 (try 1)
+10:22:58 WRITER     Tirion finished bug 7332a1b2ffb5: proposed, $0.046, sess_656562303086d267
+10:27:20 VERIFIER   ACCEPTED: the test catches the bug
+10:27:20 WRITER     Tirion starts on bug f88523837923 (try 1)
+10:28:11 WRITER     Tirion finished bug f88523837923: proposed, $0.048, sess_a4ee9be2bfbe3cb2
+10:32:36 VERIFIER   ACCEPTED: the test catches the bug
+10:32:36 WRITER     Tirion starts on bug 5d675ef5a862 (try 1)
+10:33:39 WRITER     Tirion finished bug 5d675ef5a862: proposed, $0.067, sess_4bb3727fa45cfb5e
+10:38:09 VERIFIER   Rejected: Target mutant was not killed (status: Timeout)
+10:38:09 WRITER     Tirion starts on bug 5d675ef5a862 (try 2)
+10:42:41 WRITER     Tirion finished bug 5d675ef5a862: proposed, $0.147, sess_d4334efb2c809b2c
+10:47:00 VERIFIER   ACCEPTED: the test catches the bug
+10:47:00 WRITER     Tirion starts on bug 33676b8a8155 (try 1)
+10:48:11 WRITER     Tirion finished bug 33676b8a8155: proposed, $0.076, sess_51719686ba3c477e
+10:52:31 VERIFIER   ACCEPTED: the test catches the bug
+10:52:31 WRITER     Tirion starts on bug 8d9d5b6fc7d9 (try 1)
+10:53:55 WRITER     Tirion finished bug 8d9d5b6fc7d9: proposed, $0.065, sess_88bcbe47227271b2
+10:58:17 VERIFIER   ACCEPTED: the test catches the bug
+10:58:17 WRITER     Tirion starts on bug 699f09c75aac (try 1)
+10:59:13 WRITER     Tirion finished bug 699f09c75aac: proposed, $0.053, sess_6113fc945941c1e1
+11:03:43 VERIFIER   Rejected: Target mutant was not killed (status: Timeout)
+11:03:43 WRITER     Tirion starts on bug 699f09c75aac (try 2)
+11:05:11 WRITER     Tirion finished bug 699f09c75aac: proposed, $0.088, sess_4f37dedd2009e070
+11:09:29 VERIFIER   Rejected: Target mutant was not killed (status: Timeout)
+11:09:29 VERIFIER   Blocked: max_tries_exceeded
+11:09:29 WRITER     Tirion starts on bug 7dae3eb1984f (try 1)
+11:10:34 WRITER     Tirion finished bug 7dae3eb1984f: proposed, $0.048, sess_b9c5f408e75ce559
+11:14:54 VERIFIER   ACCEPTED: the test catches the bug
+11:14:54 WRITER     Tirion starts on bug b332bb225854 (try 1)
+11:16:04 WRITER     Tirion finished bug b332bb225854: proposed, $0.071, sess_9fa25b246121b91b
+11:20:25 VERIFIER   ACCEPTED: the test catches the bug
+11:20:25 WRITER     Tirion starts on bug e622f598c5f2 (try 1)
+11:21:30 WRITER     Tirion finished bug e622f598c5f2: proposed, $0.052, sess_fa8ffb28351df1bb
+11:25:53 VERIFIER   ACCEPTED: the test catches the bug
+11:25:53 WRITER     Tirion starts on bug 938f0771e4dd (try 1)
+11:26:27 WRITER     Tirion finished bug 938f0771e4dd: proposed, $0.053, sess_e3f8db985a0b9398
+11:30:50 VERIFIER   ACCEPTED: the test catches the bug
+11:30:50 WRITER     Tirion starts on bug 7fbd47130af3 (try 1)
+11:32:17 WRITER     Tirion finished bug 7fbd47130af3: proposed, $0.097, sess_5728f83f66830719
+11:36:45 VERIFIER   ACCEPTED: the test catches the bug
+11:36:45 WRITER     Tirion starts on bug aa8554ac182f (try 1)
+11:37:35 WRITER     Tirion finished bug aa8554ac182f: proposed, $0.056, sess_9aa593859e542f13
+11:42:07 VERIFIER   Rejected: Target mutant was not killed (status: Timeout)
+11:42:07 WRITER     Tirion starts on bug aa8554ac182f (try 2)
+11:45:39 WRITER     Tirion finished bug aa8554ac182f: proposed, $0.121, sess_045762b698709e53
+11:49:58 VERIFIER   ACCEPTED: the test catches the bug
+11:49:58 WRITER     Tirion starts on bug 6bcbe5c2cd93 (try 1)
+11:50:57 WRITER     Tirion finished bug 6bcbe5c2cd93: proposed, $0.072, sess_5519b24e8761c498
+11:55:20 VERIFIER   ACCEPTED: the test catches the bug
+11:55:20 WRITER     Tirion starts on bug a43885b4ff78 (try 1)
+11:56:04 WRITER     Tirion finished bug a43885b4ff78: proposed, $0.062, sess_950dafa7b64d3372
+12:00:24 VERIFIER   ACCEPTED: the test catches the bug
+12:00:24 WRITER     Tirion starts on bug b4c083d389d5 (try 1)
+12:01:23 WRITER     Tirion finished bug b4c083d389d5: proposed, $0.079, sess_636aba01d48471f6
+12:05:40 VERIFIER   ACCEPTED: the test catches the bug
+12:05:40 WRITER     Tirion starts on bug fa1c0e56efdb (try 1)
+12:06:59 WRITER     Tirion finished bug fa1c0e56efdb: proposed, $0.085, sess_27ca3716090ecacd
+12:11:19 VERIFIER   ACCEPTED: the test catches the bug
+12:11:19 WRITER     Tirion starts on bug 1688386b5c53 (try 1)
+12:12:30 WRITER     Tirion finished bug 1688386b5c53: proposed, $0.083, sess_f1cf9eeaab68e3cd
+12:16:53 VERIFIER   ACCEPTED: the test catches the bug
+12:16:53 WRITER     Tirion starts on bug 7d243482cc3a (try 1)
+12:17:43 WRITER     Tirion finished bug 7d243482cc3a: proposed, $0.051, sess_d2328ddecb4ccb2f
+12:22:06 VERIFIER   Rejected: Target mutant was not killed (status: Timeout)
+12:22:06 WRITER     Tirion starts on bug 7d243482cc3a (try 2)
+12:23:17 WRITER     Tirion finished bug 7d243482cc3a: proposed, $0.089, sess_5d7bb8d885e56792
+12:27:35 VERIFIER   ACCEPTED: the test catches the bug
+12:27:35 WRITER     Tirion starts on bug 8de865be99b4 (try 1)
+12:28:31 WRITER     Tirion finished bug 8de865be99b4: proposed, $0.059, sess_8a034ec7b56e38d6
+12:29:11 VERIFIER   ACCEPTED: the test catches the bug
+12:29:11 WRITER     Tirion starts on bug fcf9d699f2e0 (try 1)
+12:31:07 WRITER     Tirion finished bug fcf9d699f2e0: proposed, $0.145, sess_2b03d606d225e7db
+12:31:43 VERIFIER   ACCEPTED: the test catches the bug
+12:31:43 WRITER     Tirion starts on bug 2463ab6fae7f (try 1)
+12:32:32 WRITER     Tirion finished bug 2463ab6fae7f: proposed, $0.053, sess_1bdbc920b5784559
+12:34:03 VERIFIER   ACCEPTED: the test catches the bug
+12:34:03 WRITER     Tirion starts on bug f2db820c4481 (try 1)
+12:34:47 WRITER     Tirion finished bug f2db820c4481: proposed, $0.043, sess_2cf2829f1e314650
+12:36:20 VERIFIER   ACCEPTED: the test catches the bug
+12:36:20 WRITER     Tirion starts on bug 1d4f9bb052c9 (try 1)
+12:37:17 WRITER     Tirion finished bug 1d4f9bb052c9: proposed, $0.060, sess_22d3f6935e8176ac
+12:38:50 VERIFIER   ACCEPTED: the test catches the bug
+12:38:50 WRITER     Tirion starts on bug d616a2eb41b0 (try 1)
+12:39:46 WRITER     Tirion finished bug d616a2eb41b0: proposed, $0.055, sess_b3952ccf9415cb23
+12:41:21 VERIFIER   ACCEPTED: the test catches the bug
+12:41:21 WRITER     Tirion starts on bug b7f4539a8a37 (try 1)
+12:42:14 WRITER     Tirion finished bug b7f4539a8a37: proposed, $0.052, sess_e28200a4771f6c96
+12:43:51 VERIFIER   ACCEPTED: the test catches the bug
+12:43:51 WRITER     Tirion starts on bug 7b61415f1f03 (try 1)
+12:45:09 WRITER     Tirion finished bug 7b61415f1f03: proposed, $0.078, sess_5fb0a68c36518ea6
+12:46:47 VERIFIER   ACCEPTED: the test catches the bug
+12:46:47 WRITER     Tirion starts on bug d43556d2b4e7 (try 1)
+12:47:39 WRITER     Tirion finished bug d43556d2b4e7: proposed, $0.052, sess_7ac6f848ce13e748
+12:49:18 VERIFIER   ACCEPTED: the test catches the bug
+12:49:18 WRITER     Tirion starts on bug d7143dbdad13 (try 1)
+12:50:09 WRITER     Tirion finished bug d7143dbdad13: proposed, $0.052, sess_3d228f288a7ca1f4
+12:51:49 VERIFIER   ACCEPTED: the test catches the bug
+12:51:49 WRITER     Tirion starts on bug abe0235a82e9 (try 1)
+12:52:46 WRITER     Tirion finished bug abe0235a82e9: proposed, $0.061, sess_908d028b2ad037fc
+12:54:29 VERIFIER   ACCEPTED: the test catches the bug
+12:54:29 WRITER     Tirion starts on bug 5ae90ac109cc (try 1)
+12:55:18 WRITER     Tirion finished bug 5ae90ac109cc: proposed, $0.047, sess_2942c50c8b614a38
+12:57:00 VERIFIER   ACCEPTED: the test catches the bug
+12:57:00 WRITER     Tirion starts on bug 89c8c8215446 (try 1)
+12:58:04 WRITER     Tirion finished bug 89c8c8215446: proposed, $0.066, sess_449f9be26d18c512
+12:59:48 VERIFIER   ACCEPTED: the test catches the bug
+12:59:48 WRITER     Tirion starts on bug 0ec05159c64e (try 1)
+13:00:39 WRITER     Tirion finished bug 0ec05159c64e: proposed, $0.049, sess_3cd08e17dda47e85
+13:02:25 VERIFIER   ACCEPTED: the test catches the bug
+13:02:25 WRITER     Tirion starts on bug 9831e35337d1 (try 1)
+13:03:32 WRITER     Tirion finished bug 9831e35337d1: proposed, $0.064, sess_d61f3cad9d1cdfb1
+13:05:20 VERIFIER   ACCEPTED: the test catches the bug
+13:05:20 WRITER     Tirion starts on bug b08ba06950e1 (try 1)
+13:06:49 WRITER     Tirion finished bug b08ba06950e1: proposed, $0.093, sess_f4902439c3faf3bb
+13:08:41 VERIFIER   ACCEPTED: the test catches the bug
+13:08:41 WRITER     Tirion starts on bug 22a694b81783 (try 1)
+13:09:44 WRITER     Tirion finished bug 22a694b81783: proposed, $0.065, sess_6d1cf5493e3b9f36
+13:11:36 VERIFIER   ACCEPTED: the test catches the bug
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:37 GATEKEEPER Blocked: gatekeeper_error
+13:11:39 GATEKEEPER PR #36 opened. Waiting for the SonarQube quality gate
+13:13:43 GATEKEEPER PR #36 merged after the SonarQube quality gate passed
+13:13:43 GATEKEEPER PR #36 merged after the SonarQube quality gate passed
+13:13:45 GATEKEEPER PR #37 opened. Waiting for the SonarQube quality gate
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 GATEKEEPER PR #37 merged after the SonarQube quality gate passed
+13:15:49 RUNNER     Segment ended (deadline). Progress is saved.
