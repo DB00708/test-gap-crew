@@ -219,6 +219,29 @@ export async function getSonarUncoveredFiles(
   return uncoveredList.slice(0, maxFiles).map((x) => x.path);
 }
 
+interface SourcePoint {
+  line?: number;
+  column?: number;
+}
+
+/** Cut the original code of a mutant out of its source. Stryker counts lines and columns from 1. */
+export function extractSource(
+  source: string,
+  location?: { start?: SourcePoint; end?: SourcePoint }
+): string {
+  const { start, end } = location ?? {};
+  if (!start?.line || !start.column || !end?.line || !end.column) {
+    return "";
+  }
+  const lines = source.split("\n").slice(start.line - 1, end.line);
+  if (lines.length === 0) {
+    return "";
+  }
+  lines[lines.length - 1] = lines[lines.length - 1].slice(0, end.column - 1);
+  lines[0] = lines[0].slice(start.column - 1);
+  return lines.join("\n");
+}
+
 /**
  * Runs Scout to build queue items from SonarQube uncovered lines and Stryker mutants.
  */
@@ -329,8 +352,15 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
 
   const queuedKeys = new Set<string>();
 
-  const files = report.files || {};
-  for (const [filePath, fileReport] of Object.entries(files)) {
+  // An incremental report also holds old results for files this run did not mutate.
+  // Those can list bugs whose tests are already on main, so keep only the files asked for.
+  const wanted = filesToScout?.length
+    ? new Set(filesToScout.map((f) => path.posix.normalize(f)))
+    : undefined;
+  const files = Object.entries(report.files || {}).filter(
+    ([filePath]) => !wanted || wanted.has(path.posix.normalize(filePath))
+  );
+  for (const [filePath, fileReport] of files) {
     const mutants = fileReport.mutants || [];
     for (const m of mutants) {
       if (m.status !== "Survived" && m.status !== "NoCoverage") {
@@ -341,7 +371,6 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
       const line = m.location?.start?.line ?? 1;
       const colStart = m.location?.start?.column ?? 1;
       const colEnd = m.location?.end?.column ?? 1;
-      const original = "";
       const replacement = m.replacement || "";
 
       const mutantId = generateMutantId(
@@ -359,6 +388,7 @@ export async function runScout(options: ScoutOptions = {}): Promise<QueueItem[]>
       const srcContent = fs.existsSync(fullSrcPath)
         ? fs.readFileSync(fullSrcPath, "utf-8")
         : "";
+      const original = extractSource(srcContent, m.location);
       const srcSha256 = hash12(srcContent);
 
       const fullTestPath = path.resolve(cwd, testFile);
