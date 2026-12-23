@@ -106,16 +106,17 @@ export function formatTirionResult(result: WriterResult): string[] {
   return lines;
 }
 
+const MAX_TEST_LINES = 12;
+
+/**
+ * The Writer returns a git diff for a changed test file, but the whole file for a new one.
+ * Show the added lines of a diff, or the code of a new file without imports and blank lines.
+ */
 function extractDiffLines(diff: string): string[] {
   const rawLines = diff.split(/\r?\n/);
-  const addedLines: string[] = [];
-  for (const line of rawLines) {
-    if (line.startsWith("+") && !line.startsWith("+++")) {
-      addedLines.push(`    ${line}`);
-      if (addedLines.length === 12) {
-        break;
-      }
-    }
-  }
-  return addedLines;
+  const isGitDiff = rawLines.some((line) => line.startsWith("+++ "));
+  const shown = isGitDiff
+    ? rawLines.filter((line) => line.startsWith("+") && !line.startsWith("+++"))
+    : rawLines.filter((line) => line.trim() !== "" && !line.startsWith("import "));
+  return shown.slice(0, MAX_TEST_LINES).map((line) => `    ${line}`);
 }
