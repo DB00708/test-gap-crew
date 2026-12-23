@@ -420,7 +420,7 @@ function renderMisses(official, report, proofNight) {
     items.push([
       ms.after.total - ms.after.killed,
       "planted bugs are still missed",
-      "The red dots above. Each run picks a batch of missed bugs, and most of these have not been picked yet.",
+      "Each run picks a batch of missed bugs to work on. Most of these have not been picked yet, so the number can keep growing.",
     ]);
   }
   const unkilled = report?.needsYou?.unkilledMutants || [];
