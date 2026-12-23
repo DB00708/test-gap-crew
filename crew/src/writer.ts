@@ -9,6 +9,7 @@ import { createHash, randomBytes } from "crypto";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
+import { isLive, formatTirionStart, formatTirionResult } from "./live.js";
 
 export interface QueueItem {
   schemaVersion: 1;
@@ -161,7 +162,7 @@ export function getTestFileDiff(
 /**
  * Executes Tirion via Omega's CommandSubagentRunner and parses the outcome.
  */
-export async function runWriter(
+async function runWriterImpl(
   item: QueueItem,
   tryNumber: 1 | 2 = 1,
   rejectionReason?: string,
@@ -375,4 +376,41 @@ export async function runWriter(
     costUsd,
     rawJson,
   };
+}
+
+export async function runWriter(
+  item: QueueItem,
+  tryNumber: 1 | 2 = 1,
+  rejectionReason?: string,
+  options: WriterOptions = {}
+): Promise<WriterResult> {
+  const env = options.env ?? (process.env as Record<string, string>);
+  const live = isLive(env);
+  if (live) {
+    try {
+      const tirionBin =
+        options.tirionBin || env.CREW_TIRION_BIN || "tirion";
+      const startLines = formatTirionStart(item, tryNumber, tirionBin);
+      for (const line of startLines) {
+        console.log(line);
+      }
+    } catch {
+      // Ignore print errors
+    }
+  }
+
+  const result = await runWriterImpl(item, tryNumber, rejectionReason, options);
+
+  if (live) {
+    try {
+      const resultLines = formatTirionResult(result);
+      for (const line of resultLines) {
+        console.log(line);
+      }
+    } catch {
+      // Ignore print errors
+    }
+  }
+
+  return result;
 }

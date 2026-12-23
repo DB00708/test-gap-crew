@@ -1,0 +1,121 @@
+import type { StepRecord } from "./runlog.js";
+import type { QueueItem, WriterResult } from "./writer.js";
+import type { Verdict } from "./verifier.js";
+
+export function isLive(env: Record<string, string | undefined> = process.env): boolean {
+  return env.CREW_LIVE === "1";
+}
+
+function formatTime(ts: string): string {
+  const date = new Date(ts);
+  if (Number.isNaN(date.getTime())) {
+    return "00:00:00";
+  }
+  const hh = String(date.getUTCHours()).padStart(2, "0");
+  const mm = String(date.getUTCMinutes()).padStart(2, "0");
+  const ss = String(date.getUTCSeconds()).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
+}
+
+export function formatRecord(record: StepRecord): string | undefined {
+  const text = getRecordText(record);
+  if (!text) {
+    return undefined;
+  }
+  const timeStr = formatTime(record.ts);
+  const agentPadded = record.agent.toUpperCase().padEnd(10, " ");
+  return `${timeStr} ${agentPadded} ${text}`;
+}
+
+function getRecordText(record: StepRecord): string | undefined {
+  const detail = record.detail || {};
+  switch (record.event) {
+    case "night_started":
+      return `Night ${record.nightId || detail.nightId} started`;
+    case "queued":
+      return `Missed bug found: ${detail.file} line ${detail.line}`;
+    case "verdict":
+      return formatVerdictText(record);
+    case "resumed":
+      return `OMEGA RESUMED from its journal. Finished bugs skipped: ${detail.skippedFinal}`;
+    case "pr_updated":
+      return `PR #${detail.prNumber} opened. Waiting for the SonarQube quality gate`;
+    case "merged":
+      return `PR #${detail.prNumber} merged after the SonarQube quality gate passed`;
+    case "blocked":
+      return `Blocked: ${detail.reason}`;
+    case "night_ended":
+      return "Night finished";
+    default:
+      return undefined;
+  }
+}
+
+function formatVerdictText(record: StepRecord): string {
+  if (record.state === "accepted") {
+    return "ACCEPTED: the test catches the bug";
+  }
+  const verdict = record.detail?.verdict as Verdict | undefined;
+  const reason =
+    typeof verdict?.reason === "string" && verdict.reason.length > 0
+      ? verdict.reason
+      : record.state || "";
+  return `Rejected: ${reason}`;
+}
+
+function cleanSnippet(snippet: string, maxLen: number): string {
+  return snippet.replace(/\r?\n/g, " ").slice(0, maxLen);
+}
+
+export function formatTirionStart(
+  item: QueueItem,
+  tryNumber: number,
+  bin: string
+): string[] {
+  const orig = cleanSnippet(item.original, 80);
+  const repl = cleanSnippet(item.replacement, 80);
+  return [
+    `TIRION starts (try ${tryNumber})`,
+    `  Planted bug: ${item.file}:${item.line}  ${orig}  ->  ${repl}`,
+    `  $ ${bin} -p "<write one test for this bug>" --format result-json`,
+  ];
+}
+
+export function formatTirionResult(result: WriterResult): string[] {
+  const lines: string[] = [];
+
+  const parts: string[] = [`TIRION finished: ${result.status}`];
+  if (typeof result.costUsd === "number") {
+    parts.push(`cost $${result.costUsd.toFixed(2)}`);
+  }
+  if (result.sessionId) {
+    parts.push(`session ${result.sessionId}`);
+  }
+  lines.push(parts.join(", "));
+
+  if (result.finalText) {
+    const cleanFinal = cleanSnippet(result.finalText, 200);
+    lines.push(`  Tirion says: ${cleanFinal}`);
+  }
+
+  if (result.diff) {
+    const diffLines = extractDiffLines(result.diff);
+    lines.push(...diffLines);
+  }
+
+  return lines;
+}
+
+function extractDiffLines(diff: string): string[] {
+  const rawLines = diff.split(/\r?\n/);
+  const addedLines: string[] = [];
+  for (const line of rawLines) {
+    if (line.startsWith("+") && !line.startsWith("+++")) {
+      addedLines.push(`    ${line}`);
+      if (addedLines.length === 12) {
+        break;
+      }
+    }
+  }
+  return addedLines;
+}

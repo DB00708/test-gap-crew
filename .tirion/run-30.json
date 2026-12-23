@@ -1,0 +1,17 @@
+{
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "session_id": "sess_af2d41cac492546f",
+  "usage": {
+    "input_tokens": 1366343,
+    "output_tokens": 26388,
+    "reasoning_output_tokens": 18526,
+    "cached_input_tokens": 1162701,
+    "estimated_usd_micros": 677759,
+    "priced_provider_calls": 21
+  },
+  "final_text": "I have implemented the live view feature for the night shift runner when `CREW_LIVE=1`.\n\n### Summary of Changes\n\n1. **`crew/src/live.ts`**:\n   - `isLive(env)`: returns `true` when `env.CREW_LIVE === \"1\"`.\n   - `formatRecord(record)`: formats log events into a string starting with UTC time `HH:MM:SS`, uppercase agent name padded to 10 spaces, and event-specific text.\n   - `formatTirionStart(item, tryNumber, bin)`: formats the 3-line start message with code snippets truncated to 80 characters per line.\n   - `formatTirionResult(result)`: formats the result message including optional cost, session ID, final text (truncated to 200 characters on one line), and up to 12 added diff lines (indented by 4 spaces).\n\n2. **`crew/src/runlog.ts`**:\n   - Integrated `isLive` and `formatRecord` in `RunLog.append` after appending the record to file, safely printing to `console.log` without letting print errors interrupt execution.\n\n3. **`crew/src/writer.ts`**:\n   - Wrapped `runWriter` to print start lines before invoking Tirion and result lines after completion whenever `isLive()` returns true.\n\n4. **`crew/test/live.test.ts`**:\n   - Added unit test suite covering `isLive`, `formatRecord` for all event types, snippet truncation, cost/session formatting variations, diff limits, `RunLog.append` console output under `CREW_LIVE`, and `runWriter` live output.\n\n### Verification\n- Ran `npm run build --prefix crew` and `npm run test --prefix crew` with all 150 tests passing."
+}
