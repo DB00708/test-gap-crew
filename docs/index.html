@@ -12,8 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
   <link href="https://api.fontshare.com/v2/css?f[]=sentient@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard/style.css?v=54">
-  <script src="dashboard/app.js?v=54" defer></script>
+  <link rel="stylesheet" href="dashboard/style.css?v=55">
+  <script src="dashboard/app.js?v=55" defer></script>
 </head>
 <body>
   <div class="page">
@@ -27,16 +27,28 @@
           <span class="score-arrow" aria-hidden="true">→</span>
           <span class="score-after" id="score-after">84.73%</span>
         </div>
-        <p class="hero-ref" id="hero-ref">Mutation score of colord. 2,159 of 2,548 mutants killed, was 2,035. No source code changed, only tests were added.</p>
+        <p class="hero-ref" id="hero-ref">Out of 2,548 fake bugs planted in colord, its tests now catch 2,159. Before, they caught 2,035. Only tests were added; colord's own code did not change.</p>
       </div>
 
       <dl class="facts" id="facts"></dl>
     </header>
 
     <main>
+      <section class="block" id="how-to-read">
+        <div class="block-head">
+          <h2>How to read this page</h2>
+          <p class="block-note">colord is a popular open-source library for colors. We used it as the test subject.</p>
+        </div>
+        <ol class="explain">
+          <li><span class="explain-n">1</span><b>Plant a fake bug</b><p>A tool changes one small thing in colord's code, for example a + into a −. It does this 2,548 times, one bug at a time.</p></li>
+          <li><span class="explain-n">2</span><b>Run the tests</b><p>Good tests fail when the code is wrong. If they still pass, the tests missed that bug. colord's tests missed 513.</p></li>
+          <li><span class="explain-n">3</span><b>Agents fix the gap overnight</b><p>Our five agents picked missed bugs and wrote a new test for each one. They checked every test and merged it only after SonarQube passed it. No person touched the run.</p></li>
+        </ol>
+      </section>
+
       <section class="block" id="per-file">
         <div class="block-head">
-          <h2>Where the new tests landed</h2>
+          <h2>Which files got better tests</h2>
           <p class="block-note" id="per-file-note">Mutation score per file. Grey is colord's own tests. Amber is what the crew's tests added.</p>
         </div>
         <div class="bars" id="bars"></div>
@@ -44,8 +56,8 @@
 
       <section class="block" id="night">
         <div class="block-head">
-          <h2>The official night, 18 Dec</h2>
-          <p class="block-note">Each step up is one mutant finished. Nobody touched the run between start and end.</p>
+          <h2>The 7-hour unattended run, 18 Dec</h2>
+          <p class="block-note">The line goes up each time the agents finish one fake bug. Nobody touched the run from start to end.</p>
         </div>
         <div class="tape" id="tape"></div>
         <div class="crash" id="crash"></div>
@@ -53,8 +65,8 @@
 
       <section class="block" id="crew">
         <div class="block-head">
-          <h2>What each agent did that night</h2>
-          <p class="block-note">Omega runs every step as a durable step with a journal, so a restart picks up where it stopped.</p>
+          <h2>The five agents, and what each one did</h2>
+          <p class="block-note">Omega saves every finished step, so if the run stops it picks up where it left off.</p>
         </div>
         <ol class="pipeline" id="pipeline"></ol>
       </section>
@@ -66,14 +78,14 @@
         </div>
         <ul class="miss-list" id="miss-list"></ul>
 
-        <h3 class="sub-head" id="proof-head">Proof set: real past bugs put back into colord</h3>
+        <h3 class="sub-head" id="proof-head">Extra test: 5 real bugs from colord's history, put back into the code</h3>
         <div class="table-wrap"><table class="data" id="proof-table"></table></div>
       </section>
 
       <section class="block" id="nights">
         <div class="block-head">
           <h2>Every unattended run</h2>
-          <p class="block-note">Each row links to its full log.</p>
+          <p class="block-note">Each run is listed with its full log. The official run is the third row.</p>
         </div>
         <div class="table-wrap"><table class="data" id="nights-table"></table></div>
       </section>

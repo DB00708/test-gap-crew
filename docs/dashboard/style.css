@@ -190,6 +190,34 @@ main { margin-top: 24px; }
   font-weight: 600;
 }
 
+/* ---------- How to read ---------- */
+.explain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.explain li { padding: 20px 24px; }
+.explain li + li { border-left: 1px solid var(--hairline); }
+.explain b { display: block; margin-top: 10px; font-weight: 600; }
+.explain p { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; line-height: 21px; text-wrap: pretty; }
+.explain-n {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
 /* ---------- Per-file bars ---------- */
 .bars, .pipeline, .miss-list, .table-wrap, .tape {
   background: var(--surface);
@@ -444,7 +472,8 @@ table.data tr.total td { font-weight: 500; border-bottom: none; }
   .bar-row, .bar-axis { grid-template-columns: 1fr; gap: 6px; }
   .bar-axis-scale { grid-column: 1; }
   .bar-nums { text-align: left; }
-  .pipeline { grid-template-columns: 1fr; }
+  .pipeline, .explain { grid-template-columns: 1fr; }
+  .explain li + li { border-left: none; border-top: 1px solid var(--hairline); }
   .pipeline li, .pipeline li + li { padding: 16px 20px; border-left: none; }
   .pipeline li + li { border-top: 1px solid var(--hairline); }
   .bars, .miss-list, .table-wrap { padding-left: 16px; padding-right: 16px; }
