@@ -1,47 +1,68 @@
-# Demo script (3 minutes or less)
+# Demo script (under 3 minutes)
 
-Record the screen in real time. Zoom the browser to about 125% so text is easy to read. Each part says what is on screen and what you say. Keep the dashboard open in one tab and GitHub in another.
+The hackathon asks the video to show four things: Tirion building the project, the agents at work,
+the pull-the-plug test, and the result. Each scene below covers one of them.
 
-Dashboard: https://db00708.github.io/test-gap-crew/
+Zoom the browser to 125%. Record each scene as its own clip, then join them.
 
-## 0:00 to 0:15. The hook
+Before you record, start a short crash test and keep its log open. It takes about 15 minutes:
 
-**Screen:** the dashboard, top of the page (the black headline).
+```bash
+gh workflow run night.yml -f night_id="crash-demo" -f files="src/colorModels/hwbString.ts" -f max_queue="3" -f pull_plug_after="1"
+```
 
-**Say:** "Your tests can pass and still miss bugs. colord, a popular open-source color library, has good tests, but they missed 513 bugs we planted in its code. My AI agents taught those tests to catch 124 more, with no person in the loop."
+## Scene 1. The problem (0:00 to 0:15)
 
-## 0:15 to 0:40. The north star and what each run added
+**Screen:** the dashboard headline, https://db00708.github.io/test-gap-crew/
 
-**Screen:** scroll to the north-star card (2,035 → 2,159), then point at the graph.
+**Say:** "These tests are green. They are also missing 513 bugs. We planted small bugs in colord, a
+popular color library, and its tests did not notice. I built a night crew of AI agents to fix that."
 
-**Say:** "This is the one number that matters: planted bugs that colord's tests catch. It went from 2,035 to 2,159. The graph shows what each run added. The big blue bar is the official run: seven hours alone, plus 69. The second blue bar is 17 more tests from that run that went in late, after I fixed a naming bug."
+## Scene 2. One real bug (0:15 to 0:35)
 
-## 0:40 to 1:05. One real example
+**Screen:** the dashboard, "A real example from colord".
 
-**Screen:** scroll to "A real example from colord".
+**Say:** "Here is one. Delete a single character, and junk text is accepted as a color. Every
+original test still passes. This test, written by our agent, catches it."
 
-**Say:** "Here is one of them. We delete one character, the caret, from colord's color parser. Now junk text is accepted as a color. colord's own tests still pass, so they missed it. The test our agent wrote fails on the bug, so it is caught."
+## Scene 3. Tirion builds the project (0:35 to 1:05)
 
-## 1:05 to 1:40. Tirion writes, Omega keeps it running
+**Screen:** `prompts/15-live-view.md` on GitHub, then Tirion run 30 in the Actions tab, then the pull
+request with Tirion's code.
 
-**Screen:** open "See what each of the five agents did", then on GitHub one test the crew wrote, `tests/crew/hwbString.2463ab6fae7f.test.ts`, then `docs/how-it-was-built.md`.
+**Say:** "I built the crew with Tirion, Sonar's coding agent. I give Tirion a task file. It runs
+headless, writes the code and the tests, and pushes a branch for review. This run built the live view
+you are about to see. The first version of every agent was built the same way."
 
-**Say:** "Five agents do three jobs: find, fix, prove. The Scout plants bugs with Stryker and finds the misses. The Writer starts Tirion headless, and Tirion writes one small test per bug. This is that test. Tirion also built the crew itself; every build run is listed here with its prompt and cost. Omega runs every step as a durable step with a journal."
+## Scene 4. The agents at work (1:05 to 1:40)
 
-## 1:40 to 2:10. Pull the plug
+**Screen:** the live log of the crash test: "Missed bug found", "TIRION starts", the test lines, then
+"ACCEPTED".
 
-**Screen:** the dark "We crashed it on purpose" card, then the crash-test run's GitHub Actions summary line "Pulled the plug (kill -9)".
+**Say:** "The night shift has three jobs: find, fix, prove. Find: the Scout plants a bug that the tests
+miss. Fix: the Writer hands it to Tirion, and Tirion writes this test for it. Prove: the Verifier runs
+the test five times and checks that it really catches the bug. Accepted."
 
-**Say:** "To prove it, we killed the process with kill -9 halfway through. Omega had saved every finished step. Three seconds later it was back, skipped the six bugs already done, redid none, and finished all 24. The official run also restarted once and skipped 55 finished steps."
+## Scene 5. Pull the plug (1:40 to 2:10)
 
-## 2:10 to 2:40. The morning report and the Sonar gate
+**Screen:** the same log: "Pulled the plug (kill -9)", then "OMEGA RESUMED from its journal".
 
-**Screen:** "Morning report" in the footer links, then PR #37 on GitHub (https://github.com/DB00708/test-gap-crew/pull/37) with the green "SonarCloud Code Analysis" check and "Merged".
+**Say:** "Now I pull the plug. Kill minus nine, in the middle of the next job. Omega saved every
+finished step, so the crew restarts, skips the bug it already finished, and carries on with the next
+one. Nothing finished is done twice."
 
-**Say:** "In the morning you get one report: what it caught, what merged, what needs you, and what it cost: $6.96 for the night. Every pull request holds test files only, and merges only after CI and the SonarQube quality gate pass."
+## Scene 6. SonarQube decides, then the morning report (2:10 to 2:40)
 
-## 2:40 to 3:00. Honest misses and close
+**Screen:** the merged pull request with the green "SonarCloud Code Analysis" check, then the morning
+report.
 
-**Screen:** "What it missed".
+**Say:** "Nothing merges until the SonarQube quality gate passes. In the morning I get one report: what
+was caught, what merged, and what needs me. The official run worked alone for seven hours and cost
+six dollars and ninety-six cents."
 
-**Say:** "It is not perfect, and the page says so. 389 planted bugs are still missed, one needs a person, and of five real old bugs, our tests catch two. That is tomorrow night's work. Your tests can catch more bugs by morning."
+## Scene 7. The result (2:40 to 2:55)
+
+**Screen:** the north-star card, 2,035 → 2,159, then "What it missed".
+
+**Say:** "colord's tests now catch 124 more planted bugs. 389 are still missed, and the page says so.
+That is the next night's work. Built with Tirion. Run on Omega."

@@ -79,6 +79,7 @@ jobs:
           CREW_COST_CAP_USD: ${{ inputs.cost_cap_usd || '3' }}
           CREW_STOP_AFTER_MINUTES: ${{ inputs.segment_minutes || '320' }}
           PULL_PLUG_AFTER: ${{ inputs.pull_plug_after || '0' }}
+          CREW_LIVE: "1"
           CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
           GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -243,6 +244,7 @@ jobs:
           CREW_MAX_QUEUE: ${{ inputs.max_queue || '5' }}
           CREW_COST_CAP_USD: ${{ inputs.cost_cap_usd || '3' }}
           CREW_STOP_AFTER_MINUTES: ${{ inputs.segment_minutes || '320' }}
+          CREW_LIVE: "1"
           CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
           GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -377,6 +379,7 @@ jobs:
           CREW_MAX_QUEUE: ${{ inputs.max_queue || '5' }}
           CREW_COST_CAP_USD: ${{ inputs.cost_cap_usd || '3' }}
           CREW_STOP_AFTER_MINUTES: ${{ inputs.segment_minutes || '320' }}
+          CREW_LIVE: "1"
           CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
           GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -511,6 +514,7 @@ jobs:
           CREW_MAX_QUEUE: ${{ inputs.max_queue || '5' }}
           CREW_COST_CAP_USD: ${{ inputs.cost_cap_usd || '3' }}
           CREW_STOP_AFTER_MINUTES: ${{ inputs.segment_minutes || '320' }}
+          CREW_LIVE: "1"
           CREW_TIRION_ARGS: "--build-provider-profile google --build-base-model gemini-3.5-flash"
           GITHUB_TOKEN: ${{ secrets.CREW_GITHUB_TOKEN || secrets.GITHUB_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}

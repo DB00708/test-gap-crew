@@ -78,6 +78,7 @@ gh workflow run night.yml -f night_id="crash-demo" -f files="src/colorModels/hwb
 ## Pull-the-plug test
 
 Setting `pull_plug_after` to a number greater than 0 kills the night process with `kill -9` after that number of verdicts and restarts it.
+The run log on GitHub Actions shows it live: each planted bug, each Tirion call and its test, the kill, and the resume (`CREW_LIVE=1`).
 Upon restart, Omega reads the journal to resume execution, recording a `resumed` event with `skippedFinal` to satisfy Rule 2 of the self-check without repeating completed steps.
 
 ## Reading results

@@ -43,8 +43,9 @@ Each run is a `tirion.yml` workflow run on GitHub Actions. Its output is on bran
 | 27 | 12-branch-and-report | Unique PR branch per segment; report shows survivors per file | $0.51 |
 | 28 | 13-sonar-pr43 | Read PR 43's SonarQube findings through the MCP Server and fixed the last one | $0.26 |
 | 29 | 14-dashboard | The dashboard page and its data builder | $0.91 |
+| 30 | 15-live-view | Live view of a night in the Actions log | $0.68 |
 
-Build runs cost about $29 in all. Nights, where Tirion writes the tests, cost about $17 more.
+Build runs cost about $30 in all. Nights, where Tirion writes the tests, cost about $17 more.
 
 ## Fixes Claude Code made after review
 
@@ -52,4 +53,5 @@ Build runs cost about $29 in all. Nights, where Tirion writes the tests, cost ab
 - Reporter: Rule 2 fails only when a key's try starts again after it finished.
 - Proof set: a jest suite that fails to load counts as a failure; the reporter no longer reads a path built from outside input; git is called by absolute path.
 - Report CLI: it read no log because an empty night id fell back to today's date.
+- Live view: a test in a brand-new file was not printed, because the code expected a git diff.
 - A flaky pull-the-plug unit test that waited too little on a busy runner.

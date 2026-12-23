@@ -1,5 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
+import { isLive, formatRecord } from "./live.js";
 
 export type AgentName =
   | "scout"
@@ -119,6 +120,18 @@ export class RunLog {
     };
 
     fs.appendFileSync(this.logFilePath, `${JSON.stringify(record)}\n`, "utf-8");
+
+    try {
+      if (isLive()) {
+        const text = formatRecord(record);
+        if (text) {
+          console.log(text);
+        }
+      }
+    } catch {
+      // Ignore print errors
+    }
+
     return record;
   }
 
