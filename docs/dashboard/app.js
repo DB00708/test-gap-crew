@@ -359,8 +359,8 @@ function renderCrash(plug) {
   }
   const gap = Math.round((new Date(resume.timestamp) - new Date(pd.killTime)) / 1000);
   host.innerHTML = `
-    <p class="crash-big">We crashed it on purpose, halfway through. It came back in ${gap} seconds and redid nothing.</p>
-    <p class="crash-steps">Crash test run on 18 Dec: stopped after ${pd.verdictsBeforeKill} bugs, skipped those ${resume.skippedFinal} on restart, finished ${plug.headline?.killedCount ?? "–"} of ${plug.headline?.totalCount ?? "–"}.</p>`;
+    <p class="crash-big">We crashed it on purpose, mid-run. It came back in ${gap} seconds and redid nothing.</p>
+    <p class="crash-steps">Crash test run on 18 Dec: stopped after ${pd.verdictsBeforeKill} of ${plug.headline?.totalCount ?? "–"} bugs, skipped those ${resume.skippedFinal} on restart, finished ${plug.headline?.killedCount ?? "–"} of ${plug.headline?.totalCount ?? "–"}.</p>`;
 }
 
 // ---------- three jobs: find, fix, prove ----------

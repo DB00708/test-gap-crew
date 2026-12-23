@@ -11,6 +11,7 @@ A surviving mutant is a small planted bug (for example `>` changed to `>=`) that
 - **Pull-the-plug test:** `kill -9` after 6 verdicts; the restart logged `resumed`, skipped 6 finished keys and repeated none (branch `night-logs/2026-12-18-plug-8`)
 - **Honest misses:** 1 mutant needs a person (a timeout that may be an equivalent mutant); 22 killed tests for `hslString.ts` were blocked by a PR-branch bug, fixed in PR 43, and the 17 still missing were landed in PR 48; the proof set's 5 real past bugs are caught 2 of 5 by the crew's tests (5 of 5 by the original tests)
 - **How Tirion built it:** [docs/how-it-was-built.md](docs/how-it-was-built.md)
+- **Tools used:** Tirion was the main coding tool: it wrote the crew's code and every test the crew added to colord. Claude Code was the other AI tool: it planned the work, wrote the prompts, workflows and small review fixes, and redesigned the dashboard. [Who did what](docs/how-it-was-built.md#who-did-what)
 
 ## What it is
 
@@ -66,6 +67,12 @@ Variables:
 
 ```bash
 gh workflow run night.yml -f files="src/colorModels/hex.ts" -f max_queue="5"
+```
+
+A short crash test you can watch in the Actions log:
+
+```bash
+gh workflow run night.yml -f night_id="crash-demo" -f files="src/colorModels/hwbString.ts" -f max_queue="3" -f pull_plug_after="1"
 ```
 
 ## Pull-the-plug test
