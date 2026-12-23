@@ -30,6 +30,7 @@ function render(data, report) {
   const proofNight = data.latestProofSetNightId ? data.nights[data.latestProofSetNightId] : null;
 
   renderHero(data.mutationScore);
+  renderDots(data.mutationScore);
   renderFacts(official);
   renderBars(data.mutationScore);
   renderTape(official);
@@ -88,6 +89,54 @@ function renderFacts(official) {
   document.getElementById("facts").innerHTML = facts
     .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`)
     .join("");
+}
+
+// ---------- the one picture: 2,548 dots, before and after ----------
+function renderDots(ms) {
+  const host = document.getElementById("dots");
+  if (!host || !ms) return;
+  const { before, after } = ms;
+  const caughtOld = before.killed;
+  const caughtNew = after.killed - before.killed;
+  const missed = after.total - after.killed;
+
+  const parts = [];
+  for (let i = 0; i < caughtOld; i++) parts.push('<i class="d d-old"></i>');
+  for (let i = 0; i < caughtNew; i++) parts.push(`<i class="d d-new" style="--i:${i}"></i>`);
+  for (let i = 0; i < missed; i++) parts.push('<i class="d d-miss"></i>');
+  host.innerHTML = parts.join("");
+
+  const btnBefore = document.getElementById("btn-before");
+  const btnAfter = document.getElementById("btn-after");
+  const nOld = document.getElementById("n-old");
+  const nNew = document.getElementById("n-new");
+  const nMiss = document.getElementById("n-miss");
+  const sBefore = document.getElementById("score-before");
+  const sAfter = document.getElementById("score-after");
+  nOld.textContent = n(caughtOld);
+  nNew.textContent = `+${n(caughtNew)}`;
+  sBefore.textContent = `${before.score.toFixed(2)}%`;
+  sAfter.textContent = `${after.score.toFixed(2)}%`;
+
+  const show = (state) => {
+    const isAfter = state === "after";
+    host.classList.toggle("is-after", isAfter);
+    host.classList.toggle("is-before", !isAfter);
+    host.closest(".picture-card").classList.toggle("state-before", !isAfter);
+    btnAfter.setAttribute("aria-pressed", String(isAfter));
+    btnBefore.setAttribute("aria-pressed", String(!isAfter));
+    nMiss.textContent = n(isAfter ? missed : before.total - before.killed);
+  };
+  btnBefore.addEventListener("click", () => show("before"));
+  btnAfter.addEventListener("click", () => show("after"));
+
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm) {
+    show("after");
+  } else {
+    show("before");
+    setTimeout(() => show("after"), 1400);
+  }
 }
 
 // ---------- per-file bars ----------
@@ -211,14 +260,8 @@ function renderCrash(plug) {
   }
   const gap = Math.round((new Date(resume.timestamp) - new Date(pd.killTime)) / 1000);
   host.innerHTML = `
-    <p class="crash-big">We crashed it on purpose, halfway through.<br>It was back in ${gap} seconds and redid nothing.</p>
-    <p class="crash-steps">
-      Test run ${esc(plug.nightId)}:
-      <b>${utcClockSec(pd.killTime)}</b> force-stopped after ${pd.verdictsBeforeKill} bugs done
-      → <b>${utcClockSec(resume.timestamp)}</b> started again
-      → skipped the ${resume.skippedFinal} already done
-      → finished ${plug.headline?.killedCount ?? "–"} of ${plug.headline?.totalCount ?? "–"}
-    </p>`;
+    <p class="crash-big">We crashed it on purpose, halfway through. It came back in ${gap} seconds and redid nothing.</p>
+    <p class="crash-steps">Crash test run on 18 Dec: stopped after ${pd.verdictsBeforeKill} bugs, skipped those ${resume.skippedFinal} on restart, finished ${plug.headline?.killedCount ?? "–"} of ${plug.headline?.totalCount ?? "–"}.</p>`;
 }
 
 // ---------- three jobs: find, fix, prove ----------
